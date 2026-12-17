@@ -1,2 +1,11 @@
 {
+  "advancements.overworldodds.zombie_golems.infected_core.description": "Pick up an Infected Core. Carry it to keep hostile spawns down nearby.",
+  "advancements.overworldodds.zombie_golems.infected_core.title": "Core Collection",
+  "advancements.overworldodds.zombie_golems.root.description": "Defeat a Zombie Golem.",
+  "advancements.overworldodds.zombie_golems.root.title": "Rust and Moss",
+  "entity.overworldodds.zombie_golem": "Zombie Golem",
+  "item.overworldodds.infected_core": "Infected Core",
+  "item.overworldodds.infected_core.tooltip": "Cuts hostile spawns within %s blocks by %s%% while carried.",
+  "item.overworldodds.zombie_golem_spawn_egg": "Zombie Golem Spawn Egg",
+  "tag.item.overworldodds.zombie_golems.golem_cures": "Zombie Golem Cures"
 }

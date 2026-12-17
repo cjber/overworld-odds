@@ -1,0 +1,33 @@
+{
+  "parent": "overworldodds:zombie_golems/root",
+  "criteria": {
+    "has_core": {
+      "conditions": {
+        "items": [
+          {
+            "items": "overworldodds:infected_core"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    }
+  },
+  "display": {
+    "description": {
+      "translate": "advancements.overworldodds.zombie_golems.infected_core.description"
+    },
+    "icon": {
+      "count": 1,
+      "id": "overworldodds:infected_core"
+    },
+    "title": {
+      "translate": "advancements.overworldodds.zombie_golems.infected_core.title"
+    }
+  },
+  "requirements": [
+    [
+      "has_core"
+    ]
+  ],
+  "sends_telemetry_event": true
+}
