@@ -1,2 +1,22 @@
 {
+  "overworldodds.retrogen.error.disabled_structure": "%s is disabled in the retrogen section of config/overworldodds.json.",
+  "overworldodds.retrogen.error.no_structure_set": "That structure is not part of any structure set in this world, so it cannot generate naturally.",
+  "overworldodds.retrogen.error.page_out_of_range": "Page %s does not exist; there are %s pages.",
+  "overworldodds.retrogen.error.radius_too_large": "Radius %s is above maxRadius %s in the retrogen section of config/overworldodds.json.",
+  "overworldodds.retrogen.help.list": "%s list [page] - list structure IDs that can be placed",
+  "overworldodds.retrogen.help.preview": "%s preview <structure|all> [radius] - show what would be placed without changing the world (default radius %s, max %s chunks)",
+  "overworldodds.retrogen.help.run": "%s run <structure|all> [radius] - place structures around you (default radius %s, max %s chunks)",
+  "overworldodds.retrogen.help.status": "%s status - show how many placements are recorded",
+  "overworldodds.retrogen.help.title": "Retrogen places structures into already generated chunks.",
+  "overworldodds.retrogen.limit_reached": "Stopped at maxPlacementsPerRun (%s). Run again to continue.",
+  "overworldodds.retrogen.list.empty": "No placeable structures are loaded.",
+  "overworldodds.retrogen.list.header": "Placeable structures (%s), page %s of %s:",
+  "overworldodds.retrogen.list.hover": "Click to fill in the run command for this structure",
+  "overworldodds.retrogen.more": "and %s more",
+  "overworldodds.retrogen.names.placed": "Placed: %s",
+  "overworldodds.retrogen.names.preview": "Would place: %s",
+  "overworldodds.retrogen.preview.summary": "Retrogen preview for %s in radius %s: would place %s, already recorded %s, existing starts %s, partial structures skipped %s, overlapping starts skipped %s, unloaded chunks skipped %s.",
+  "overworldodds.retrogen.run.summary": "Retrogen for %s in radius %s: placed %s, already recorded %s, existing starts %s, partial structures skipped %s, overlapping starts skipped %s, unloaded chunks skipped %s.",
+  "overworldodds.retrogen.status": "Recorded placements in this world: %s",
+  "overworldodds.retrogen.target.all": "all structures"
 }
