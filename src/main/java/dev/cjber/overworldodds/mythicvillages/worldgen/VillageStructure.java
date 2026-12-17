@@ -51,7 +51,10 @@ public final class VillageStructure extends Structure {
   /** About as far as the outer houses reach. */
   private static final int SURROUNDINGS = 3;
 
-  /** A pond or a stream at the edge is fine: the streets bridge it. */
+  /**
+   * A pond or a stream at the edge is fine: as in vanilla villages, streets over water turn to
+   * planks.
+   */
   private static final int MAX_WET_SAMPLES = 4;
 
   public static final MapCodec<VillageStructure> CODEC =

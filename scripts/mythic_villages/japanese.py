@@ -342,7 +342,7 @@ def machiya():
     p.resident(4, 1, 10, "librarian", "plains")
     p.set(3, 1, 6, "bookshelf")
     p.set(5, 1, 11, "spruce_slab[type=bottom]")
-    p.chest(5, 1, 12, "north", HOUSE_LOOT)
+    p.set(5, 1, 12, "barrel[facing=up]", {"LootTable": ("string", HOUSE_LOOT)})
     for z in (6, 10):
         p.set(4, 3, z, "lantern[hanging=true]")
         p.fill(2, 4, z, 5, 4, z, "stripped_dark_oak_log[axis=x]")
@@ -595,6 +595,7 @@ def swordsmith():
     p.resident(3, 1, 4, "weaponsmith", "plains")
     p.set(1, 1, 5, "stone_brick_wall")
     p.set(1, 2, 5, "lantern")
+    p.set(5, 1, 6, "stone_brick_wall")
     p.set(5, 2, 6, "lantern")
     p.set(4, 3, 5, "lantern[hanging=true]")
     # House: beds, chest, table.
@@ -665,7 +666,6 @@ def kura():
     p.set(6, 2, 5, "decorated_pot")
     p.set(4, 5, 7, "lantern[hanging=true]")
     p.fill(2, 7, 7, 6, 7, 7, "air")
-    p.set(4, 6, 7, "lantern[hanging=true]")
     return p
 
 

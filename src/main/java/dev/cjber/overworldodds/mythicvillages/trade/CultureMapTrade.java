@@ -49,6 +49,7 @@ public final class CultureMapTrade implements VillagerTrades.ItemListing {
   @Override
   public MerchantOffer getOffer(Entity trader, RandomSource random) {
     if (!MythicVillagesFeature.INSTANCE.enabled()
+        || !MythicVillagesFeature.settings().cultureEnabled(destination)
         || !(trader.level() instanceof ServerLevel level)) {
       return null;
     }

@@ -181,7 +181,7 @@ def centre():
             column(p, col, z, 1, 5, "lotus" if z % 2 else "palm")
         for z in (10, 14, 18, 22):
             p.set(lo + 2 if end else hi - 2, 5, z, "lantern[hanging=true]")
-        p.set(wall, 3, 12, "blue_wall_banner[facing=%s]" % ("east" if end else "west"))
+        p.set(wall + (1 if end else -1), 3, 12, "blue_wall_banner[facing=%s]" % ("east" if end else "west"))
     p.fill(2, 1, 24, 5, 5, 24, WALL)
     p.set(3, 2, 24, "chiseled_sandstone")
     # Obelisks either side of the way in.
@@ -219,7 +219,7 @@ def centre():
     p.fill(10, 10, 27, 16, 11, 30, WALL)
     p.fill(12, 12, 28, 14, 13, 30, WALL)
     p.set(cx, 14, 29, "gold_block")
-    for x, y, z in ((8, 10, 27), (18, 10, 27), (11, 13, 28), (15, 13, 28)):
+    for x, y, z in ((8, 10, 27), (18, 10, 27), (11, 12, 28), (15, 12, 28)):
         p.set(x, y, z, "lantern")
     p.chest(cx, 2, 29, "north", CENTRE_LOOT)
     for x in (9, 17):

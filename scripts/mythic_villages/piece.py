@@ -278,7 +278,8 @@ class Piece:
     # Finishing
 
     def finished(self):
-        """The blocks in template coordinates, with connections and stair corners filled in."""
+        """The blocks in template coordinates, with chains, connections and stair corners filled in."""
+        self._hang_lanterns()
         self._check()
         result = {}
         for (x, y, z), (name, properties, nbt) in self.blocks.items():
@@ -361,6 +362,19 @@ class Piece:
         sides["up"] = "true" if post else "false"
         return sides
 
+    def _hang_lanterns(self):
+        """Hangs every hanging lantern on a chain from the nearest block above it."""
+        top = max(y for _, y, _ in self.blocks)
+        for (x, y, z), (name, properties, _) in list(self.blocks.items()):
+            if short(name).endswith("lantern") and properties.get("hanging") == "true":
+                above = y + 1
+                while above <= top and self.name(x, above, z) in (None, "air"):
+                    above += 1
+                if above > top:
+                    raise ValueError(f"hanging lantern at {x},{y},{z} has nothing above it")
+                for chain in range(y + 1, above):
+                    self.set(x, chain, z, "chain[axis=y]")
+
     def _check(self):
         """Fails on the mistakes that are easy to make and hard to see in a picture."""
         problems = []
@@ -381,6 +395,14 @@ class Piece:
                 if "wall_" not in kind and under in (None, "air") and not (under is None and y <= 1):
                     if not (kind.endswith("_door") and properties["half"] == "upper"):
                         problems.append(f"{kind} at {x},{y},{z} has nothing under it")
+            if kind.endswith("lantern") and properties.get("hanging") != "true" and under in (None, "air") and y > 1:
+                problems.append(f"{kind} at {x},{y},{z} has nothing under it")
+            if "wall_" in kind and "facing" in properties:
+                dx, dz = STEP[properties["facing"]]
+                if self.name(x - dx, y, z - dz) in (None, "air"):
+                    problems.append(f"{kind} at {x},{y},{z} has nothing behind it")
+            if kind == "chest" and self.name(x, y + 1, z) and is_full(self.blocks[(x, y + 1, z)][0]):
+                problems.append(f"chest at {x},{y},{z} is covered and cannot open")
             if kind == "dirt_path" and self.name(x, y + 1, z) and is_full(self.blocks[(x, y + 1, z)][0]):
                 problems.append(f"dirt_path at {x},{y},{z} is covered and would turn to dirt")
         if problems:

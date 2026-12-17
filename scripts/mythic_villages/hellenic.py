@@ -80,7 +80,7 @@ def maze(p, x0, z0, mirror=False):
 
 
 def centre():
-    """A walled precinct: a gateway, the Minotaur on a labyrinth in the forecourt, and a temple on a stepped base."""
+    """A walled precinct: a gateway, hedge labyrinths in the forecourt, and the Minotaur's temple on a stepped base."""
     p = Piece(27, 27)
     cx = 13
     p.entrance(cx, PATH)
@@ -178,7 +178,8 @@ def centre():
     for z in (13, 21):
         lamp(p, 2, z)
         lamp(p, 24, z)
-    guardian(p, cx, 1, 4, "minotaur")
+    # In the cella, far enough from the market that the merchants are outside its leash.
+    guardian(p, cx, 3, 16, "minotaur")
     return p
 
 

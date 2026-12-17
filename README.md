@@ -185,13 +185,13 @@ The Kitsune guarding a Japanese village.
 | Egyptian | desert, badlands, savanna | Scarab Talisman | Khopesh | Sphinx | Sphinx Riddle Stone |
 | Japanese | cherry grove, birch and flower forest | Koban | Katana | Kitsune | Kitsune Tail |
 
-Every village grows along streets from its shrine, so no two have the same plan. They start only on dry, fairly level ground, away from vanilla villages. Doors, beds, chests and job blocks all work, so you can move in.
+Every village grows along streets from its shrine, so no two have the same plan. They start only on dry, fairly level ground, away from vanilla villages, forts and each other. Doors, beds, chests and job blocks all work, so you can move in.
 
 Three merchants work at the market, down the street from the shrine. They buy coins and sell the culture's weapon. As you trade with them they level up, then buy and sell its trophy and sell an explorer map to the nearest village of the next culture. Expert cartographers sell a map to each culture.
 
 The guardian stands at the shrine in the centre of the village and stays near it. Iron golems leave it alone. Its health shows as a boss bar to anyone within 32 blocks. The Minotaur is slow and armoured, Fenrir is fast and fireproof, every Sphinx hit applies Weakness, and the Kitsune sometimes teleports when hurt. A beaten guardian drops its trophy and sometimes coins. Each guardian has an advancement, and holding all four trophies earns Trophy Hunter.
 
-To add a village to an existing world, run `/place structure overworldodds:mythic_villages/hellenic_village` (or `norse_village`, `egyptian_village`, `japanese_village`).
+To add a village to an existing world, stand on dry, fairly level ground in one of its biomes and run `/place structure overworldodds:mythic_villages/hellenic_village` (or `norse_village`, `egyptian_village`, `japanese_village`). Elsewhere the command fails, because a village only starts where it could generate.
 
 Config section `mythic_villages`:
 

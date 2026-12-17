@@ -4,6 +4,7 @@ import com.google.gson.JsonObject;
 import com.mojang.serialization.JsonOps;
 import dev.cjber.overworldodds.OverworldOdds;
 import dev.cjber.overworldodds.mythicvillages.MythicVillagesFeature;
+import dev.cjber.overworldodds.mythicvillages.Settings;
 import dev.cjber.overworldodds.mythicvillages.culture.Culture;
 import dev.cjber.overworldodds.mythicvillages.entity.AbstractMythicCreature;
 import dev.cjber.overworldodds.mythicvillages.registry.ModProfessions;
@@ -75,6 +76,9 @@ public final class VillageWorldgenTests {
   private static final int MIN_HOUSES = 4;
 
   private static final int MIN_BUILDING_KINDS = 6;
+
+  /** How far past its leash a guardian can still hit. */
+  private static final int GUARDIAN_REACH = 3;
 
   @GameTest(template = FabricGameTest.EMPTY_STRUCTURE, batch = "mythic_villages_pieces")
   public void everyPieceIsReachableAndValid(GameTestHelper test) {
@@ -272,6 +276,15 @@ public final class VillageWorldgenTests {
     test.assertTrue(
         AABB.of(centre.box()).inflate(8).intersects(guardians.getFirst().getBoundingBox()),
         culture + " guardian is not at its shrine");
+    // The guardian chases whatever it fights to the edge of its leash, so the market sits beyond
+    // it.
+    AbstractMythicCreature guardian = guardians.getFirst();
+    for (Villager merchant : merchants) {
+      double distance = Math.sqrt(merchant.distanceToSqr(guardian));
+      test.assertTrue(
+          distance > Settings.DEFAULT_LEASH_RADIUS + GUARDIAN_REACH,
+          culture + " merchant stands " + (int) distance + " blocks from the guardian");
+    }
   }
 
   /** Every door can be walked through: both sides are clear and have something to stand on. */
