@@ -23,6 +23,7 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.Mob;
+import net.minecraft.world.entity.monster.ZombieVillager;
 import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.level.biome.Biomes;
 import net.minecraft.world.phys.AABB;
@@ -181,6 +182,12 @@ public final class ZombieGolemsCapture implements Capture {
   private void raiseGolem(Minecraft client) {
     IntegratedServer server = client.getSingleplayerServer();
     server.executeBlocking(() -> {
+      // The village's own people wander in while the scene settles.
+      server
+          .overworld()
+          .getEntitiesOfClass(
+              Mob.class, new AABB(stage.pos()).inflate(16), mob -> !(mob instanceof ZombieVillager))
+          .forEach(Mob::discard);
       CaptureKit.run(server, List.of(summon("overworldodds:zombie_golem", 0, 0, 0, "")));
       GolemSpawner.announceRising(server.overworld(), stage.pos());
     });

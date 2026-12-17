@@ -135,7 +135,7 @@ public final class GhostsCapture implements Capture {
           case CURIOUS_FOLLOWS, ADVANCEMENT -> open;
         };
     switch (scene) {
-      case PHASES_WALL -> spawnGhost(level, stage.at(-0.3, 0.9, -0.45), 0, scene.emotion);
+      case PHASES_WALL -> spawnGhost(level, stage.at(-0.3, 0.6, -0.45), 0, scene.emotion);
       case PLAYFUL_DOOR -> {
         spawnGhost(level, stage.at(-1.1, 0.9, 0.6), 0, scene.emotion);
         BlockPos pos = stage.block(0, 0, -1);
@@ -234,6 +234,10 @@ public final class GhostsCapture implements Capture {
   /** Holds the Ghost still and shows the mood or event the shot is about. */
   private void frame(MinecraftServer server, Scene scene) {
     ServerLevel level = server.overworld();
+    // A chunk that reloads while the scene settles gives its mobs new objects.
+    ghost = (PhaseGhost) level.getEntity(ghost.getUUID());
+    if (ghost == null) throw new IllegalStateException("the Ghost left before " + scene.shot);
+    if (companion != null) companion = (Mob) level.getEntity(companion.getUUID());
     // Animals and villagers wander in while the scene settles.
     AABB front = new AABB(stage.pos()).inflate(8);
     level
@@ -242,7 +246,9 @@ public final class GhostsCapture implements Capture {
     ghost.setDeltaMovement(Vec3.ZERO);
     ghost.setEmotion(scene.emotion, 100000);
     switch (scene) {
-      case PHASES_WALL, PLAYFUL_DOOR -> particles(level, ParticleTypes.HEART, 4, 0.02);
+      // Half of these start inside the wall and stay hidden.
+      case PHASES_WALL -> particles(level, ParticleTypes.HEART, 8, 0.02);
+      case PLAYFUL_DOOR -> particles(level, ParticleTypes.HEART, 4, 0.02);
       case GRUMPY_LIGHTS -> {
         particles(level, ParticleTypes.ANGRY_VILLAGER, 2, 0.0);
         smoke(level, campfire);
