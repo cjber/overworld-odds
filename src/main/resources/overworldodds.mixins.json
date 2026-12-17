@@ -4,6 +4,7 @@
   "package": "dev.cjber.overworldodds.mixin",
   "compatibilityLevel": "JAVA_21",
   "mixins": [
+    "mythicvillages.IronGolemMixin",
     "zombiegolems.NaturalSpawnerMixin"
   ],
   "injectors": {

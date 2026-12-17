@@ -1,0 +1,42 @@
+{
+  "name": "overworldodds:mythic_villages/egyptian_village/streets",
+  "fallback": "overworldodds:mythic_villages/egyptian_village/street_ends",
+  "elements": [
+    {
+      "weight": 4,
+      "element": {
+        "element_type": "minecraft:single_pool_element",
+        "location": "overworldodds:mythic_villages/egyptian_village/street_long",
+        "processors": "overworldodds:mythic_villages/egyptian_streets",
+        "projection": "terrain_matching"
+      }
+    },
+    {
+      "weight": 2,
+      "element": {
+        "element_type": "minecraft:single_pool_element",
+        "location": "overworldodds:mythic_villages/egyptian_village/street_short",
+        "processors": "overworldodds:mythic_villages/egyptian_streets",
+        "projection": "terrain_matching"
+      }
+    },
+    {
+      "weight": 2,
+      "element": {
+        "element_type": "minecraft:single_pool_element",
+        "location": "overworldodds:mythic_villages/egyptian_village/street_corner",
+        "processors": "overworldodds:mythic_villages/egyptian_streets",
+        "projection": "terrain_matching"
+      }
+    },
+    {
+      "weight": 1,
+      "element": {
+        "element_type": "minecraft:single_pool_element",
+        "location": "overworldodds:mythic_villages/egyptian_village/street_crossing",
+        "processors": "overworldodds:mythic_villages/egyptian_streets",
+        "projection": "terrain_matching"
+      }
+    }
+  ]
+}

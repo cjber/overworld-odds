@@ -14,8 +14,12 @@
   "placement": {
     "type": "overworldodds:culture_spread",
     "culture": "japanese",
-    "spacing": 32,
+    "spacing": 24,
     "separation": 12,
-    "salt": 410554
+    "salt": 410554,
+    "exclusion_zone": {
+      "other_set": "minecraft:villages",
+      "chunk_count": 10
+    }
   }
 }

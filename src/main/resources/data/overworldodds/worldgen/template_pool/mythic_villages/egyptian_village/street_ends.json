@@ -1,0 +1,15 @@
+{
+  "name": "overworldodds:mythic_villages/egyptian_village/street_ends",
+  "fallback": "minecraft:empty",
+  "elements": [
+    {
+      "weight": 1,
+      "element": {
+        "element_type": "minecraft:single_pool_element",
+        "location": "overworldodds:mythic_villages/egyptian_village/street_end",
+        "processors": "overworldodds:mythic_villages/egyptian_streets",
+        "projection": "terrain_matching"
+      }
+    }
+  ]
+}

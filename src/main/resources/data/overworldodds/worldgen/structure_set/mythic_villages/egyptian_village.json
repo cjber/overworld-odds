@@ -14,8 +14,12 @@
   "placement": {
     "type": "overworldodds:culture_spread",
     "culture": "egyptian",
-    "spacing": 32,
+    "spacing": 24,
     "separation": 12,
-    "salt": 410553
+    "salt": 410553,
+    "exclusion_zone": {
+      "other_set": "minecraft:villages",
+      "chunk_count": 10
+    }
   }
 }

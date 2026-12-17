@@ -14,7 +14,7 @@ The features were inspired by requests on peon.gg. No code or art was copied fro
 
 ## Code and tools
 
-The project layout comes from the [Fabric example mod](https://github.com/FabricMC/fabric-example-mod/tree/91a98d92f8e9909c0483f265074c369256670e55) under [CC0](licenses/CC0.txt). The Gradle wrapper scripts and jar are from [Gradle 9.9.3](https://github.com/gradle/gradle/tree/v9.9.3) under the [Apache License 2.0](licenses/Apache-2.0.txt).
+The project layout comes from the [Fabric example mod](https://github.com/FabricMC/fabric-example-mod/tree/91a98d92f8e9909c0483f265074c369256670e55) under [CC0](licenses/CC0.txt). The Gradle wrapper scripts and jar are from [Gradle 9.9.4](https://github.com/gradle/gradle/tree/v9.9.4) under the [Apache License 2.0](licenses/Apache-2.0.txt).
 
 The runtime dependencies are [Fabric Loader](https://github.com/FabricMC/fabric-loader) and [Fabric API](https://github.com/FabricMC/fabric). Both are Apache 2.0 and are not bundled in the jar. Mappings are Mojang's official mappings. Tests use [JUnit 5](https://github.com/junit-team/junit5) under the Eclipse Public License 2.0.
 

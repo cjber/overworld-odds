@@ -144,7 +144,7 @@ Data pack tags: entity type tags `overworldodds:zombie_golems/golem_raisers`, `g
 
 ## Mythic Villages
 
-Four new villages: Hellenic, Norse, Egyptian and Japanese. Each is built in its own style, has merchants who trade in its own coin, and is guarded by a creature from its myths. They add to vanilla villages and replace none.
+Four new villages: Hellenic, Norse, Egyptian and Japanese. Each has its own buildings, merchants who trade in its own coin, and a guardian from its myths. They add to vanilla villages and replace none.
 
 ![A Hellenic village](docs/screenshots/mythic-villages-hellenic-village.png)
 
@@ -183,11 +183,13 @@ The Kitsune guarding a Japanese village.
 | Hellenic | plains, meadows, sunflower plains, forests | Drachma | Hoplite Spear | Minotaur | Minotaur Horn |
 | Norse | taiga, snowy plains | Silver Arm Ring | Bearded Axe | Fenrir | Fenrir Fang |
 | Egyptian | desert, badlands, savanna | Scarab Talisman | Khopesh | Sphinx | Sphinx Riddle Stone |
-| Japanese | cherry grove, birch and dark forest | Koban | Katana | Kitsune | Kitsune Tail |
+| Japanese | cherry grove, birch and flower forest | Koban | Katana | Kitsune | Kitsune Tail |
 
-Three merchants live in every village. They buy coins and sell the culture's weapon. As you trade with them they level up, then buy and sell its trophy and sell an explorer map to the nearest village of the next culture. Expert cartographers sell a map to each culture.
+Every village grows along streets from its shrine, so no two have the same plan. They start only on dry, fairly level ground, away from vanilla villages. Doors, beds, chests and job blocks all work, so you can move in.
 
-The guardian stands on the shrine at the edge of the village and stays near it. Its health shows as a boss bar to anyone within 32 blocks. The Minotaur is slow and armoured, Fenrir is fast and fireproof, every Sphinx hit applies Weakness, and the Kitsune sometimes teleports when hurt. A beaten guardian drops its trophy and sometimes coins. Each guardian has an advancement, and holding all four trophies earns Trophy Hunter.
+Three merchants work at the market, down the street from the shrine. They buy coins and sell the culture's weapon. As you trade with them they level up, then buy and sell its trophy and sell an explorer map to the nearest village of the next culture. Expert cartographers sell a map to each culture.
+
+The guardian stands at the shrine in the centre of the village and stays near it. Iron golems leave it alone. Its health shows as a boss bar to anyone within 32 blocks. The Minotaur is slow and armoured, Fenrir is fast and fireproof, every Sphinx hit applies Weakness, and the Kitsune sometimes teleports when hurt. A beaten guardian drops its trophy and sometimes coins. Each guardian has an advancement, and holding all four trophies earns Trophy Hunter.
 
 To add a village to an existing world, run `/place structure overworldodds:mythic_villages/hellenic_village` (or `norse_village`, `egyptian_village`, `japanese_village`).
 

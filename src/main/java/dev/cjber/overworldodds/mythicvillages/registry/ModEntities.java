@@ -12,11 +12,16 @@ import dev.cjber.overworldodds.mythicvillages.entity.Sphinx;
 import net.fabricmc.fabric.api.object.builder.v1.entity.FabricDefaultAttributeRegistry;
 import net.minecraft.core.Registry;
 import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.tags.TagKey;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.MobCategory;
 
 /** Registers the four mythic creatures and their attributes. */
 public final class ModEntities {
+  public static final TagKey<EntityType<?>> GUARDIANS =
+      TagKey.create(Registries.ENTITY_TYPE, MythicVillagesFeature.data("guardians"));
+
   public static final EntityType<Minotaur> MINOTAUR =
       Registry.register(
           BuiltInRegistries.ENTITY_TYPE,
