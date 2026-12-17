@@ -17,7 +17,6 @@ from typing import Any
 DATA_VERSION = 3955  # Minecraft 1.21.1
 SIZE = 17
 HEIGHT = 11
-MERCHANT_XP = (1, 10, 70)  # experience at villager levels 1, 2 and 3
 
 TAG_END = 0
 TAG_BYTE = 1
@@ -219,7 +218,7 @@ def build_village(culture_id: str, palette: dict, variant: int) -> tuple[dict, l
         villager_spots = ((11.5, 8.5), (5.5, 9.5), (9.5, 11.5))
     else:
         villager_spots = ((5.5, 7.5), (11.5, 9.5), (7.5, 11.5))
-    for index, (x, z) in enumerate(villager_spots):
+    for x, z in villager_spots:
         entities.append(
             {
                 "pos": (x, 1.0, z),
@@ -231,13 +230,17 @@ def build_village(culture_id: str, palette: dict, variant: int) -> tuple[dict, l
                         {
                             "type": (TAG_STRING, "minecraft:plains"),
                             "profession": (TAG_STRING, f"overworldodds:{culture_id}"),
-                            "level": (TAG_INT, 1 + index),
+                            "level": (TAG_INT, 1),
                         },
                     ),
-                    # A level 1 villager with no experience and no claimed job site
-                    # resets to no profession on its first brain tick, so each
-                    # merchant starts with the experience its level requires.
-                    "Xp": (TAG_INT, MERCHANT_XP[index]),
+                    # Merchants start at level 1, as vanilla village villagers do: a
+                    # structure villager builds the trades for its level while the world
+                    # is still generating, and the level 2 map trade searches the world,
+                    # which deadlocks chunk generation. Levelling up later runs on the
+                    # server thread. A level 1 villager with no experience and no claimed
+                    # job site resets to no profession on its first brain tick, so each
+                    # starts with 1 experience.
+                    "Xp": (TAG_INT, 1),
                     "PersistenceRequired": (TAG_BYTE, 1),
                     "CustomName": (
                         TAG_STRING,

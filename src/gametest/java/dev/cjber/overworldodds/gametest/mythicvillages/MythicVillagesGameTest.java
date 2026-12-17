@@ -25,6 +25,8 @@ import net.minecraft.core.registries.Registries;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.ListTag;
+import net.minecraft.nbt.Tag;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
@@ -572,6 +574,17 @@ public final class MythicVillagesGameTest implements FabricGameTest {
               && template.getSize().getY() == 11
               && template.getSize().getZ() == 17,
           culture + " village template " + name + " is not 17x11x17");
+      // A structure villager builds its trades while its chunk generates; the level 2 map trade
+      // searches the world and would deadlock generation, so every merchant starts at level 1.
+      ListTag entities = template.save(new CompoundTag()).getList("entities", Tag.TAG_COMPOUND);
+      for (int i = 0; i < entities.size(); i++) {
+        CompoundTag nbt = entities.getCompound(i).getCompound("nbt");
+        if (nbt.contains("VillagerData")) {
+          helper.assertTrue(
+              nbt.getCompound("VillagerData").getInt("level") == 1,
+              culture + " village template " + name + " has a merchant above level 1");
+        }
+      }
     }
 
     // Place through the worldgen structure to prove its jigsaw data and template work.
