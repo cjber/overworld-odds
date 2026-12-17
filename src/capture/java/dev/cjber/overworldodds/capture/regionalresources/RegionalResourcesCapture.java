@@ -27,7 +27,6 @@ import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
-import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 import org.slf4j.Logger;
@@ -53,8 +52,6 @@ public final class RegionalResourcesCapture implements Capture {
     FIND,
     /** Run the info command inside the region with chat shown. */
     INFO,
-    /** Stand beside a region edge holding the prospector's compass, HUD hidden. */
-    BORDER,
     /** Use a tuned prospector's compass inside a region with the action bar shown. */
     COMPASS
   }
@@ -90,7 +87,6 @@ public final class RegionalResourcesCapture implements Capture {
           new Shot("find-pumpkin", Kind.FIND, "pumpkin", 12.0, 4.0),
           new Shot("sweet-berry-patch", Kind.CROP, "sweet_berry", 8.0, 3.0),
           new Shot("region-info", Kind.INFO, "melon", 10.0, 4.0),
-          new Shot("region-border", Kind.BORDER, "iron", 0.0, 0.0),
           new Shot(
               "compass-reading", Kind.COMPASS, "melon", 10.0, 4.0, false, 8, 40, "diamond", 20),
           new Shot("nether-quartz", Kind.ORE, "nether_quartz", 7.0, 3.0, true, 34, 100, "", 80));
@@ -123,8 +119,7 @@ public final class RegionalResourcesCapture implements Capture {
               shot.name + "-scene",
               client -> {
                 client.player.getAbilities().flying = true;
-                client.options.hideGui =
-                    shot.kind == Kind.ORE || shot.kind == Kind.CROP || shot.kind == Kind.BORDER;
+                client.options.hideGui = shot.kind == Kind.ORE || shot.kind == Kind.CROP;
                 IntegratedServer server = client.getSingleplayerServer();
                 server.executeBlocking(() -> runSetup(server, shot));
               },
@@ -164,7 +159,7 @@ public final class RegionalResourcesCapture implements Capture {
       player.getAbilities().flying = true;
       player.onUpdateAbilities();
     }
-    if (shot.kind == Kind.BORDER || shot.kind == Kind.COMPASS) {
+    if (shot.kind == Kind.COMPASS) {
       runCommand(server, level, "give @a overworldodds:prospectors_compass");
     }
     Settings config = RegionalResourcesFeature.INSTANCE.config();
@@ -178,11 +173,7 @@ public final class RegionalResourcesCapture implements Capture {
     chatCommand = "";
     compassTuned = shot.kind == Kind.COMPASS ? shot.tuned : "";
     for (int[] region : candidates) {
-      boolean framed =
-          shot.kind == Kind.BORDER
-              ? frameBorder(server, level, config, region, shot)
-              : frameRegion(server, level, config, resource, block, deepslateBlock, region, shot);
-      if (framed) {
+      if (frameRegion(server, level, config, resource, block, deepslateBlock, region, shot)) {
         return;
       }
     }
@@ -321,39 +312,6 @@ public final class RegionalResourcesCapture implements Capture {
         region[0],
         region[1],
         bestCount);
-    return true;
-  }
-
-  /**
-   * Stands the player just inside the region's west edge, looking along it, on level open ground so
-   * the dust the compass draws reads as a line. False when the ground there is rough or wet.
-   */
-  private boolean frameBorder(
-      MinecraftServer server, ServerLevel level, Settings config, int[] region, Shot shot) {
-    int size = config.regionChunks * 16;
-    int edgeX = region[0] * size;
-    int middleZ = region[1] * size + size / 2;
-    int lowest = Integer.MAX_VALUE;
-    int highest = Integer.MIN_VALUE;
-    for (int dz = -16; dz <= 16; dz += 8) {
-      for (int dx = 0; dx <= 8; dx += 4) {
-        level.getChunk(Math.floorDiv(edgeX + dx, 16), Math.floorDiv(middleZ + dz, 16));
-        int y =
-            level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, edgeX + dx, middleZ + dz);
-        if (!level.getFluidState(new BlockPos(edgeX + dx, y - 1, middleZ + dz)).isEmpty()) {
-          return false;
-        }
-        lowest = Math.min(lowest, y);
-        highest = Math.max(highest, y);
-      }
-    }
-    if (highest - lowest > 3) {
-      return false;
-    }
-    Vec3 eye = new Vec3(edgeX + 5.0, highest + 4.0, middleZ - 14.0);
-    Vec3 target = new Vec3(edgeX + 1.0, lowest + 1.0, middleZ + 20.0);
-    runCommand(server, level, CaptureKit.look(eye.x, eye.y, eye.z, target.x, target.y, target.z));
-    LOGGER.info("{} framed at region {}, {}", shot.name, region[0], region[1]);
     return true;
   }
 

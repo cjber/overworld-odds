@@ -1,0 +1,75 @@
+{
+  "name": "Overworld Odds",
+  "slug": "overworld-odds",
+  "summary": "Ghosts, zombie golems, mythic villages, holdfasts, regional ores and crops, and structure retrogen, each switchable in one config.",
+  "categories": [
+    "worldgen",
+    "mobs",
+    "adventure"
+  ],
+  "client_side": "required",
+  "server_side": "required",
+  "loaders": [
+    "fabric"
+  ],
+  "game_versions": [
+    "1.21.1"
+  ],
+  "dependencies": [
+    {
+      "project": "fabric-api",
+      "type": "required"
+    }
+  ],
+  "license": {
+    "id": "MIT",
+    "url": "https://github.com/cjber/overworld-odds/blob/main/LICENSE"
+  },
+  "source_url": "https://github.com/cjber/overworld-odds",
+  "issues_url": "https://github.com/cjber/overworld-odds/issues",
+  "icon": "media/icon-400.png",
+  "body": "docs/store.md",
+  "gallery": [
+    {
+      "file": "docs/screenshots/ghosts-phases-blocks.png",
+      "title": "Ghosts",
+      "featured": true
+    },
+    {
+      "file": "docs/screenshots/ghosts-friend-warns.png",
+      "title": "A friendly ghost warns of a zombie"
+    },
+    {
+      "file": "docs/screenshots/zombie-golems-golem.png",
+      "title": "Zombie Golems"
+    },
+    {
+      "file": "docs/screenshots/zombie-golems-curing.png",
+      "title": "Curing a zombie golem"
+    },
+    {
+      "file": "docs/screenshots/mythic-villages-hellenic-guardian.png",
+      "title": "Mythic Villages: the Minotaur"
+    },
+    {
+      "file": "docs/screenshots/mythic-villages-japanese-layouts.png",
+      "title": "Mythic Villages: Japanese village"
+    },
+    {
+      "file": "docs/screenshots/holdfasts-plains-fort.png",
+      "title": "Holdfasts"
+    },
+    {
+      "file": "docs/screenshots/regional-resources-iron-cluster.png",
+      "title": "Regional Resources: an iron deposit"
+    },
+    {
+      "file": "docs/screenshots/regional-resources-compass-reading.png",
+      "title": "Prospector's compass"
+    },
+    {
+      "file": "docs/screenshots/retrogen-village.png",
+      "title": "Retrogen places a village in an old area"
+    }
+  ]
+}

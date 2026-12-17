@@ -5,7 +5,7 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
-all=(ghosts)
+all=(ghosts zombie_golems mythic_villages regional_resources retrogen holdfasts)
 if [ "$#" -eq 0 ]; then set -- "${all[@]}"; fi
 
 mkdir -p run/screenshots run/logs docs/screenshots

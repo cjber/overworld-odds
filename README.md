@@ -1,3 +1,261 @@
+<p align="center"><img src="media/icon-400.png" width="128" height="128" alt="Overworld Odds icon"></p>
+
 # Overworld Odds
 
-A Fabric mod for Minecraft Java that adds ghosts, zombie golems, mythic villages, forts, regional ores and crops, and structure retrogen, each with its own switch.
+Overworld Odds is one Fabric mod for Minecraft Java Edition 1.21.1 that adds six things to the Overworld: ghosts that play pranks, zombie golems, four cultural villages with mythic guardians, small walled forts, ores and crops locked to regions, and a command that places structures into chunks you have already explored. Each feature has its own switch in `config/overworldodds.json`.
+
+[![CI](https://github.com/cjber/overworld-odds/actions/workflows/ci.yml/badge.svg)](https://github.com/cjber/overworld-odds/actions/workflows/ci.yml)
+[![Release](https://img.shields.io/github/v/release/cjber/overworld-odds)](https://github.com/cjber/overworld-odds/releases)
+
+Download it from [GitHub Releases](https://github.com/cjber/overworld-odds/releases).
+
+![A playful ghost drifting through a stone brick wall with hearts above its head](docs/screenshots/ghosts-phases-blocks.png)
+
+## Install
+
+You need Minecraft Java Edition 1.21.1, Java 21, Fabric Loader 0.20.1 or later and [Fabric API](https://modrinth.com/mod/fabric-api). Put the Overworld Odds jar and Fabric API in your `mods` folder.
+
+Install it on the server and on every client. The mod adds mobs, items and blocks, so a client without it cannot join a server that has it.
+
+## Quickstart
+
+1. Start a new world. The villages, forts, regions and ghost spawns appear in newly generated chunks.
+2. Run `/summon overworldodds:ghost` and feed it a cookie. It turns playful and starts playing pranks.
+3. Run `/locate structure #overworldodds:holdfasts/forts` to find the nearest fort.
+4. Craft a Prospector's Compass (four copper ingots around a compass) and use it to find the nearest iron region.
+5. In an old world, run `/odds retrogen preview all` to see which structures could still be placed around you.
+
+## Ghosts
+
+A floating ghost that drifts through walls, floors and doors, and plays harmless pranks that change with its mood.
+
+![A friendly ghost with a zombie glowing behind a stone brick wall](docs/screenshots/ghosts-friend-warns.png)
+
+A friendly ghost makes a zombie behind a wall glow, so you see it coming.
+
+The ghost ignores block collisions, never suffocates and takes no environmental damage, but players can hit it. Small particles above its head show its mood:
+
+| Mood | Particles | Movement | Pranks |
+|---|---|---|---|
+| Playful | Hearts | Circles nearby players and mobs | Rings bells, plays note blocks, turns items in item frames, toggles wooden doors, trapdoors and fence gates, flips levers |
+| Curious | Sparkles | Follows nearby players, villagers and animals | None |
+| Shy | Cloud puffs | Backs away and hides inside a nearby block | None |
+| Grumpy | Angry marks | Keeps its distance | Snuffs campfires, candles and candle cakes, closes open wooden doors, trapdoors and fence gates |
+
+Feeding it glow berries, sweet berries, a cookie or an amethyst shard makes it playful. Staring at it for a second makes it shy, and hitting it makes it grumpy. Left alone it changes mood by itself: days favour curious and shy, nights favour playful and grumpy. Pranks never break blocks or hurt anyone, and stop while the `mobGriefing` game rule is off.
+
+Feed a ghost three treats and it becomes your friend. A friend follows you, is only ever playful or curious, makes hostile mobs within 12 blocks glow through walls, cannot be hurt by you and never despawns.
+
+Ghosts spawn rarely in dark places at night, and at any hour in the dark inside ancient cities, mineshafts, woodland mansions, strongholds and trial chambers. A killed ghost drops a phantom membrane. The advancements are A Familiar Spirit (feed a ghost) and Ruffled (hit one).
+
+![A playful ghost flips a floor lever](docs/screenshots/ghosts-playful-lever.png)
+
+A playful ghost flips a lever.
+
+![A grumpy ghost snuffs a soul campfire and a candle cake](docs/screenshots/ghosts-grumpy-lights.png)
+
+A grumpy ghost snuffs a soul campfire and a candle cake.
+
+![A shy ghost against a stone wall with cloud puffs beside it](docs/screenshots/ghosts-shy-hides.png)
+
+A shy ghost hides against a wall.
+
+![A curious ghost following a villager, with sparkles above its head](docs/screenshots/ghosts-curious-follows.png)
+
+A curious ghost follows a villager.
+
+![The A Familiar Spirit advancement toast](docs/screenshots/ghosts-advancement.png)
+
+The advancement for feeding a ghost.
+
+Config section `ghosts`:
+
+| Key | Default | Meaning |
+|---|---|---|
+| `naturalSpawns` | `true` | Ghosts spawn naturally in Overworld biomes |
+| `spawnWeight` | `8` | Biome spawn weight, 0 to 100 |
+| `prankRadius` | `4` | Blocks searched for prank targets, 1 to 8 |
+| `prankIntervalTicks` | `70` | Ticks between prank attempts, 10 to 600 |
+| `minMoodTicks` | `400` | Shortest mood, 40 to 24000 ticks |
+| `maxMoodTicks` | `800` | Longest mood, 40 to 24000 ticks |
+| `pranksEnabled` | `true` | `false` stops every prank |
+| `hauntedStructures` | `true` | Ghosts spawn by day in the haunted structures |
+| `treatsToBefriend` | `3` | Treats to befriend a ghost, 1 to 20 |
+| `warnRadius` | `12` | Blocks around a friend in which hostile mobs glow, 0 to 32; 0 turns it off |
+
+Data pack tags: block tags `overworldodds:ghosts/openables`, `levers`, `bells`, `note_blocks`, `snuffables` and `off_limits`; entity type tag `overworldodds:ghosts/ignores`; structure tag `overworldodds:ghosts/haunted`.
+
+## Zombie Golems
+
+Zombie villagers that gather in a group can raise a Zombie Golem: a slow, tough, hostile cousin of the Iron Golem. It attacks villagers, players and Iron Golems.
+
+![A zombie golem at night, with zombie villagers from the village around it](docs/screenshots/zombie-golems-golem.png)
+![A fallen iron golem rising as a zombie golem among zombie villagers](docs/screenshots/zombie-golems-rising.png)
+![A zombie golem being cured back into an iron golem](docs/screenshots/zombie-golems-curing.png)
+![A zombie golem beside a cured iron golem](docs/screenshots/zombie-golems-iron-golem-vs-zombie-golem.png)
+![The Infected Core tooltip: it cuts hostile spawns within 32 blocks by 75% while carried](docs/screenshots/zombie-golems-infected-core-tooltip.png)
+![The Rust and Moss advancement tab, showing Core Collection](docs/screenshots/zombie-golems-advancements.png)
+
+- Every 5 seconds each adult zombie villager has a 1% chance to raise a golem, plus 1% for every other zombie villager within 16 blocks, up to 10%. At most 2 golems stand within 32 blocks of each other, and none rise on Peaceful.
+- A Zombie Golem drops an Infected Core, 2 to 4 iron ingots and up to 2 poppies.
+- Carrying an Infected Core cuts hostile spawns within 32 blocks of you by 75%.
+- A Zombie Golem that kills an Iron Golem turns it into a Zombie Golem half the time. One that kills a villager turns it into a zombie villager.
+- To cure one, give it Weakness, then use a golden apple or an iron block on it. After 3 minutes it becomes an Iron Golem again.
+- The advancements are Rust and Moss (defeat a Zombie Golem) and Core Collection (pick up an Infected Core).
+
+Config section `zombie_golems`:
+
+| Key | Default | Meaning |
+|---|---|---|
+| `spawnIntervalTicks` | `100` | Ticks between raise checks |
+| `villagerScanRadius` | `16.0` | Radius for counting other zombie villagers |
+| `baseSpawnChance` | `0.01` | Chance per check for one zombie villager |
+| `perExtraVillagerChance` | `0.01` | Extra chance per nearby zombie villager |
+| `maxSpawnChance` | `0.10` | Cap on the chance |
+| `maxGolemsNearby` | `2` | Golems allowed within the check radius |
+| `golemCheckRadius` | `32.0` | Radius for counting existing golems |
+| `golemMaxHealth` | `100.0` | Zombie Golem health |
+| `golemAttackDamage` | `15.0` | Zombie Golem attack damage |
+| `golemMovementSpeed` | `0.25` | Zombie Golem speed |
+| `coreRadius` | `32.0` | Radius of the Infected Core effect |
+| `coreSpawnReduction` | `0.75` | Share of hostile spawns the core cancels |
+| `cureTicks` | `3600` | Ticks a cure takes |
+| `ironGolemInfectionChance` | `0.5` | Chance a killed Iron Golem becomes a Zombie Golem |
+| `golemsInfectVillagers` | `true` | Golems turn killed villagers into zombie villagers |
+
+Data pack tags: entity type tags `overworldodds:zombie_golems/golem_raisers`, `golem_infectors` and `infectable_golems`; item tag `overworldodds:zombie_golems/golem_cures`.
+
+## Mythic Villages
+
+Four new villages: Hellenic, Norse, Egyptian and Japanese. Each is built in its own style, has merchants who trade in its own coin, and is guarded by a creature from its myths. They add to vanilla villages and replace none.
+
+![Both Hellenic village layouts side by side](docs/screenshots/mythic-villages-hellenic-layouts.png)
+![The Minotaur guarding a Hellenic village](docs/screenshots/mythic-villages-hellenic-guardian.png)
+![Both Norse village layouts side by side](docs/screenshots/mythic-villages-norse-layouts.png)
+![Fenrir guarding a Norse village](docs/screenshots/mythic-villages-norse-guardian.png)
+![The supply chest in a Norse village](docs/screenshots/mythic-villages-norse-supply-chest.png)
+![Both Egyptian village layouts side by side](docs/screenshots/mythic-villages-egyptian-layouts.png)
+![The Sphinx guarding an Egyptian village](docs/screenshots/mythic-villages-egyptian-guardian.png)
+![Both Japanese village layouts side by side](docs/screenshots/mythic-villages-japanese-layouts.png)
+![The Kitsune guarding a Japanese village](docs/screenshots/mythic-villages-japanese-guardian.png)
+![Fighting the Minotaur, with its health bar at the top of the screen](docs/screenshots/mythic-villages-boss-bar.png)
+
+| Culture | Biomes | Coin | Weapon | Guardian | Trophy |
+|---|---|---|---|---|---|
+| Hellenic | plains, meadows, sunflower plains, forests | Drachma | Hoplite Spear | Minotaur | Minotaur Horn |
+| Norse | taiga, snowy plains | Silver Arm Ring | Bearded Axe | Fenrir | Fenrir Fang |
+| Egyptian | desert, badlands, savanna | Scarab Talisman | Khopesh | Sphinx | Sphinx Riddle Stone |
+| Japanese | cherry grove, birch and dark forest | Koban | Katana | Kitsune | Kitsune Tail |
+
+Three merchants live in every village. They buy coins and sell the culture's weapon. As you trade with them they level up, then buy and sell its trophy and sell an explorer map to the nearest village of the next culture. Expert cartographers sell a map to each culture.
+
+The guardian stands on the shrine at the edge of the village and stays near it. Its health shows as a boss bar to anyone within 32 blocks. The Minotaur is slow and armoured, Fenrir is fast and fireproof, every Sphinx hit applies Weakness, and the Kitsune sometimes teleports when hurt. A beaten guardian drops its trophy and sometimes coins. Each guardian has an advancement, and holding all four trophies earns Trophy Hunter.
+
+To add a village to an existing world, run `/place structure overworldodds:mythic_villages/hellenic_village` (or `norse_village`, `egyptian_village`, `japanese_village`).
+
+Config section `mythic_villages`:
+
+| Key | Default | Meaning |
+|---|---|---|
+| `guardianHealthMultiplier` | `1.0` | Scales guardian health, 0.25 to 4.0 |
+| `guardianDamageMultiplier` | `1.0` | Scales guardian damage, 0.25 to 4.0 |
+| `coinDropChance` | `0.6` | Chance a guardian drops 1 to 3 coins |
+| `villageSpacingMultiplier` | `1.0` | Stretches or shrinks the distance between villages, 0.5 to 4.0 |
+| `guardianLeashRadius` | `24` | Blocks a guardian may roam from its spawn, 8 to 64 |
+| `guardianBossBar` | `true` | Shows the guardian boss bar |
+| `cultures` | all `true` | One switch per culture; `false` stops new villages of that culture |
+
+## Holdfasts
+
+Small walled forts built from vanilla blocks: stone brick forts in windswept hills, windswept forests and meadows, and cobblestone forts on plains, sunflower plains and savanna.
+
+![A cobblestone holdfast on open plains, with a stone brick one behind it](docs/screenshots/holdfasts-plains-fort.png)
+![A stone brick holdfast](docs/screenshots/holdfasts-hill-fort.png)
+![Inside a holdfast: the cache chest beside a crafting table and a barrel](docs/screenshots/holdfasts-cache-chest.png)
+
+Each fort is 17 by 17 blocks with a five block wall, arrow slits on every side and a firing step reached by stairs beside the gate. A lean-to along the north wall holds a crafting table, a barrel, hay and one chest of supplies: arrows, food, coal, torches, a few raw materials and sometimes a worn bow, crossbow, shield or iron sword. Forts have no mobs and no spawner.
+
+Forts are rare, about one per 36 by 36 chunk area where the biome allows. Find the nearest with `/locate structure #overworldodds:holdfasts/forts`. The config section `holdfasts` has only `enabled`.
+
+## Regional Resources
+
+Ores and wild crops are locked to regions. The world is split into square regions, 8 chunks wide by default, and each region gets one resource picked from the seed. Only that resource generates there, so iron might sit in one area and coal in the next, and some regions have none. Vanilla generation of the listed resources is switched off. The Nether has its own regions for gold, quartz and ancient debris.
+
+![A large iron ore deposit in an iron region, with the stone around it cleared away](docs/screenshots/regional-resources-iron-cluster.png)
+![A wild pumpkin patch, with the find command in chat naming the nearest pumpkin region](docs/screenshots/regional-resources-find-pumpkin.png)
+![A dense patch of wild sweet berry bushes in a sweet berry region](docs/screenshots/regional-resources-sweet-berry-patch.png)
+![Wild melons, with the info command in chat naming this region as a melon region](docs/screenshots/regional-resources-region-info.png)
+![A prospector's compass tuned to diamond, showing the distance and direction to the nearest diamond region](docs/screenshots/regional-resources-compass-reading.png)
+![A cluster of Nether quartz ore in a quartz region of the Nether](docs/screenshots/regional-resources-nether-quartz.png)
+
+Craft a Prospector's Compass from four copper ingots around a compass. Sneak and use it to pick the next resource, use it to read the direction and distance to the nearest region with that resource, and hold it to see nearby region borders drawn in dust.
+
+Commands (`reload` needs operator permission):
+
+| Command | Effect |
+|---|---|
+| `/odds regional_resources info` | Names the region you stand in and its resource |
+| `/odds regional_resources find <resource> [radius]` | Finds the nearest region with that resource |
+| `/odds regional_resources reload` | Re-reads the `regional_resources` section of the config |
+
+Config section `regional_resources`:
+
+| Key | Default | Meaning |
+|---|---|---|
+| `regionChunks` | `8` | Width of a region in chunks |
+| `salt` | `0` | Changes the region layout for the same seed |
+| `emptyWeight` | `3.0` | Weight of regions with no resource |
+| `maxFindRadius` | `256` | Furthest search in chunks for `find` and the compass, at most 512 |
+| `resources` | coal, copper, iron, gold, redstone, lapis, diamond, emerald, Nether gold, Nether quartz, ancient debris, pumpkin, melon, sweet berry | One entry per resource: `id`, `type` (`ore` or `crop`), `dimension`, `block`, `deepslateBlock`, `weight`, `minY`, `maxY`, `clusterSize`, `clustersPerChunk`, `replace` (vanilla placed features to remove) and `biomes` |
+
+Leaving out `resources` keeps the defaults; an empty list means no resources. Region changes only affect chunks generated afterwards.
+
+## Retrogen
+
+Places structures into chunks that have already generated, so an old world gets structures added by an update, a data pack or another mod. Each structure goes only where its own placement and biome rules allow, with its blocks, chests and loot. Placements are recorded per world, so running a command twice never places the same structure in the same chunk twice.
+
+![The retrogen preview in chat: one plains village would be placed in an already generated area](docs/screenshots/retrogen-preview.png)
+![The plains village retrogen placed in that area](docs/screenshots/retrogen-village.png)
+![A pillager outpost placed by retrogen](docs/screenshots/retrogen-outpost.png)
+![The list of structures retrogen can place](docs/screenshots/retrogen-list.png)
+
+Unloaded chunks are skipped, and so are structures that would reach into them, so no new terrain is created at the edge of explored land. A structure that would overlap one of its own kind is skipped. Placed blocks replace what was there, so back up a world you care about first.
+
+Commands, for operators:
+
+| Command | Effect |
+|---|---|
+| `/odds retrogen` | Shows help |
+| `/odds retrogen list [page]` | Lists the structures that can be placed in this dimension |
+| `/odds retrogen status` | Shows how many placements this world has recorded |
+| `/odds retrogen preview <structure\|all> [radius]` | Reports what a run would place, without changing the world |
+| `/odds retrogen run <structure\|all> [radius]` | Places structures around you; the radius is in chunks and 0 means your own chunk |
+
+Config section `retrogen`:
+
+| Key | Default | Meaning |
+|---|---|---|
+| `defaultRadius` | `8` | Radius used when a command gives none |
+| `maxRadius` | `32` | Largest radius a command accepts |
+| `disabledStructures` | `[]` | Structure ids the commands refuse to place |
+| `maxPlacementsPerRun` | `0` | Stops a run after this many placements; 0 means the limit of 4096 |
+
+## Configuration
+
+The mod writes `config/overworldodds.json` on first start, with one section per feature. Every section has `enabled` (default `true`) and the keys listed above. Restart the game or server after editing. A missing or invalid value falls back to its default, and numbers out of range are clamped.
+
+Switching a feature off stops its new generation, spawns, trades and commands. Its blocks, items and mobs stay registered, so worlds that already contain them still load.
+
+## Compatibility
+
+- Needs Fabric API on both client and server.
+- Overworld Odds replaces the separate Phase Ghost, Zombie Golems, Mythic Villages, Holdfasts, Regional Resources and Retrostructures mods. Their content used other ids, so ghosts, golems, village items and other modded content from those mods do not carry over into this one. Remove the old jars before installing this one.
+- Retrogen works with structures from other mods and data packs.
+
+## Development
+
+Use JDK 21 and the Gradle wrapper. `./gradlew spotlessApply build runGametest` formats the code, compiles, runs the unit tests and the gametests, and writes the jar to `build/libs/`. `scripts/capture.sh <feature>` starts a client on its own Xvfb display and rewrites that feature's screenshots in `docs/screenshots/`. See [CONTRIBUTING.md](CONTRIBUTING.md) for details. Report security issues through the [security policy](https://github.com/cjber/.github/blob/main/SECURITY.md).
+
+## Licence
+
+MIT. See [LICENSE](LICENSE) and [THIRD_PARTY.md](THIRD_PARTY.md).
