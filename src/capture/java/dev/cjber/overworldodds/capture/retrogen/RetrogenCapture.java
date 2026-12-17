@@ -18,6 +18,7 @@ import net.minecraft.world.level.levelgen.structure.BoundingBox;
 import net.minecraft.world.level.levelgen.structure.Structure;
 import net.minecraft.world.level.levelgen.structure.StructureSet;
 import net.minecraft.world.level.levelgen.structure.StructureStart;
+import net.minecraft.world.phys.Vec3;
 
 /**
  * Retrogen on a flat world that was made without structures: preview a village, place it, place a
@@ -54,7 +55,7 @@ public final class RetrogenCapture implements Capture {
             "retrogen-preview.png",
             client -> {
               chat(client);
-              say(client, "odds retrogen preview minecraft:village_plains 0");
+              say(client, "odds retrogen preview minecraft:village_plains 0", village);
               villageCamera = frame(client, VILLAGE, village, false);
             },
             80),
@@ -62,7 +63,7 @@ public final class RetrogenCapture implements Capture {
             "retrogen-village.png",
             client -> {
               client.options.hideGui = true;
-              say(client, "odds retrogen run minecraft:village_plains 0");
+              say(client, "odds retrogen run minecraft:village_plains 0", village);
               villageCamera = frame(client, VILLAGE, village, true);
             },
             120),
@@ -74,7 +75,7 @@ public final class RetrogenCapture implements Capture {
             "retrogen-outpost.png",
             client -> {
               client.options.hideGui = true;
-              say(client, "odds retrogen run minecraft:pillager_outpost 0");
+              say(client, "odds retrogen run minecraft:pillager_outpost 0", outpost);
               frame(client, OUTPOST, outpost, true);
             },
             120),
@@ -91,7 +92,7 @@ public final class RetrogenCapture implements Capture {
                       villageCamera[4],
                       villageCamera[5]));
               chat(client);
-              say(client, "odds retrogen list 1");
+              say(client, "odds retrogen list 1", village);
             },
             80));
   }
@@ -102,14 +103,21 @@ public final class RetrogenCapture implements Capture {
     CaptureKit.quiet(client);
   }
 
-  /** Runs a command as the operator player so its output reaches chat. */
-  private static void say(Minecraft client, String command) {
+  /**
+   * Runs a command as the operator player, standing in the given chunk, so its output reaches chat.
+   */
+  private static void say(Minecraft client, String command, ChunkPos at) {
     IntegratedServer server = client.getSingleplayerServer();
     server.executeBlocking(() -> {
       ServerPlayer player = server.getPlayerList().getPlayers().get(0);
       server
           .getCommands()
-          .performPrefixedCommand(player.createCommandSourceStack().withPermission(4), command);
+          .performPrefixedCommand(
+              player
+                  .createCommandSourceStack()
+                  .withPermission(4)
+                  .withPosition(Vec3.atBottomCenterOf(at.getMiddleBlockPosition(0))),
+              command);
     });
   }
 
