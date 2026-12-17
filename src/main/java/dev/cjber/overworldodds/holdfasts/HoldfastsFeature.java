@@ -14,7 +14,9 @@ public final class HoldfastsFeature extends Feature<HoldfastsFeature.Settings> {
   /** The feature has no settings beyond {@code enabled}. */
   public record Settings() {}
 
-  public HoldfastsFeature() {
+  public static final HoldfastsFeature INSTANCE = new HoldfastsFeature();
+
+  HoldfastsFeature() {
     super(ID);
   }
 

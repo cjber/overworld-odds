@@ -1,10 +1,10 @@
 package dev.cjber.overworldodds.gametest.retrogen;
 
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
-import dev.cjber.overworldodds.Features;
 import dev.cjber.overworldodds.OverworldOdds;
 import dev.cjber.overworldodds.gametest.FeatureSwitch;
 import dev.cjber.overworldodds.retrogen.PlacedStructures;
+import dev.cjber.overworldodds.retrogen.RetrogenFeature;
 import dev.cjber.overworldodds.retrogen.Settings;
 import dev.cjber.overworldodds.retrogen.StructureRetrogen;
 import java.util.List;
@@ -121,7 +121,7 @@ public final class RetrogenGameTest {
 
     StructureRetrogen.Result result =
         StructureRetrogen.run(
-            level, DUNGEON_ID, 0, centre(chunkX, chunkZ), false, Features.RETROGEN.config());
+            level, DUNGEON_ID, 0, centre(chunkX, chunkZ), false, RetrogenFeature.INSTANCE.config());
     helper.assertTrue(result.placed() == 0, "overlapping dungeon must not be placed");
     helper.assertTrue(
         result.overlaps() == 1, "overlap should be counted, got " + result.overlaps());
@@ -156,7 +156,7 @@ public final class RetrogenGameTest {
         () -> {
           StructureRetrogen.Result preview =
               StructureRetrogen.run(
-                  level, null, 1, centre(chunkX, chunkZ), true, Features.RETROGEN.config());
+                  level, null, 1, centre(chunkX, chunkZ), true, RetrogenFeature.INSTANCE.config());
           helper.assertTrue(
               preview.placed() == 1, "limit should stop after one: " + preview.placed());
           helper.assertTrue(preview.limitReached(), "limit should be reported");
@@ -184,7 +184,12 @@ public final class RetrogenGameTest {
           helper.assertTrue(exec(source, run + " 0") == 0, "disabled structure is rejected");
           StructureRetrogen.Result direct =
               StructureRetrogen.run(
-                  level, DUNGEON_ID, 0, centre(chunkX, chunkZ), false, Features.RETROGEN.config());
+                  level,
+                  DUNGEON_ID,
+                  0,
+                  centre(chunkX, chunkZ),
+                  false,
+                  RetrogenFeature.INSTANCE.config());
           helper.assertTrue(direct.placed() == 0, "the engine must skip a disabled structure");
         });
     helper.assertTrue(
@@ -221,7 +226,7 @@ public final class RetrogenGameTest {
         "test chunk should start unloaded");
 
     StructureRetrogen.Result result =
-        StructureRetrogen.run(level, null, 0, centre, false, Features.RETROGEN.config());
+        StructureRetrogen.run(level, null, 0, centre, false, RetrogenFeature.INSTANCE.config());
     helper.assertTrue(result.placed() == 0, "an unloaded centre places nothing");
     helper.assertTrue(result.unloadedChunks() == 1, "the unloaded centre is counted");
     helper.assertTrue(
@@ -241,7 +246,7 @@ public final class RetrogenGameTest {
     CommandSourceStack source = source(level, chunkX, chunkZ);
 
     FeatureSwitch.with(
-        Features.RETROGEN,
+        RetrogenFeature.INSTANCE,
         false,
         () -> {
           helper.assertTrue(
@@ -257,12 +262,12 @@ public final class RetrogenGameTest {
   }
 
   private static void withSettings(Settings settings, Runnable body) {
-    Settings saved = Features.RETROGEN.config();
-    Features.RETROGEN.setConfig(settings);
+    Settings saved = RetrogenFeature.INSTANCE.config();
+    RetrogenFeature.INSTANCE.setConfig(settings);
     try {
       body.run();
     } finally {
-      Features.RETROGEN.setConfig(saved);
+      RetrogenFeature.INSTANCE.setConfig(saved);
     }
   }
 

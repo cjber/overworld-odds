@@ -33,9 +33,9 @@ final class RetrogenCommand {
   private static final SimpleCommandExceptionType NO_STRUCTURE_SET =
       new SimpleCommandExceptionType(error("no_structure_set"));
 
-  private final RetrostructuresFeature feature;
+  private final RetrogenFeature feature;
 
-  RetrogenCommand(RetrostructuresFeature feature) {
+  RetrogenCommand(RetrogenFeature feature) {
     this.feature = feature;
   }
 

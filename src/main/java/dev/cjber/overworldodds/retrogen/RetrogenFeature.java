@@ -9,8 +9,10 @@ import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback;
  * structure existed, with {@code /odds retrogen}. It adds no blocks, items or world generation of
  * its own, so switching it off only removes the command.
  */
-public final class RetrostructuresFeature extends Feature<Settings> {
-  public RetrostructuresFeature() {
+public final class RetrogenFeature extends Feature<Settings> {
+  public static final RetrogenFeature INSTANCE = new RetrogenFeature();
+
+  private RetrogenFeature() {
     super("retrogen");
   }
 

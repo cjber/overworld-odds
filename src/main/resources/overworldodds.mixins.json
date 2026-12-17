@@ -3,7 +3,9 @@
   "minVersion": "0.8",
   "package": "dev.cjber.overworldodds.mixin",
   "compatibilityLevel": "JAVA_21",
-  "mixins": ["zombiegolems.NaturalSpawnerMixin"],
+  "mixins": [
+    "zombiegolems.NaturalSpawnerMixin"
+  ],
   "injectors": {
     "defaultRequire": 1
   }
