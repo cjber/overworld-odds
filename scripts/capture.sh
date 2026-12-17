@@ -5,7 +5,7 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
-all=()
+all=(ghosts)
 if [ "$#" -eq 0 ]; then set -- "${all[@]}"; fi
 
 mkdir -p run/screenshots run/logs docs/screenshots
