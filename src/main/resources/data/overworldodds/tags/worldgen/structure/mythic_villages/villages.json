@@ -1,0 +1,9 @@
+{
+  "replace": false,
+  "values": [
+    "overworldodds:mythic_villages/hellenic_village",
+    "overworldodds:mythic_villages/norse_village",
+    "overworldodds:mythic_villages/egyptian_village",
+    "overworldodds:mythic_villages/japanese_village"
+  ]
+}

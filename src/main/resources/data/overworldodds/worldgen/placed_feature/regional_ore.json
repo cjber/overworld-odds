@@ -1,0 +1,9 @@
+{
+  "feature": "overworldodds:regional_ore",
+  "placement": [
+    {
+      "type": "minecraft:count",
+      "count": 1
+    }
+  ]
+}

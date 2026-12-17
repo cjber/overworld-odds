@@ -1,0 +1,33 @@
+{
+  "fabric:load_conditions": [
+    {
+      "condition": "overworldodds:feature_enabled",
+      "feature": "mythic_villages"
+    }
+  ],
+  "criteria": {
+    "started": {
+      "trigger": "minecraft:tick"
+    }
+  },
+  "display": {
+    "announce_to_chat": false,
+    "background": "minecraft:textures/gui/advancements/backgrounds/adventure.png",
+    "description": {
+      "translate": "advancements.overworldodds.mythic_villages.root.description"
+    },
+    "icon": {
+      "count": 1,
+      "id": "overworldodds:drachma"
+    },
+    "show_toast": false,
+    "title": {
+      "translate": "advancements.overworldodds.mythic_villages.root.title"
+    }
+  },
+  "requirements": [
+    [
+      "started"
+    ]
+  ]
+}
