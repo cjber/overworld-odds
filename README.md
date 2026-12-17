@@ -52,9 +52,9 @@ Ghosts spawn rarely in dark places at night, and at any hour in the dark inside 
 
 A playful ghost opens a door.
 
-![A grumpy ghost snuffs a soul campfire and a candle cake](docs/screenshots/ghosts-grumpy-lights.png)
+![A grumpy ghost snuffs a campfire and a candle cake](docs/screenshots/ghosts-grumpy-lights.png)
 
-A grumpy ghost snuffs a soul campfire and a candle cake.
+A grumpy ghost snuffs a campfire and a candle cake.
 
 ![A shy ghost against a stone wall with cloud puffs beside it](docs/screenshots/ghosts-shy-hides.png)
 
@@ -93,17 +93,17 @@ Zombie villagers that gather in a group can raise a Zombie Golem: a slow, tough,
 
 A zombie golem at dusk, with zombie villagers from the village around it.
 
-![A fallen iron golem rising as a zombie golem among zombie villagers](docs/screenshots/zombie-golems-rising.png)
+![A zombie golem rising in smoke among the zombie villagers that raised it](docs/screenshots/zombie-golems-rising.png)
 
-A fallen iron golem rising as a zombie golem among zombie villagers.
+A zombie golem rising in smoke among the zombie villagers that raised it.
 
-![A zombie golem being cured back into an iron golem](docs/screenshots/zombie-golems-curing.png)
+![A golden apple used on a weakened zombie golem, with effect swirls around it](docs/screenshots/zombie-golems-curing.png)
 
-A zombie golem being cured back into an iron golem.
+A golden apple used on a weakened zombie golem starts the cure.
 
-![A zombie golem beside a cured iron golem](docs/screenshots/zombie-golems-iron-golem-vs-zombie-golem.png)
+![An iron golem and a zombie golem facing each other](docs/screenshots/zombie-golems-iron-golem-vs-zombie-golem.png)
 
-A zombie golem beside a cured iron golem.
+An iron golem and a zombie golem facing each other.
 
 ![The Infected Core tooltip: it cuts hostile spawns within 32 blocks by 75% while carried](docs/screenshots/zombie-golems-infected-core-tooltip.png)
 
@@ -162,9 +162,9 @@ A Norse village.
 
 Fenrir guarding a Norse village.
 
-![The supply chest in a Norse village](docs/screenshots/mythic-villages-norse-supply-chest.png)
+![The open supply chest of a Norse village](docs/screenshots/mythic-villages-norse-supply-chest.png)
 
-The supply chest in a Norse village.
+The supply chest of a Norse village, opened.
 
 ![An Egyptian village](docs/screenshots/mythic-villages-egyptian-village.png)
 
@@ -235,9 +235,9 @@ Ores and wild crops are locked to regions. The world is split into square region
 
 Iron ore in the wall of a cave in an iron region.
 
-![A wild pumpkin patch, with the find command in chat naming the nearest pumpkin region](docs/screenshots/regional-resources-find-pumpkin.png)
+![A wild pumpkin patch, with the find command in chat naming the pumpkin region and its distance](docs/screenshots/regional-resources-find-pumpkin.png)
 
-A wild pumpkin patch, with the find command in chat naming the nearest pumpkin region.
+A wild pumpkin patch, with the find command in chat naming the pumpkin region and its distance.
 
 ![A dense patch of wild sweet berry bushes in a sweet berry region](docs/screenshots/regional-resources-sweet-berry-patch.png)
 
@@ -281,9 +281,9 @@ Places structures into chunks that have already generated, so an old world gets 
 
 The retrogen preview in chat: one plains village would be placed in an already generated area.
 
-![The plains village retrogen placed in that area](docs/screenshots/retrogen-village.png)
+![The same area with the plains village retrogen placed](docs/screenshots/retrogen-village.png)
 
-The plains village retrogen placed in that area.
+The same area after retrogen placed the village.
 
 ![A pillager outpost placed by retrogen](docs/screenshots/retrogen-outpost.png)
 

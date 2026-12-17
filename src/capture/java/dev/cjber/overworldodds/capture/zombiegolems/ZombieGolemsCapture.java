@@ -6,6 +6,7 @@ import dev.cjber.overworldodds.capture.CaptureKit;
 import dev.cjber.overworldodds.capture.Sites;
 import dev.cjber.overworldodds.capture.Stage;
 import dev.cjber.overworldodds.capture.Step;
+import dev.cjber.overworldodds.zombiegolems.entity.ZombieGolemEntity;
 import dev.cjber.overworldodds.zombiegolems.registry.ModItems;
 import dev.cjber.overworldodds.zombiegolems.server.GolemSpawner;
 import java.lang.reflect.Field;
@@ -19,6 +20,8 @@ import net.minecraft.client.multiplayer.ClientAdvancements;
 import net.minecraft.client.server.IntegratedServer;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.level.biome.Biomes;
@@ -43,7 +46,8 @@ public final class ZombieGolemsCapture implements Capture {
             "zombie-golems-golem.png", client -> scene(client, DUSK, this::golemAndVillagers), 40),
         Step.run("rising-scene", client -> scene(client, DUSK, this::rising), 40),
         Step.shot("zombie-golems-rising.png", this::raiseGolem, 5),
-        Step.shot("zombie-golems-curing.png", client -> scene(client, NOON, this::curing), 40),
+        Step.run("curing-scene", client -> scene(client, NOON, this::weakened), 20),
+        Step.shot("zombie-golems-curing.png", this::cure, 60),
         Step.shot(
             "zombie-golems-iron-golem-vs-zombie-golem.png",
             client -> scene(client, NOON, this::duel),
@@ -64,7 +68,7 @@ public final class ZombieGolemsCapture implements Capture {
               level,
               ResourceLocation.withDefaultNamespace("village_plains"),
               List.of(Biomes.PLAINS));
-      stage = Sites.openGround(level, village.box());
+      stage = Sites.openGround(level, village.box()).orElseThrow();
       CaptureKit.calm(server, NOON);
       frame(server);
     });
@@ -81,6 +85,7 @@ public final class ZombieGolemsCapture implements Capture {
   private void scene(Minecraft client, int time, SceneBuilder builder) {
     IntegratedServer server = client.getSingleplayerServer();
     CaptureKit.quiet(client);
+    client.options.hideGui = true;
     server.executeBlocking(() -> {
       server
           .overworld()
@@ -134,17 +139,39 @@ public final class ZombieGolemsCapture implements Capture {
         });
   }
 
-  private void curing(List<String> commands) {
+  private void weakened(List<String> commands) {
+    commands.add("gamemode creative @a");
+    commands.add("item replace entity @a weapon.mainhand with minecraft:golden_apple 3");
     commands.add(
         summon(
             "overworldodds:zombie_golem",
             0,
             0.6,
             -15,
-            ",CureTicks:3000,active_effects:[{id:\"minecraft:strength\",duration:3000,show_particles:1b}]"));
+            ",active_effects:[{id:\"minecraft:weakness\",duration:3000}]"));
+  }
+
+  /** Uses the golden apple in the player's hand on the weakened golem. */
+  private void cure(Minecraft client) {
+    client.options.hideGui = false;
+    IntegratedServer server = client.getSingleplayerServer();
+    server.executeBlocking(() -> {
+      stage.look(server, new Vec3(0.5, 1.62, 4.2), new Vec3(0.2, 1.4, 0.6));
+      ServerPlayer player = server.getPlayerList().getPlayers().getFirst();
+      ZombieGolemEntity golem =
+          server
+              .overworld()
+              .getEntitiesOfClass(ZombieGolemEntity.class, new AABB(stage.pos()).inflate(8))
+              .getFirst();
+      if (!golem.interact(player, InteractionHand.MAIN_HAND).consumesAction()) {
+        throw new IllegalStateException("the golem took no cure");
+      }
+    });
   }
 
   private void duel(List<String> commands) {
+    commands.add("clear @a");
+    commands.add("gamemode spectator @a");
     commands.add(summon("minecraft:iron_golem", -1.6, 0, -65, ""));
     commands.add(summon("overworldodds:zombie_golem", 1.6, 0, 65, ""));
   }

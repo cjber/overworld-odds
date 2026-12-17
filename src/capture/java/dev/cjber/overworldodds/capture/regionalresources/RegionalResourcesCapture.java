@@ -83,16 +83,13 @@ public final class RegionalResourcesCapture implements Capture {
       List.of(
           new Shot("iron-cluster", Kind.ORE, "iron", 5.0, 0.0),
           new Shot("find-pumpkin", Kind.FIND, "pumpkin", 12.0, 4.0),
-          new Shot("sweet-berry-patch", Kind.CROP, "sweet_berry", 5.0, 2.2),
+          new Shot("sweet-berry-patch", Kind.CROP, "sweet_berry", 7.0, 4.0),
           new Shot(
               "compass-reading", Kind.COMPASS, "melon", 10.0, 4.0, false, 8, 40, "diamond", 20),
           new Shot("nether-quartz", Kind.ORE, "nether_quartz", 6.0, 0.0, true, 34, 100, "", 80));
 
   /** Command to run as the player at frame time so its output shows in chat; empty for none. */
   private String chatCommand = "";
-
-  /** Position the chat command runs from, so the answer is about the region in view. */
-  private Vec3 chatPosition = Vec3.ZERO;
 
   /** Resource to tune the compass to before using it at frame time; empty for none. */
   private String compassTuned = "";
@@ -162,7 +159,8 @@ public final class RegionalResourcesCapture implements Capture {
             ? BuiltInRegistries.BLOCK.get(ResourceLocation.parse(resource.deepslateBlock))
             : block;
     List<int[]> candidates = candidateRegions(config, level, shot.resource);
-    chatCommand = "";
+    chatCommand =
+        shot.kind == Kind.FIND ? "odds regional_resources find " + resource.id + " 8" : "";
     compassTuned = shot.kind == Kind.COMPASS ? shot.tuned : "";
     for (int[] region : candidates) {
       if (frameRegion(server, level, config, resource, block, deepslateBlock, region, shot)) {
@@ -177,9 +175,7 @@ public final class RegionalResourcesCapture implements Capture {
     if (!chatCommand.isEmpty()) {
       server
           .getCommands()
-          .performPrefixedCommand(
-              player.createCommandSourceStack().withPosition(chatPosition).withPermission(4),
-              chatCommand);
+          .performPrefixedCommand(player.createCommandSourceStack().withPermission(4), chatCommand);
     }
     if (!compassTuned.isEmpty()) {
       ItemStack compass = player.getItemInHand(InteractionHand.MAIN_HAND);
@@ -288,9 +284,6 @@ public final class RegionalResourcesCapture implements Capture {
     if (eye == null) {
       return false;
     }
-    if (shot.kind == Kind.FIND && !prepareFind(config, level, resource, region)) {
-      return false;
-    }
     runCommand(server, level, CaptureKit.look(eye.x, eye.y, eye.z, target.x, target.y, target.z));
     LOGGER.info(
         "{} framed at {} in region {}, {} ({} blocks)",
@@ -306,7 +299,7 @@ public final class RegionalResourcesCapture implements Capture {
   private static Vec3 clearEye(ServerLevel level, Vec3 target, Shot shot) {
     AABB patch = new AABB(BlockPos.containing(target)).inflate(2, 0, 2);
     Sites.View view = Sites.viewpoint(level, patch, shot.distance, shot.height, true);
-    return view.share() >= 0.85 ? view.eye() : null;
+    return view.share() >= 0.75 ? view.eye() : null;
   }
 
   /** A camera position in open air near the cluster that sees most of its ore, or null. */
@@ -332,44 +325,6 @@ public final class RegionalResourcesCapture implements Capture {
       }
     }
     return chosen;
-  }
-
-  /**
-   * Picks a neighbouring region whose nearest region of the resource is this one and stores the
-   * find command to run from its centre, so the chat answer names the region in view.
-   */
-  private boolean prepareFind(
-      Settings config, ServerLevel level, ResourceConfig resource, int[] region) {
-    int index = config.resources.indexOf(resource);
-    int size = config.regionChunks * 16;
-    for (int dx = -1; dx <= 1; dx++) {
-      for (int dz = -1; dz <= 1; dz++) {
-        if (dx == 0 && dz == 0) {
-          continue;
-        }
-        int startX = region[0] + dx;
-        int startZ = region[1] + dz;
-        RegionMath.FoundRegion nearest =
-            RegionMath.findNearest(
-                level.getSeed(),
-                config.salt,
-                startX,
-                startZ,
-                index,
-                config.weightedResources(ResourceConfig.OVERWORLD),
-                config.emptyWeight,
-                8);
-        if (assigned(config, level.getSeed(), ResourceConfig.OVERWORLD, startX, startZ) != index
-            && nearest != null
-            && nearest.regionX() == region[0]
-            && nearest.regionZ() == region[1]) {
-          chatCommand = "odds regional_resources find " + resource.id + " 8";
-          chatPosition = new Vec3(startX * size + size / 2.0, 100.0, startZ * size + size / 2.0);
-          return true;
-        }
-      }
-    }
-    return false;
   }
 
   private void runCommand(MinecraftServer server, ServerLevel level, String command) {

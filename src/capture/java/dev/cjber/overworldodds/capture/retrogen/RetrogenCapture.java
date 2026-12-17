@@ -6,6 +6,7 @@ import dev.cjber.overworldodds.capture.Sites;
 import dev.cjber.overworldodds.capture.Step;
 import dev.cjber.overworldodds.retrogen.Settings;
 import dev.cjber.overworldodds.retrogen.StructureRetrogen;
+import java.util.Comparator;
 import java.util.List;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.server.IntegratedServer;
@@ -22,9 +23,9 @@ import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 
 /**
- * Retrogen in a world that was made without structures: preview a village, place it, list what can
- * be placed, then place a pillager outpost. The commands run as the player so chat shows the real
- * output.
+ * Retrogen in a world that was made without structures: preview a village, place it in the same
+ * view, list what can be placed, then place a pillager outpost. The commands run as the player so
+ * chat shows the real output.
  */
 public final class RetrogenCapture implements Capture {
   private static final ResourceLocation VILLAGE =
@@ -56,7 +57,6 @@ public final class RetrogenCapture implements Capture {
             client -> {
               client.options.hideGui = true;
               say(client, "odds retrogen run minecraft:village_plains 0", village);
-              frame(client, VILLAGE, village);
             },
             400),
         Step.shot("retrogen-village.png", client -> {}, 20),
@@ -73,7 +73,7 @@ public final class RetrogenCapture implements Capture {
             client -> {
               client.options.hideGui = true;
               say(client, "odds retrogen run minecraft:pillager_outpost 0", outpost);
-              frame(client, OUTPOST, outpost);
+              frame(client);
             },
             200),
         Step.shot("retrogen-outpost.png", client -> {}, 20));
@@ -105,7 +105,7 @@ public final class RetrogenCapture implements Capture {
 
   /**
    * Looks over the natural ground where a structure would start, away from one already placed.
-   * Keeps the first spot where the structure fits.
+   * Keeps the most level spot where the structure fits.
    */
   private static ChunkPos visit(Minecraft client, ResourceLocation id, ChunkPos taken) {
     ChunkPos[] found = new ChunkPos[1];
@@ -113,7 +113,9 @@ public final class RetrogenCapture implements Capture {
     server.executeBlocking(() -> {
       ServerLevel level = server.overworld();
       CaptureKit.calm(server, 4000);
-      for (ChunkPos chunk : Sites.startChunks(level, id, List.of(Biomes.PLAINS))) {
+      List<ChunkPos> chunks = Sites.startChunks(level, id, List.of(Biomes.PLAINS));
+      chunks.sort(Comparator.comparingInt(chunk -> Sites.relief(level, chunk)));
+      for (ChunkPos chunk : chunks) {
         if (taken != null && chunk.getChessboardDistance(taken) < 16) continue;
         int x = chunk.getMiddleBlockX();
         int z = chunk.getMiddleBlockZ();
@@ -137,15 +139,16 @@ public final class RetrogenCapture implements Capture {
     return found[0];
   }
 
-  /** Aims the camera at the structure the command has just placed. */
-  private static void frame(Minecraft client, ResourceLocation id, ChunkPos chunk) {
+  /** Aims the camera at the outpost the command has just placed. */
+  private void frame(Minecraft client) {
     IntegratedServer server = client.getSingleplayerServer();
     server.executeBlocking(() -> {
       ServerLevel level = server.overworld();
-      Structure structure = level.registryAccess().registryOrThrow(Registries.STRUCTURE).get(id);
-      StructureStart start = level.getChunk(chunk.x, chunk.z).getStartForStructure(structure);
-      if (start == null) throw new IllegalStateException(id + " was not placed");
-      Sites.Site site = Sites.site(level, chunk, start);
+      Structure structure =
+          level.registryAccess().registryOrThrow(Registries.STRUCTURE).get(OUTPOST);
+      StructureStart start = level.getChunk(outpost.x, outpost.z).getStartForStructure(structure);
+      if (start == null) throw new IllegalStateException("the outpost was not placed");
+      Sites.Site site = Sites.site(level, outpost, start);
       CaptureKit.look(server, site.view().eye(), site.centre());
     });
   }

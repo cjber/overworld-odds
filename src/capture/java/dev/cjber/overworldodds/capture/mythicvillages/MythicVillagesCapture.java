@@ -11,6 +11,7 @@ import java.util.ArrayList;
 import java.util.List;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.server.IntegratedServer;
+import net.minecraft.core.BlockPos;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.biome.Biome;
@@ -21,7 +22,7 @@ import net.minecraft.world.phys.Vec3;
 
 /**
  * One generated village of each culture: the whole village, then its guardian close up. The
- * Hellenic guardian is shown with its boss bar, the Norse village also with its supply chest.
+ * Hellenic guardian is shown with its boss bar, the Norse village also with its supplies.
  */
 public final class MythicVillagesCapture implements Capture {
   private static final int WAIT = 400;
@@ -33,7 +34,7 @@ public final class MythicVillagesCapture implements Capture {
     List<Step> steps = new ArrayList<>();
     steps.addAll(culture(Culture.HELLENIC, List.of(Biomes.PLAINS, Biomes.MEADOW)));
     steps.addAll(culture(Culture.NORSE, List.of(Biomes.SNOWY_PLAINS, Biomes.TAIGA)));
-    steps.add(Step.shot("mythic-villages-norse-supply-chest.png", this::chest, 100));
+    steps.add(Step.shot("mythic-villages-norse-supply-chest.png", this::openChest, 100));
     steps.addAll(culture(Culture.EGYPTIAN, List.of(Biomes.DESERT)));
     steps.addAll(culture(Culture.JAPANESE, List.of(Biomes.CHERRY_GROVE)));
     return steps;
@@ -53,6 +54,7 @@ public final class MythicVillagesCapture implements Capture {
 
   private void find(Minecraft client, String id, List<ResourceKey<Biome>> biomes) {
     CaptureKit.quiet(client);
+    client.player.closeContainer();
     client.options.hideGui = true;
     IntegratedServer server = client.getSingleplayerServer();
     server.executeBlocking(() -> {
@@ -72,28 +74,35 @@ public final class MythicVillagesCapture implements Capture {
           level
               .getEntitiesOfClass(AbstractMythicCreature.class, AABB.of(village.box()).inflate(24))
               .getFirst();
-      Vec3 eye = Sites.viewpoint(level, creature.getBoundingBox(), 4.0, 0.6, false).eye();
-      Vec3 at = creature.getBoundingBox().getCenter();
-      // Quadruped models face away at the biped orientation, so turn them around.
-      float yaw =
-          (float) Math.toDegrees(Math.atan2(at.x - eye.x, eye.z - at.z))
-              + (creature.culture() == Culture.HELLENIC ? 25.0f : 205.0f);
+      Sites.Portrait portrait = Sites.portrait(level, village.box(), 4.5);
+      Vec3 at = portrait.at();
+      Vec3 eye = portrait.eye();
+      float yaw = (float) Math.toDegrees(Math.atan2(at.x - eye.x, eye.z - at.z)) + 25.0f;
       creature.setNoAi(true);
-      creature.setYRot(yaw);
+      creature.moveTo(at.x, at.y, at.z, yaw, 0.0f);
       creature.setYBodyRot(yaw);
       creature.setYHeadRot(yaw);
       if (bossBar) creature.setHealth(creature.getMaxHealth() * 0.6f);
-      CaptureKit.look(server, eye, at);
+      CaptureKit.look(server, eye, creature.getBoundingBox().getCenter());
     });
   }
 
-  private void chest(Minecraft client) {
+  /** Opens the chest as a player would, which fills it from its loot table. */
+  private void openChest(Minecraft client) {
+    client.options.hideGui = false;
     IntegratedServer server = client.getSingleplayerServer();
     server.executeBlocking(() -> {
       ServerLevel level = server.overworld();
-      AABB chest = new AABB(Sites.find(level, village.box(), Blocks.CHEST));
+      BlockPos pos = Sites.find(level, village.box(), Blocks.CHEST);
+      AABB chest = new AABB(pos);
+      CaptureKit.run(server, List.of("gamemode creative @a", "clear @a"));
       CaptureKit.look(
           server, Sites.viewpoint(level, chest, 2.2, 1.0, false).eye(), chest.getCenter());
+      server
+          .getPlayerList()
+          .getPlayers()
+          .getFirst()
+          .openMenu(level.getBlockState(pos).getMenuProvider(level, pos));
     });
   }
 }

@@ -2,6 +2,7 @@ package dev.cjber.overworldodds.capture;
 
 import java.util.ArrayList;
 import java.util.Comparator;
+import java.util.IntSummaryStatistics;
 import java.util.List;
 import java.util.Optional;
 import net.minecraft.core.BlockPos;
@@ -50,7 +51,7 @@ public final class Sites {
     }
   }
 
-  /** The nearest generated structure of a kind, in one of the biomes, with a clear view of it. */
+  /** The nearest structure of a kind, in one of the biomes, on dry land with a clear view of it. */
   public static Site structure(
       ServerLevel level, ResourceLocation id, List<ResourceKey<Biome>> biomes) {
     Structure structure = level.registryAccess().registryOrThrow(Registries.STRUCTURE).get(id);
@@ -59,11 +60,24 @@ public final class Sites {
       StructureStart start = level.getChunk(chunk.x, chunk.z).getStartForStructure(structure);
       if (start == null || !start.isValid()) continue;
       Site site = site(level, chunk, start);
+      if (flooded(level, site.box)) continue;
       if (best == null || site.view.share > best.view.share) best = site;
       if (best.view.share >= CLEAR_VIEW) break;
     }
     if (best == null) throw new IllegalStateException("no " + id + " found");
     return best;
+  }
+
+  /** Whether water stands over more than a tenth of the ground a structure covers. */
+  private static boolean flooded(ServerLevel level, BoundingBox box) {
+    int wet = 0;
+    for (int x = box.minX(); x <= box.maxX(); x++) {
+      for (int z = box.minZ(); z <= box.maxZ(); z++) {
+        BlockPos top = new BlockPos(x, CaptureKit.surface(level, x, z) - 1, z);
+        if (!level.getFluidState(top).isEmpty()) wet++;
+      }
+    }
+    return wet * 10 > box.getXSpan() * box.getZSpan();
   }
 
   /** A structure that is already in the world, viewed from outside and above. */
@@ -114,18 +128,29 @@ public final class Sites {
       ServerLevel level, ChunkPos chunk, List<ResourceKey<Biome>> biomes) {
     int x = chunk.getMiddleBlockX();
     int z = chunk.getMiddleBlockZ();
-    int y =
-        level
-            .getChunkSource()
-            .getGenerator()
-            .getBaseHeight(
-                x,
-                z,
-                Heightmap.Types.WORLD_SURFACE_WG,
-                level,
-                level.getChunkSource().randomState());
-    Holder<Biome> biome = level.getUncachedNoiseBiome(x >> 2, y >> 2, z >> 2);
+    Holder<Biome> biome = level.getUncachedNoiseBiome(x >> 2, baseHeight(level, x, z) >> 2, z >> 2);
     return biomes.stream().anyMatch(biome::is);
+  }
+
+  /** The height of the natural ground at x, z, without generating it. */
+  private static int baseHeight(ServerLevel level, int x, int z) {
+    return level
+        .getChunkSource()
+        .getGenerator()
+        .getBaseHeight(
+            x, z, Heightmap.Types.WORLD_SURFACE_WG, level, level.getChunkSource().randomState());
+  }
+
+  /** How far the natural ground rises and falls around a chunk. */
+  public static int relief(ServerLevel level, ChunkPos chunk) {
+    IntSummaryStatistics heights = new IntSummaryStatistics();
+    for (int dx = -40; dx <= 40; dx += 10) {
+      for (int dz = -40; dz <= 40; dz += 10) {
+        heights.accept(
+            baseHeight(level, chunk.getMiddleBlockX() + dx, chunk.getMiddleBlockZ() + dz));
+      }
+    }
+    return heights.getMax() - heights.getMin();
   }
 
   /** The first block of a kind in a structure. */
@@ -148,7 +173,7 @@ public final class Sites {
 
   /**
    * The camera position on a ring around the subject that sees most of it. Outdoors the camera
-   * stays above ground with open air around it.
+   * stays above ground with open air around it and nothing close by in the frame.
    */
   public static View viewpoint(
       ServerLevel level, AABB subject, double distance, double height, boolean outdoors) {
@@ -166,6 +191,7 @@ public final class Sites {
         }
         if (!open(level, eye, outdoors ? 1 : 0)) continue;
         double share = share(level, eye, subject);
+        if (outdoors) share *= foreground(level, eye, centre, 0.6);
         if (share > best.share) best = new View(eye, share);
       }
       if (best.share >= CLEAR_VIEW) break;
@@ -195,6 +221,69 @@ public final class Sites {
     return (double) seen / points;
   }
 
+  /** The share of the frame with nothing nearer than a fraction of the distance to the subject. */
+  private static double foreground(ServerLevel level, Vec3 eye, Vec3 subject, double fraction) {
+    Vec3 line = subject.subtract(eye);
+    double reach = line.length() * fraction;
+    float yaw = (float) Math.toDegrees(Math.atan2(-line.x, line.z));
+    float pitch = (float) -Math.toDegrees(Math.atan2(line.y, line.horizontalDistance()));
+    int clear = 0;
+    int rays = 0;
+    for (int turn = -45; turn <= 45; turn += 15) {
+      for (int tilt = -20; tilt <= 20; tilt += 20) {
+        Vec3 ray = Vec3.directionFromRotation(pitch + tilt, yaw + turn).scale(reach);
+        rays++;
+        if (clip(level, eye, eye.add(ray)).getType() == HitResult.Type.MISS) clear++;
+      }
+    }
+    return (double) clear / rays;
+  }
+
+  /** Where a creature stands for its picture, and the camera position in front of it. */
+  public record Portrait(Vec3 at, Vec3 eye) {}
+
+  /** Open ground in a village where a creature can be seen with the houses behind it. */
+  public static Portrait portrait(ServerLevel level, BoundingBox box, double distance) {
+    Vec3 centre = AABB.of(box).getCenter();
+    Portrait best = null;
+    double bestScore = 0;
+    for (int x = box.minX() + 1; x < box.maxX(); x++) {
+      for (int z = box.minZ() + 1; z < box.maxZ(); z++) {
+        BlockPos pos = new BlockPos(x, CaptureKit.surface(level, x, z), z);
+        if (pos.getY() > box.minY() + 2 || !roomy(level, pos)) continue;
+        Vec3 at = Vec3.atBottomCenterOf(pos);
+        Vec3 middle = at.add(0, 1, 0);
+        Vec3 houses = new Vec3(centre.x - at.x, 0, centre.z - at.z);
+        if (houses.length() < 4) continue;
+        for (int step = 0; step < 24; step++) {
+          Vec3 eye = at.add(Vec3.directionFromRotation(0, step * 15.0f).scale(distance));
+          eye = eye.add(0, 1.8, 0);
+          if (!open(level, eye, 1)) continue;
+          double score =
+              2 * foreground(level, eye, middle, 1.1)
+                  + houses.normalize().dot(middle.subtract(eye).normalize());
+          if (score > bestScore) {
+            bestScore = score;
+            best = new Portrait(at, eye);
+          }
+        }
+      }
+    }
+    if (best == null) throw new IllegalStateException("no open ground in the village");
+    return best;
+  }
+
+  /** True when the ground around a position is level and open to the sky. */
+  private static boolean roomy(ServerLevel level, BlockPos pos) {
+    for (BlockPos near : BlockPos.betweenClosed(pos.offset(-1, 0, -1), pos.offset(1, 0, 1))) {
+      if (CaptureKit.surface(level, near.getX(), near.getZ()) != pos.getY()
+          || !level.canSeeSky(near)) {
+        return false;
+      }
+    }
+    return true;
+  }
+
   public static BlockHitResult clip(ServerLevel level, Vec3 eye, Vec3 point) {
     return level.clip(
         new ClipContext(
@@ -213,7 +302,7 @@ public final class Sites {
   }
 
   /** Level ground in a village with houses behind it, the fullest backdrop first. */
-  public static Stage openGround(ServerLevel level, BoundingBox box) {
+  public static Optional<Stage> openGround(ServerLevel level, BoundingBox box) {
     Stage best = null;
     int bestHouses = 0;
     for (BlockPos pos : ground(level, box)) {
@@ -236,8 +325,7 @@ public final class Sites {
         }
       }
     }
-    if (best == null) throw new IllegalStateException("no open ground in the village");
-    return best;
+    return Optional.ofNullable(best);
   }
 
   /** Windowless house walls with level ground in front, each on its own side of a house. */

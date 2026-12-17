@@ -10,7 +10,6 @@ import dev.cjber.overworldodds.ghosts.entity.ModEntities;
 import dev.cjber.overworldodds.ghosts.entity.PhaseGhost;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Optional;
 import java.util.function.BooleanSupplier;
 import net.minecraft.client.server.IntegratedServer;
 import net.minecraft.core.BlockPos;
@@ -63,7 +62,7 @@ public final class GhostsCapture implements Capture {
   private static final ResourceLocation VILLAGE =
       ResourceLocation.withDefaultNamespace("village_plains");
 
-  private List<Stage> walls;
+  private final List<Stage> walls = new ArrayList<>();
   private Stage door;
   private Stage open;
   private Stage stage;
@@ -121,7 +120,7 @@ public final class GhostsCapture implements Capture {
 
   private void setup(MinecraftServer server, Scene scene) {
     ServerLevel level = server.overworld();
-    if (walls == null) findStages(level);
+    if (walls.isEmpty()) findStages(level);
     CaptureKit.calm(server, scene == Scene.FRIEND_WARNS ? DUSK : MORNING);
     if (ghost != null) ghost.discard();
     if (companion != null) companion.discard();
@@ -181,7 +180,7 @@ public final class GhostsCapture implements Capture {
     look(server, scene);
   }
 
-  /** A door, four walls and an open spot in the nearest plains village. */
+  /** Four walls, a door and an open spot from the nearest plains villages. */
   private void findStages(ServerLevel level) {
     for (ChunkPos chunk : Sites.startChunks(level, VILLAGE, List.of(Biomes.PLAINS))) {
       StructureStart start =
@@ -191,15 +190,13 @@ public final class GhostsCapture implements Capture {
                   level.registryAccess().registryOrThrow(Registries.STRUCTURE).get(VILLAGE));
       if (start == null || !start.isValid()) continue;
       BoundingBox box = Sites.site(level, chunk, start).box();
-      List<Stage> found = Sites.walls(level, box);
-      Optional<Stage> entrance = Sites.door(level, box);
-      if (found.size() < 4 || entrance.isEmpty()) continue;
-      walls = found;
-      door = entrance.get();
-      open = Sites.openGround(level, box);
-      return;
+      walls.addAll(Sites.walls(level, box));
+      if (door == null) door = Sites.door(level, box).orElse(null);
+      if (open == null) open = Sites.openGround(level, box).orElse(null);
+      if (walls.size() >= 4 && door != null && open != null) return;
     }
-    throw new IllegalStateException("no village with enough clear walls");
+    throw new IllegalStateException(
+        "villages gave " + walls.size() + " clear walls, door " + door + ", open ground " + open);
   }
 
   private void mischief(ServerLevel level, BooleanSupplier done) {
