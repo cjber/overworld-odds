@@ -1,0 +1,31 @@
+{
+  "fabric:load_conditions": [
+    {
+      "condition": "overworldodds:feature_enabled",
+      "feature": "mythic_villages"
+    }
+  ],
+  "type": "minecraft:crafting_shapeless",
+  "category": "building",
+  "ingredients": [
+    {
+      "tag": "minecraft:planks"
+    },
+    {
+      "tag": "minecraft:planks"
+    },
+    {
+      "tag": "minecraft:planks"
+    },
+    {
+      "tag": "minecraft:planks"
+    },
+    {
+      "item": "overworldodds:scarab_talisman"
+    }
+  ],
+  "result": {
+    "count": 1,
+    "id": "overworldodds:egyptian_stall"
+  }
+}

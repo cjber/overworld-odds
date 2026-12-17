@@ -1,0 +1,81 @@
+{
+  "fabric:load_conditions": [
+    {
+      "condition": "overworldodds:feature_enabled",
+      "feature": "mythic_villages"
+    }
+  ],
+  "parent": "overworldodds:mythic_villages/root",
+  "criteria": {
+    "has_minotaur_horn": {
+      "conditions": {
+        "items": [
+          {
+            "items": "overworldodds:minotaur_horn"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    },
+    "has_fenrir_fang": {
+      "conditions": {
+        "items": [
+          {
+            "items": "overworldodds:fenrir_fang"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    },
+    "has_sphinx_riddle_stone": {
+      "conditions": {
+        "items": [
+          {
+            "items": "overworldodds:sphinx_riddle_stone"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    },
+    "has_kitsune_tail": {
+      "conditions": {
+        "items": [
+          {
+            "items": "overworldodds:kitsune_tail"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    }
+  },
+  "display": {
+    "description": {
+      "translate": "advancements.overworldodds.mythic_villages.trophies.description"
+    },
+    "frame": "challenge",
+    "icon": {
+      "count": 1,
+      "id": "overworldodds:sphinx_riddle_stone"
+    },
+    "title": {
+      "translate": "advancements.overworldodds.mythic_villages.trophies.title"
+    }
+  },
+  "requirements": [
+    [
+      "has_minotaur_horn"
+    ],
+    [
+      "has_fenrir_fang"
+    ],
+    [
+      "has_sphinx_riddle_stone"
+    ],
+    [
+      "has_kitsune_tail"
+    ]
+  ],
+  "rewards": {
+    "experience": 100
+  }
+}
