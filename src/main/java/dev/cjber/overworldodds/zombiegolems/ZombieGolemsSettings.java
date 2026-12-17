@@ -1,7 +1,7 @@
 package dev.cjber.overworldodds.zombiegolems;
 
-import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
+import dev.cjber.overworldodds.config.JsonRead;
 
 /**
  * The zombie_golems section of config/overworldodds.json. Values are plain fields so gametests can
@@ -46,10 +46,8 @@ public final class ZombieGolemsSettings {
     s.cureTicks = integer(section, "cureTicks", s.cureTicks, 1, 72000);
     s.ironGolemInfectionChance =
         number(section, "ironGolemInfectionChance", s.ironGolemInfectionChance, 0.0, 1.0);
-    JsonElement infect = section.get("golemsInfectVillagers");
-    if (infect != null && infect.isJsonPrimitive() && infect.getAsJsonPrimitive().isBoolean()) {
-      s.golemsInfectVillagers = infect.getAsBoolean();
-    }
+    s.golemsInfectVillagers =
+        JsonRead.bool(section, "golemsInfectVillagers", s.golemsInfectVillagers);
     return s;
   }
 
@@ -75,12 +73,7 @@ public final class ZombieGolemsSettings {
 
   private static double number(
       JsonObject section, String key, double fallback, double min, double max) {
-    JsonElement value = section.get(key);
-    if (value == null || !value.isJsonPrimitive() || !value.getAsJsonPrimitive().isNumber()) {
-      return fallback;
-    }
-    double number = value.getAsDouble();
-    return Double.isFinite(number) ? Math.max(min, Math.min(max, number)) : fallback;
+    return JsonRead.number(section, key, fallback, min, max);
   }
 
   private static int integer(JsonObject section, String key, int fallback, int min, int max) {

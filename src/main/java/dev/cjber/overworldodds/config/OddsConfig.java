@@ -41,12 +41,7 @@ public final class OddsConfig {
   }
 
   private static <C> void applySection(Feature<C> feature, JsonObject section) {
-    JsonElement enabled = section.get("enabled");
-    feature.setEnabled(
-        enabled == null
-            || !enabled.isJsonPrimitive()
-            || !enabled.getAsJsonPrimitive().isBoolean()
-            || enabled.getAsBoolean());
+    feature.setEnabled(JsonRead.bool(section, "enabled", true));
     feature.setConfig(feature.parse(section));
   }
 

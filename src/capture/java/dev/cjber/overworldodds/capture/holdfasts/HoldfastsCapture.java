@@ -19,7 +19,6 @@ public final class HoldfastsCapture implements Capture {
 
   private static final int PLAINS_X = 96;
   private static final int CENTRE = 8;
-  private static final int RADIUS = 8;
 
   private int ground;
   private BlockPos chest;

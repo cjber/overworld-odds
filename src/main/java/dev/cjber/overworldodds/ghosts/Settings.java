@@ -1,6 +1,8 @@
 package dev.cjber.overworldodds.ghosts;
 
-import com.google.gson.JsonElement;
+import static dev.cjber.overworldodds.config.JsonRead.bool;
+import static dev.cjber.overworldodds.config.JsonRead.number;
+
 import com.google.gson.JsonObject;
 
 /** The ghosts section of config/overworldodds.json, free of game types. */
@@ -34,16 +36,17 @@ public final class Settings {
   public static Settings parse(JsonObject section) {
     Settings settings = new Settings();
     settings.naturalSpawns = bool(section, "naturalSpawns", settings.naturalSpawns);
-    settings.spawnWeight = integer(section, "spawnWeight", settings.spawnWeight);
-    settings.prankRadius = integer(section, "prankRadius", settings.prankRadius);
+    settings.spawnWeight = (int) number(section, "spawnWeight", settings.spawnWeight);
+    settings.prankRadius = (int) number(section, "prankRadius", settings.prankRadius);
     settings.prankIntervalTicks =
-        integer(section, "prankIntervalTicks", settings.prankIntervalTicks);
-    settings.minMoodTicks = integer(section, "minMoodTicks", settings.minMoodTicks);
-    settings.maxMoodTicks = integer(section, "maxMoodTicks", settings.maxMoodTicks);
+        (int) number(section, "prankIntervalTicks", settings.prankIntervalTicks);
+    settings.minMoodTicks = (int) number(section, "minMoodTicks", settings.minMoodTicks);
+    settings.maxMoodTicks = (int) number(section, "maxMoodTicks", settings.maxMoodTicks);
     settings.pranksEnabled = bool(section, "pranksEnabled", settings.pranksEnabled);
     settings.hauntedStructures = bool(section, "hauntedStructures", settings.hauntedStructures);
-    settings.treatsToBefriend = integer(section, "treatsToBefriend", settings.treatsToBefriend);
-    settings.warnRadius = integer(section, "warnRadius", settings.warnRadius);
+    settings.treatsToBefriend =
+        (int) number(section, "treatsToBefriend", settings.treatsToBefriend);
+    settings.warnRadius = (int) number(section, "warnRadius", settings.warnRadius);
     settings.normalize();
     return settings;
   }
@@ -64,34 +67,16 @@ public final class Settings {
   }
 
   public void normalize() {
-    this.spawnWeight = clamp(this.spawnWeight, 0, MAX_SPAWN_WEIGHT);
-    this.prankRadius = clamp(this.prankRadius, MIN_PRANK_RADIUS, MAX_PRANK_RADIUS);
+    this.spawnWeight = Math.clamp(this.spawnWeight, 0, MAX_SPAWN_WEIGHT);
+    this.prankRadius = Math.clamp(this.prankRadius, MIN_PRANK_RADIUS, MAX_PRANK_RADIUS);
     this.prankIntervalTicks =
-        clamp(this.prankIntervalTicks, MIN_PRANK_INTERVAL_TICKS, MAX_PRANK_INTERVAL_TICKS);
-    this.minMoodTicks = clamp(this.minMoodTicks, MIN_MOOD_TICKS, MAX_MOOD_TICKS);
-    this.maxMoodTicks = clamp(this.maxMoodTicks, MIN_MOOD_TICKS, MAX_MOOD_TICKS);
-    this.treatsToBefriend = clamp(this.treatsToBefriend, 1, MAX_TREATS_TO_BEFRIEND);
-    this.warnRadius = clamp(this.warnRadius, 0, MAX_WARN_RADIUS);
+        Math.clamp(this.prankIntervalTicks, MIN_PRANK_INTERVAL_TICKS, MAX_PRANK_INTERVAL_TICKS);
+    this.minMoodTicks = Math.clamp(this.minMoodTicks, MIN_MOOD_TICKS, MAX_MOOD_TICKS);
+    this.maxMoodTicks = Math.clamp(this.maxMoodTicks, MIN_MOOD_TICKS, MAX_MOOD_TICKS);
+    this.treatsToBefriend = Math.clamp(this.treatsToBefriend, 1, MAX_TREATS_TO_BEFRIEND);
+    this.warnRadius = Math.clamp(this.warnRadius, 0, MAX_WARN_RADIUS);
     if (this.maxMoodTicks < this.minMoodTicks) {
       this.maxMoodTicks = this.minMoodTicks;
     }
-  }
-
-  private static boolean bool(JsonObject section, String key, boolean fallback) {
-    JsonElement value = section.get(key);
-    return value != null && value.isJsonPrimitive() && value.getAsJsonPrimitive().isBoolean()
-        ? value.getAsBoolean()
-        : fallback;
-  }
-
-  private static int integer(JsonObject section, String key, int fallback) {
-    JsonElement value = section.get(key);
-    return value != null && value.isJsonPrimitive() && value.getAsJsonPrimitive().isNumber()
-        ? value.getAsInt()
-        : fallback;
-  }
-
-  private static int clamp(int value, int min, int max) {
-    return Math.max(min, Math.min(max, value));
   }
 }
