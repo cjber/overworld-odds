@@ -1,0 +1,46 @@
+{
+  "fabric:load_conditions": [
+    {
+      "condition": "overworldodds:feature_enabled",
+      "feature": "mythic_villages"
+    }
+  ],
+  "parent": "overworldodds:mythic_villages/root",
+  "criteria": {
+    "killed": {
+      "conditions": {
+        "entity": [
+          {
+            "condition": "minecraft:entity_properties",
+            "entity": "this",
+            "predicate": {
+              "type": "overworldodds:sphinx"
+            }
+          }
+        ]
+      },
+      "trigger": "minecraft:player_killed_entity"
+    }
+  },
+  "display": {
+    "description": {
+      "translate": "advancements.overworldodds.mythic_villages.guardians.sphinx.description"
+    },
+    "frame": "goal",
+    "icon": {
+      "count": 1,
+      "id": "overworldodds:sphinx_riddle_stone"
+    },
+    "title": {
+      "translate": "advancements.overworldodds.mythic_villages.guardians.sphinx.title"
+    }
+  },
+  "requirements": [
+    [
+      "killed"
+    ]
+  ],
+  "rewards": {
+    "experience": 25
+  }
+}

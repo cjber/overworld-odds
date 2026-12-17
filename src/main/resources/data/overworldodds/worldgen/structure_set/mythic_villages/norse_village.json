@@ -1,0 +1,21 @@
+{
+  "fabric:load_conditions": [
+    {
+      "condition": "overworldodds:feature_enabled",
+      "feature": "mythic_villages"
+    }
+  ],
+  "structures": [
+    {
+      "structure": "overworldodds:mythic_villages/norse_village",
+      "weight": 1
+    }
+  ],
+  "placement": {
+    "type": "overworldodds:culture_spread",
+    "culture": "norse",
+    "spacing": 32,
+    "separation": 12,
+    "salt": 410552
+  }
+}
