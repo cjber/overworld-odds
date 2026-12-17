@@ -1,0 +1,38 @@
+{
+  "fabric:load_conditions": [
+    {
+      "condition": "overworldodds:feature_enabled",
+      "feature": "regional_resources"
+    }
+  ],
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has_compass": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "minecraft:compass"
+          }
+        ]
+      }
+    },
+    "has_recipe": {
+      "trigger": "minecraft:recipe_unlocked",
+      "conditions": {
+        "recipe": "overworldodds:regional_resources/prospectors_compass"
+      }
+    }
+  },
+  "requirements": [
+    [
+      "has_compass",
+      "has_recipe"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "overworldodds:regional_resources/prospectors_compass"
+    ]
+  }
+}
