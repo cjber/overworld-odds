@@ -7,7 +7,7 @@ Fabric mod for Minecraft Java 1.21.1 (Java 21, Mojang mappings) that bundles six
 - Format: `./gradlew spotlessApply`
 - Fast compile: `./gradlew classes clientClasses gametestClasses captureClasses`
 - Gate: `./gradlew --no-daemon build runGametest` (format check, unit tests, jar, headless gametests)
-- Captures: `flock -o ~/.cache/agent-scratch/mods-restructure/capture.lock scripts/capture.sh [feature...]` (muted Xvfb client, a fresh world per feature, writes `docs/screenshots/<feature>-*.png`)
+- Captures: `flock -o ~/.cache/agent-scratch/mods-restructure/capture.lock scripts/capture.sh [feature...]` (muted Xvfb client, a fresh world per feature, writes `docs/screenshots/<feature>-*.png`). `capture.yml` runs the same script for every feature on a ready PR and keeps the shots as artifacts
 - Release: set `mod_version` in `gradle.properties`, move the Unreleased notes under `## [x.y.z]` in `CHANGELOG.md`, merge, then push a signed `vx.y.z` tag on `main`. `release.yml` publishes the GitHub release and, when `MODRINTH_TOKEN` and `vars.MODRINTH_PROJECT_ID` are set, Modrinth. When `vars.CURSEFORGE_PROJECT_ID` is set it also checks the 2 h CurseForge release gap (skip it with the `rollback` input for a regression fix) and uploads to CurseForge with the `CF_API_KEY` secret.
 
 ## Conventions
