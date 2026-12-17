@@ -12,6 +12,7 @@ import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.level.biome.Biome;
@@ -68,16 +69,17 @@ public final class Sites {
     return best;
   }
 
-  /** Whether water stands over more than a tenth of the ground a structure covers. */
+  /** Whether water covers more than a tenth of the ground under and around a structure. */
   private static boolean flooded(ServerLevel level, BoundingBox box) {
+    BoundingBox ground = box.inflatedBy(4);
     int wet = 0;
-    for (int x = box.minX(); x <= box.maxX(); x++) {
-      for (int z = box.minZ(); z <= box.maxZ(); z++) {
+    for (int x = ground.minX(); x <= ground.maxX(); x++) {
+      for (int z = ground.minZ(); z <= ground.maxZ(); z++) {
         BlockPos top = new BlockPos(x, CaptureKit.surface(level, x, z) - 1, z);
         if (!level.getFluidState(top).isEmpty()) wet++;
       }
     }
-    return wet * 10 > box.getXSpan() * box.getZSpan();
+    return wet * 10 > ground.getXSpan() * ground.getZSpan();
   }
 
   /** A structure that is already in the world, viewed from outside and above. */
@@ -141,7 +143,9 @@ public final class Sites {
             x, z, Heightmap.Types.WORLD_SURFACE_WG, level, level.getChunkSource().randomState());
   }
 
-  /** How far the natural ground rises and falls around a chunk. */
+  /**
+   * How far the natural ground rises and falls around a chunk, or the maximum if it meets water.
+   */
   public static int relief(ServerLevel level, ChunkPos chunk) {
     IntSummaryStatistics heights = new IntSummaryStatistics();
     for (int dx = -40; dx <= 40; dx += 10) {
@@ -150,6 +154,7 @@ public final class Sites {
             baseHeight(level, chunk.getMiddleBlockX() + dx, chunk.getMiddleBlockZ() + dz));
       }
     }
+    if (heights.getMin() <= level.getSeaLevel()) return Integer.MAX_VALUE;
     return heights.getMax() - heights.getMin();
   }
 
@@ -229,11 +234,18 @@ public final class Sites {
     float pitch = (float) -Math.toDegrees(Math.atan2(line.y, line.horizontalDistance()));
     int clear = 0;
     int rays = 0;
-    for (int turn = -45; turn <= 45; turn += 15) {
+    for (int turn = -50; turn <= 50; turn += 10) {
       for (int tilt = -20; tilt <= 20; tilt += 20) {
         Vec3 ray = Vec3.directionFromRotation(pitch + tilt, yaw + turn).scale(reach);
         rays++;
-        if (clip(level, eye, eye.add(ray)).getType() == HitResult.Type.MISS) clear++;
+        ClipContext context =
+            new ClipContext(
+                eye,
+                eye.add(ray),
+                ClipContext.Block.OUTLINE,
+                ClipContext.Fluid.ANY,
+                CollisionContext.empty());
+        if (level.clip(context).getType() == HitResult.Type.MISS) clear++;
       }
     }
     return (double) clear / rays;
@@ -242,8 +254,12 @@ public final class Sites {
   /** Where a creature stands for its picture, and the camera position in front of it. */
   public record Portrait(Vec3 at, Vec3 eye) {}
 
-  /** Open ground in a village where a creature can be seen with the houses behind it. */
-  public static Portrait portrait(ServerLevel level, BoundingBox box, double distance) {
+  /**
+   * Open ground in a village where a creature can be seen with the houses behind it, and no plant
+   * or other creature in front.
+   */
+  public static Portrait portrait(
+      ServerLevel level, BoundingBox box, Entity creature, double distance) {
     Vec3 centre = AABB.of(box).getCenter();
     Portrait best = null;
     double bestScore = 0;
@@ -256,12 +272,18 @@ public final class Sites {
         Vec3 houses = new Vec3(centre.x - at.x, 0, centre.z - at.z);
         if (houses.length() < 4) continue;
         for (int step = 0; step < 24; step++) {
-          Vec3 eye = at.add(Vec3.directionFromRotation(0, step * 15.0f).scale(distance));
-          eye = eye.add(0, 1.8, 0);
-          if (!open(level, eye, 1)) continue;
+          Vec3 front = Vec3.directionFromRotation(0, step * 15.0f);
+          Vec3 eye = at.add(front.scale(distance)).add(0, 1.8, 0);
+          if (!open(level, eye, 1)
+              || !level.getEntities(creature, new AABB(eye, middle).inflate(1.5)).isEmpty()) {
+            continue;
+          }
           double score =
               2 * foreground(level, eye, middle, 1.1)
                   + houses.normalize().dot(middle.subtract(eye).normalize());
+          for (int ahead = 1; ahead <= 3; ahead++) {
+            if (open(level, at.add(front.scale(ahead)), 0)) score += 0.3;
+          }
           if (score > bestScore) {
             bestScore = score;
             best = new Portrait(at, eye);
@@ -333,9 +355,10 @@ public final class Sites {
     List<Stage> found = new ArrayList<>();
     for (BlockPos pos : ground(level, box)) {
       for (Direction out : Direction.Plane.HORIZONTAL) {
-        Stage stage = new Stage(pos, out);
+        // The ground beside a wall is often under the eaves, so start from the open ground by it.
+        Stage stage = new Stage(pos.relative(out.getOpposite()), out);
         if (found.stream().anyMatch(other -> other.pos().closerThan(pos, 7))) continue;
-        if (solidWall(level, stage) && clearFront(level, stage, 1, 0, 5)) found.add(stage);
+        if (solidWall(level, stage) && clearFront(level, stage, 1, 0, 4)) found.add(stage);
       }
     }
     return found;
@@ -394,11 +417,8 @@ public final class Sites {
     for (int right = -width; right <= width; right++) {
       for (int towards = from; towards <= to; towards++) {
         BlockPos pos = stage.block(right, 0, towards);
-        if (CaptureKit.surface(level, pos.getX(), pos.getZ()) != pos.getY()
-            || !standing(level, pos)) {
-          return false;
-        }
-        for (int up = 0; up <= 3; up++) {
+        if (!standing(level, pos)) return false;
+        for (int up = 0; up <= 2; up++) {
           BlockPos above = pos.above(up);
           if (!level.getBlockState(above).getCollisionShape(level, above).isEmpty()) return false;
         }

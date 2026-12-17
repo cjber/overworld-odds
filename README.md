@@ -162,10 +162,6 @@ A Norse village.
 
 Fenrir guarding a Norse village.
 
-![The open supply chest of a Norse village](docs/screenshots/mythic-villages-norse-supply-chest.png)
-
-The supply chest of a Norse village, opened.
-
 ![An Egyptian village](docs/screenshots/mythic-villages-egyptian-village.png)
 
 An Egyptian village.

@@ -60,14 +60,14 @@ public final class RetrogenCapture implements Capture {
             },
             400),
         Step.shot("retrogen-village.png", client -> {}, 20),
+        Step.run("find outpost ground", client -> outpost = visit(client, OUTPOST, village), 400),
         Step.shot(
             "retrogen-list.png",
             client -> {
               chat(client);
-              say(client, "odds retrogen list 1", village);
+              say(client, "odds retrogen list 1", outpost);
             },
             40),
-        Step.run("find outpost ground", client -> outpost = visit(client, OUTPOST, village), 400),
         Step.run(
             "place the outpost",
             client -> {

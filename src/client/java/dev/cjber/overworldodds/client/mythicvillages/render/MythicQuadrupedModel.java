@@ -98,10 +98,10 @@ public class MythicQuadrupedModel<T extends AbstractMythicCreature> extends Hier
             "left_wing",
             CubeListBuilder.create().texOffs(36, 12).addBox(-1, -10, 0, 2, 12, 12),
             PartPose.offsetAndRotation(bodyWidth / 2.0f + 1.0f, 9, 0, 0, 0, 0.45f));
-        parts.addOrReplaceChild(
+        head.addOrReplaceChild(
             "head_cloth",
-            CubeListBuilder.create().texOffs(40, 0).addBox(-5, -5, -6, 10, 10, 2),
-            PartPose.offset(0, 7, -bodyLength / 2.0f - 6.0f));
+            CubeListBuilder.create().texOffs(40, 0).addBox(-5, -5, -3, 10, 10, 2),
+            PartPose.ZERO);
       }
       case KITSUNE -> {
         for (int i = 0; i < 4; i++) {

@@ -153,6 +153,7 @@ public final class ZombieGolemsCapture implements Capture {
 
   /** Uses the golden apple in the player's hand on the weakened golem. */
   private void cure(Minecraft client) {
+    CaptureKit.quiet(client);
     client.options.hideGui = false;
     IntegratedServer server = client.getSingleplayerServer();
     server.executeBlocking(() -> {
