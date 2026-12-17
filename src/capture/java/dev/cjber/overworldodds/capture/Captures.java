@@ -1,5 +1,6 @@
 package dev.cjber.overworldodds.capture;
 
+import dev.cjber.overworldodds.capture.regionalresources.RegionalResourcesCapture;
 import java.util.Map;
 import java.util.function.Supplier;
 
@@ -7,5 +8,6 @@ import java.util.function.Supplier;
 final class Captures {
   private Captures() {}
 
-  static final Map<String, Supplier<Capture>> ALL = Map.of();
+  static final Map<String, Supplier<Capture>> ALL =
+      Map.of("regional_resources", RegionalResourcesCapture::new);
 }
