@@ -63,6 +63,15 @@ dependencies {
     testRuntimeOnly "org.junit.platform:junit-platform-launcher:6.1.3"
 }
 
+// The gametests cover every feature, so the server starts with the one that defaults to off.
+tasks.matching { it.name == 'runGameTest' }.configureEach {
+    doFirst {
+        def config = file('build/run/gameTest/config/overworldodds.json')
+        config.parentFile.mkdirs()
+        config.text = '{"regional_resources": {"enabled": true}}'
+    }
+}
+
 processResources {
     from("media/icon-400.png") { into "assets/overworldodds"; rename { "icon.png" } }
     inputs.property 'version', project.version

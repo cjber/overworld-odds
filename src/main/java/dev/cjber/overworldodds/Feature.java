@@ -9,16 +9,29 @@ import com.google.gson.JsonObject;
  */
 public abstract class Feature<C> {
   private final String id;
-  private volatile boolean enabled = true;
+  private final boolean enabledByDefault;
+  private volatile boolean enabled;
   private volatile C config;
 
+  /** A feature that is on until the config file switches it off. */
   protected Feature(String id) {
+    this(id, true);
+  }
+
+  protected Feature(String id, boolean enabledByDefault) {
     this.id = id;
+    this.enabledByDefault = enabledByDefault;
+    this.enabled = enabledByDefault;
   }
 
   /** The config section key, such as {@code zombie_golems}. */
   public final String id() {
     return id;
+  }
+
+  /** The switch when the config file does not set it. */
+  public final boolean enabledByDefault() {
+    return enabledByDefault;
   }
 
   public final boolean enabled() {

@@ -11,13 +11,13 @@ Layout, in template coordinates (x east, y up, z south), on a 17 by 17 footprint
 """
 
 import argparse
-import gzip
-import io
-import struct
 import sys
 from pathlib import Path
 
-DATA_VERSION = 3955  # Minecraft 1.21.1
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+
+from structures import template  # noqa: E402
+
 SIZE = 17
 LAST = SIZE - 1
 HEIGHT = 7
@@ -30,40 +30,6 @@ SLITS = (2, 5, 8, 11, 14)
 LOOT_TABLE = "overworldodds:holdfasts/chests/fort_cache"
 ROOT = Path(__file__).resolve().parent.parent.parent
 OUT = ROOT / "src/main/resources/data/overworldodds/structure/holdfasts"
-
-
-# NBT writer: just the tags a structure template uses.
-def _name(value):
-    data = value.encode()
-    return struct.pack(">H", len(data)) + data
-
-
-def _payload(tag, value):
-    if tag == "int":
-        return struct.pack(">i", value)
-    if tag == "string":
-        return _name(value)
-    if tag == "compound":
-        return b"".join(_named(k, *v) for k, v in value.items()) + b"\x00"
-    if tag == "list":
-        item_tag, items = value
-        if not items:
-            return b"\x00" + struct.pack(">i", 0)
-        return bytes([TAG_IDS[item_tag]]) + struct.pack(">i", len(items)) + b"".join(
-            _payload(item_tag, item) for item in items
-        )
-    raise ValueError(tag)
-
-
-TAG_IDS = {"int": 3, "string": 8, "list": 9, "compound": 10}
-
-
-def _named(name, tag, value):
-    return bytes([TAG_IDS[tag]]) + _name(name) + _payload(tag, value)
-
-
-def _string_compound(values):
-    return {k: ("string", v) for k, v in sorted(values.items())}
 
 
 def ring(x, z):
@@ -102,7 +68,7 @@ class Fort:
         self.blocks = {}
 
     def set(self, x, y, z, name, nbt=None, **properties):
-        self.blocks[(x, y, z)] = (name, tuple(sorted(properties.items())), nbt)
+        self.blocks[(x, y, z)] = (name, properties, nbt)
 
     def build(self):
         p = self.palette
@@ -172,31 +138,7 @@ class Fort:
             self.set(x, y, z, name, **props)
 
     def nbt(self):
-        palette, index, blocks = [], {}, []
-        for (x, y, z), (name, props, nbt) in sorted(self.blocks.items(), key=lambda item: (item[0][1], item[0][2], item[0][0])):
-            key = (name, props)
-            if key not in index:
-                index[key] = len(palette)
-                entry = {"Name": ("string", name)}
-                if props:
-                    entry["Properties"] = ("compound", _string_compound(dict(props)))
-                palette.append(entry)
-            block = {"pos": ("list", ("int", [x, y, z])), "state": ("int", index[key])}
-            if nbt:
-                block["nbt"] = ("compound", {**nbt, "id": ("string", name)})
-            blocks.append(block)
-        root = {
-            "DataVersion": ("int", DATA_VERSION),
-            "size": ("list", ("int", [SIZE, HEIGHT, SIZE])),
-            "palette": ("list", ("compound", palette)),
-            "blocks": ("list", ("compound", blocks)),
-            "entities": ("list", ("compound", [])),
-        }
-        raw = _named("", "compound", root)
-        out = io.BytesIO()
-        with gzip.GzipFile(fileobj=out, mode="wb", mtime=0) as handle:
-            handle.write(raw)
-        return out.getvalue()
+        return template.encode((SIZE, HEIGHT, SIZE), self.blocks)
 
 
 def _variants(*names):

@@ -8,7 +8,7 @@ cd "$(dirname "$0")/.."
 all=(ghosts zombie_golems mythic_villages regional_resources retrogen holdfasts)
 if [ "$#" -eq 0 ]; then set -- "${all[@]}"; fi
 
-mkdir -p run/screenshots run/logs docs/screenshots
+mkdir -p run/config run/screenshots run/logs docs/screenshots
 # Mute every sound category in the repo-local client profile.
 touch run/options.txt
 sed -i '/^soundCategory_/d' run/options.txt
@@ -33,6 +33,8 @@ for feature in "$@"; do
   prefix=${feature//_/-}
   rm -rf "run/saves/overworldodds-capture-${feature}"
   rm -f run/screenshots/"${prefix}"-*.png
+  # Defaults for every setting, with the captured feature on even when it defaults to off.
+  printf '{"%s": {"enabled": true}}' "$feature" > run/config/overworldodds.json
   setsid env OVERWORLDODDS_CAPTURE="$feature" LIBGL_ALWAYS_SOFTWARE=1 SDL_AUDIODRIVER=dummy ALSOFT_DRIVERS=null \
     timeout --signal=TERM --kill-after=15s 1500s \
     xvfb-run -a -s "-screen 0 1600x900x24" nice ./gradlew --no-daemon runCaptureClient --console=plain \

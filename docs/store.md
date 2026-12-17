@@ -1,4 +1,4 @@
-Overworld Odds adds six things to the Overworld in Minecraft 1.21.1, each with its own switch in `config/overworldodds.json`.
+Overworld Odds adds six things to the Overworld in Minecraft 1.21.1, each with its own switch in `config/overworldodds.json`. Five are on when you install it. Regional Resources is off, because it replaces vanilla ore generation.
 
 ## Ghosts
 
@@ -16,9 +16,11 @@ Hellenic, Norse, Egyptian and Japanese villages, each with its own buildings, me
 
 Small walled forts in hills and plains, with arrow slits, a firing step and a chest of supplies. Find one with `/locate structure #overworldodds:holdfasts/forts`.
 
-## Regional Resources
+## Regional Resources (off by default)
 
 Ores and wild crops are locked to regions of the world, so iron sits in one area and coal in the next. A Prospector's Compass points to the nearest region with the resource you want.
+
+It replaces vanilla generation of those ores and crops, so you turn it on yourself: start the game once, quit, set `"enabled": true` under `regional_resources` in `config/overworldodds.json` and start again. It affects chunks generated after that, so a new world suits it best.
 
 ## Retrogen
 

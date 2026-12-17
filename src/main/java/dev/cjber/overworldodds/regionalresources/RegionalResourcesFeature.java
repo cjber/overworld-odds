@@ -29,7 +29,8 @@ import net.minecraft.world.level.levelgen.placement.PlacedFeature;
 
 /**
  * Locks configured ores and wild crops to seeded chunk regions, so each region is known for one
- * resource and larger clusters of it.
+ * resource and larger clusters of it. Off by default: it replaces vanilla ore generation, which
+ * nobody should lose by installing the mod for another feature.
  */
 public final class RegionalResourcesFeature extends Feature<Settings> {
   public static final String ID = "regional_resources";
@@ -46,7 +47,7 @@ public final class RegionalResourcesFeature extends Feature<Settings> {
       new ProspectorsCompassItem(new Item.Properties().stacksTo(1));
 
   private RegionalResourcesFeature() {
-    super(ID);
+    super(ID, false);
   }
 
   @Override

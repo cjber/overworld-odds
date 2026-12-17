@@ -21,6 +21,10 @@ class OddsConfigTest {
       super(id);
     }
 
+    Counter(String id, boolean enabledByDefault) {
+      super(id, enabledByDefault);
+    }
+
     @Override
     public Integer defaults() {
       return 3;
@@ -59,6 +63,16 @@ class OddsConfigTest {
     assertFalse(a.enabled());
     assertEquals(9, a.config());
     assertTrue(b.enabled(), "a non-boolean switch keeps the default");
+  }
+
+  @Test
+  void featuresThatDefaultToOffNeedTheSwitch() {
+    Counter a = new Counter("a", false);
+    assertFalse(a.enabled(), "before the file is read");
+    OddsConfig.apply("{\"a\": {\"count\": 9}}", List.of(a));
+    assertFalse(a.enabled());
+    OddsConfig.apply("{\"a\": {\"enabled\": true}}", List.of(a));
+    assertTrue(a.enabled());
   }
 
   @Test

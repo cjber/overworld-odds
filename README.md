@@ -2,7 +2,7 @@
 
 # Overworld Odds
 
-Overworld Odds is one Fabric mod for Minecraft Java Edition 1.21.1 that adds six things to the Overworld: ghosts that play pranks, zombie golems, four cultural villages with mythic guardians, small walled forts, ores and crops locked to regions, and a command that places structures into chunks you have already explored. Each feature has its own switch in `config/overworldodds.json`.
+Overworld Odds is one Fabric mod for Minecraft Java Edition 1.21.1 that adds six things to the Overworld: ghosts that play pranks, zombie golems, four cultural villages with mythic guardians, small walled forts, an optional mode that locks ores and crops to regions, and a command that places structures into chunks you have already explored. Each feature has its own switch in `config/overworldodds.json`. All are on at first except Regional Resources, which replaces vanilla ore generation.
 
 [![CI](https://github.com/cjber/overworld-odds/actions/workflows/ci.yml/badge.svg)](https://github.com/cjber/overworld-odds/actions/workflows/ci.yml)
 [![Release](https://img.shields.io/github/v/release/cjber/overworld-odds)](https://github.com/cjber/overworld-odds/releases)
@@ -19,11 +19,11 @@ Install it on the server and on every client. The mod adds mobs, items and block
 
 ## Quickstart
 
-1. Start a new world. The villages, forts, regions and ghost spawns appear in newly generated chunks.
+1. Start a new world. The villages, forts and ghost spawns appear in newly generated chunks.
 2. Run `/summon overworldodds:ghost` and feed it a cookie. It turns playful and starts playing pranks.
 3. Run `/locate structure #overworldodds:holdfasts/forts` to find the nearest fort.
-4. Craft a Prospector's Compass (four copper ingots around a compass) and use it to find the nearest iron region.
-5. In an old world, run `/odds retrogen preview all` to see which structures could still be placed around you.
+4. In an old world, run `/odds retrogen preview all` to see which structures could still be placed around you.
+5. Want ores locked to regions? Quit the game, set `"enabled": true` under `regional_resources` in `config/overworldodds.json`, start it again and make a new world. Then craft a Prospector's Compass (four copper ingots around a compass) and use it to find the nearest iron region.
 
 ## Ghosts
 
@@ -225,7 +225,17 @@ Forts are rare, about one per 36 by 36 chunk area where the biome allows. Find t
 
 ## Regional Resources
 
-Ores and wild crops are locked to regions. The world is split into square regions, 8 chunks wide by default, and each region gets one resource picked from the seed. Only that resource generates there, so iron might sit in one area and coal in the next, and some regions have none. Vanilla generation of the listed resources is switched off. The Nether has its own regions for gold, quartz and ancient debris.
+**Off by default**, because it replaces vanilla ore generation. To turn it on, start the game once with the mod installed, quit, set this in `config/overworldodds.json` and start again:
+
+```json
+"regional_resources": {
+  "enabled": true
+}
+```
+
+Keep the other keys in the section as they are. On a server, edit the server's file. Only chunks generated afterwards change, so it fits a new world best.
+
+Ores and wild crops are locked to regions. The world is split into square regions, 8 chunks wide by default, and each region gets one resource picked from the seed. Only that resource generates there, so iron might sit in one area and coal in the next, and some regions have none. While it is on, vanilla generation of the listed resources is switched off. The Nether has its own regions for gold, quartz and ancient debris.
 
 ![Iron ore in the wall of a cave in an iron region](docs/screenshots/regional-resources-iron-cluster.png)
 
@@ -312,7 +322,7 @@ Config section `retrogen`:
 
 ## Configuration
 
-The mod writes `config/overworldodds.json` on first start, with one section per feature. Every section has `enabled` (default `true`) and the keys listed above. Restart the game or server after editing. A missing or invalid value falls back to its default, and numbers out of range are clamped.
+The mod writes `config/overworldodds.json` on first start, with one section per feature. Every section has `enabled` (default `true`, except `false` for `regional_resources`) and the keys listed above. Restart the game or server after editing. A missing or invalid value falls back to its default, and numbers out of range are clamped.
 
 Switching a feature off stops its new generation, spawns, trades and commands. Its blocks, items and mobs stay registered, so worlds that already contain them still load.
 

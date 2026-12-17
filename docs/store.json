@@ -1,7 +1,7 @@
 {
   "name": "Overworld Odds",
   "slug": "overworld-odds",
-  "summary": "Ghosts, zombie golems, mythic villages, holdfasts, regional ores and crops, and structure retrogen, each switchable in one config.",
+  "summary": "Ghosts, zombie golems, mythic villages, holdfasts, optional regional ores and crops, and structure retrogen, each switchable in one config.",
   "categories": [
     "worldgen",
     "mobs",
