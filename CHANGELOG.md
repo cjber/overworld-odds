@@ -7,3 +7,9 @@ All notable changes to this project are documented here, in [Keep a Changelog](h
 ### Added
 
 - Config file `config/overworldodds.json` with an on/off switch and settings for every feature.
+- Ghosts: a floating ghost mob that drifts through blocks, changes mood, plays harmless pranks, haunts dark structures and can be befriended with treats.
+- Zombie Golems: zombie villager groups raise hostile Zombie Golems, which can be cured and drop an Infected Core that cuts hostile spawns around its carrier.
+- Mythic Villages: Hellenic, Norse, Egyptian and Japanese villages with their own merchants, coins, weapons, guardians, trophies and advancements.
+- Regional Resources: ores and wild crops locked to regions of chunks, in the Overworld and the Nether, with a prospector's compass and `/odds regional_resources` commands.
+- Retrogen: `/odds retrogen` places structures from vanilla, mods and data packs into chunks that were already generated, with a preview and a placement record.
+- Holdfasts: walled hill and plains forts with arrow slits, a firing step and a supply chest.
