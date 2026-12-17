@@ -134,8 +134,6 @@ public final class GhostsCapture implements Capture {
           case FRIEND_WARNS -> walls.get(3);
           case CURIOUS_FOLLOWS, ADVANCEMENT -> open;
         };
-    AABB front = new AABB(stage.pos()).inflate(6);
-    level.getEntitiesOfClass(Mob.class, front).forEach(Entity::discard);
     switch (scene) {
       case PHASES_WALL -> spawnGhost(level, stage.at(-0.3, 0.9, -0.45), 0, scene.emotion);
       case PLAYFUL_DOOR -> {
@@ -236,6 +234,11 @@ public final class GhostsCapture implements Capture {
   /** Holds the Ghost still and shows the mood or event the shot is about. */
   private void frame(MinecraftServer server, Scene scene) {
     ServerLevel level = server.overworld();
+    // Animals and villagers wander in while the scene settles.
+    AABB front = new AABB(stage.pos()).inflate(8);
+    level
+        .getEntitiesOfClass(Mob.class, front, mob -> mob != ghost && mob != companion)
+        .forEach(Entity::discard);
     ghost.setDeltaMovement(Vec3.ZERO);
     ghost.setEmotion(scene.emotion, 100000);
     switch (scene) {
@@ -259,7 +262,7 @@ public final class GhostsCapture implements Capture {
 
   private void particles(ServerLevel level, SimpleParticleType type, int count, double speed) {
     level.sendParticles(
-        type, ghost.getX(), ghost.getY() + 1.0, ghost.getZ(), count, 0.25, 0.2, 0.25, speed);
+        type, ghost.getX(), ghost.getY() + 1.6, ghost.getZ(), count, 0.25, 0.2, 0.25, speed);
   }
 
   private static void smoke(ServerLevel level, BlockPos pos) {

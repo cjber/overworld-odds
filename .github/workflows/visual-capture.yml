@@ -2,6 +2,8 @@ name: Visual capture
 
 on:
   workflow_dispatch:
+  push:
+    branches: [cb/bundle]
 
 permissions:
   contents: read

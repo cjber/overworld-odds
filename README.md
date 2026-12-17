@@ -9,7 +9,7 @@ Overworld Odds is one Fabric mod for Minecraft Java Edition 1.21.1 that adds six
 
 Download it from [GitHub Releases](https://github.com/cjber/overworld-odds/releases).
 
-![A playful ghost drifting through a stone brick wall with hearts above its head](docs/screenshots/ghosts-phases-blocks.png)
+![A playful ghost drifting out of the wall of a village house, with hearts above its head](docs/screenshots/ghosts-phases-blocks.png)
 
 ## Install
 
@@ -29,7 +29,7 @@ Install it on the server and on every client. The mod adds mobs, items and block
 
 A floating ghost that drifts through walls, floors and doors, and plays harmless pranks that change with its mood.
 
-![A friendly ghost with a zombie glowing behind a stone brick wall](docs/screenshots/ghosts-friend-warns.png)
+![A friendly ghost beside a village house, with the outline of a zombie glowing through the wall](docs/screenshots/ghosts-friend-warns.png)
 
 A friendly ghost makes a zombie behind a wall glow, so you see it coming.
 
@@ -56,9 +56,9 @@ A playful ghost opens a door.
 
 A grumpy ghost snuffs a campfire and a candle cake.
 
-![A shy ghost against a stone wall with cloud puffs beside it](docs/screenshots/ghosts-shy-hides.png)
+![A shy ghost tucked against hay bales by a house, with cloud puffs around it](docs/screenshots/ghosts-shy-hides.png)
 
-A shy ghost hides against a wall.
+A shy ghost hides among hay bales.
 
 ![A curious ghost following a villager, with sparkles above its head](docs/screenshots/ghosts-curious-follows.png)
 
@@ -97,7 +97,7 @@ A zombie golem at dusk, with zombie villagers from the village around it.
 
 A zombie golem rising in smoke among the zombie villagers that raised it.
 
-![A golden apple used on a weakened zombie golem, with effect swirls around it](docs/screenshots/zombie-golems-curing.png)
+![A player holding golden apples in front of a weakened zombie golem](docs/screenshots/zombie-golems-curing.png)
 
 A golden apple used on a weakened zombie golem starts the cure.
 
