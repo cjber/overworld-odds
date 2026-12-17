@@ -10,16 +10,15 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.block.Blocks;
 
 /**
- * A hill fort and a plains fort placed on a flat world with {@code /place structure}, shot from
- * outside, then the cache chest in the hill fort's lean-to from the yard.
+ * A hill fort and a plains fort placed on a flat world with {@code /place template}, shot from
+ * outside, then the cache chest in the hill fort's lean-to from the yard. The templates are the
+ * ones world generation places, so the shots show what a player finds.
  */
 public final class HoldfastsCapture implements Capture {
-  /** Chunk origins of the two forts; a placed fort is centred on the middle of its chunk. */
   private static final int HILL_X = 0;
-
-  private static final int PLAINS_X = 96;
-  private static final int CENTRE = 8;
-  private static final int RADIUS = 8;
+  private static final int PLAINS_X = 48;
+  private static final int SIZE = 17;
+  private static final int CENTRE = SIZE / 2;
 
   private int ground;
   private BlockPos chest;
@@ -27,28 +26,34 @@ public final class HoldfastsCapture implements Capture {
   @Override
   public List<Step> steps() {
     return List.of(
-        Step.run("place", this::place, 120),
-        Step.shot("holdfasts-hill-fort.png", client -> outside(client, HILL_X), 100),
-        Step.shot("holdfasts-plains-fort.png", client -> outside(client, PLAINS_X), 100),
+        Step.run("hill", client -> place(client, "hill_fort", HILL_X), 80),
+        Step.run("plains", client -> place(client, "plains_fort", PLAINS_X), 80),
+        Step.shot("holdfasts-hill-fort.png", client -> outside(client, HILL_X), 80),
+        Step.shot("holdfasts-plains-fort.png", client -> outside(client, PLAINS_X), 80),
         Step.shot("holdfasts-cache-chest.png", this::inside, 60));
   }
 
-  private void place(Minecraft client) {
-    ground = CaptureKit.surface(client.getSingleplayerServer().overworld(), HILL_X, 0);
+  /** Loads the chunks around the fort by standing next to it, then pastes its template. */
+  private void place(Minecraft client, String fort, int originX) {
+    ground = CaptureKit.surface(client.getSingleplayerServer().overworld(), originX, 0);
     CaptureKit.server(
         client,
         "time set noon",
         "weather clear",
         "gamerule doDaylightCycle false",
         "gamerule doMobSpawning false",
-        "tp @a " + CENTRE + " " + ground + " " + (CENTRE + 30),
-        "place structure overworldodds:holdfasts/hill_fort " + HILL_X + " " + ground + " 0",
-        "tp @a " + (PLAINS_X + CENTRE) + " " + ground + " " + (CENTRE + 30),
-        "place structure overworldodds:holdfasts/plains_fort " + PLAINS_X + " " + ground + " 0");
-    chest = findChest(client);
+        "forceload add " + originX + " 0 " + (originX + SIZE) + " " + SIZE,
+        "tp @a " + (originX + CENTRE) + " " + ground + " " + (SIZE + 12),
+        "place template overworldodds:holdfasts/"
+            + fort
+            + " "
+            + originX
+            + " "
+            + (ground - 1)
+            + " 0");
   }
 
-  /** The hill fort's cache chest, wherever the placement rotated its lean-to. */
+  /** The hill fort's cache chest, wherever the lean-to is. */
   private BlockPos findChest(Minecraft client) {
     ServerLevel level = client.getSingleplayerServer().overworld();
     BlockPos[] found = new BlockPos[1];
@@ -56,8 +61,7 @@ public final class HoldfastsCapture implements Capture {
         .getSingleplayerServer()
         .executeBlocking(() -> {
           for (BlockPos pos :
-              BlockPos.betweenClosed(
-                  HILL_X, ground, 0, HILL_X + 2 * CENTRE, ground + 6, 2 * CENTRE)) {
+              BlockPos.betweenClosed(HILL_X, ground - 1, 0, HILL_X + SIZE, ground + 8, SIZE)) {
             if (level.getBlockState(pos).is(Blocks.CHEST)) found[0] = pos.immutable();
           }
         });
@@ -66,27 +70,22 @@ public final class HoldfastsCapture implements Capture {
   }
 
   /** From outside the south-east corner, looking across the fort at an angle. */
-  private static void outside(Minecraft client, int originX) {
-    int y = CaptureKit.surface(client.getSingleplayerServer().overworld(), originX, 0);
+  private void outside(Minecraft client, int originX) {
     CaptureKit.server(
         client,
         CaptureKit.look(
-            originX + CENTRE + 17, y + 9, CENTRE + 24, originX + CENTRE, y + 2, CENTRE));
+            originX + CENTRE + 16, ground + 9, SIZE + 14, originX + CENTRE, ground + 2, CENTRE));
   }
 
-  /** From the middle of the yard, looking at the chest under the lean-to. */
+  /** From the south of the yard, looking at the chest under the lean-to. */
   private void inside(Minecraft client) {
-    double towardX = Integer.signum(HILL_X + CENTRE - chest.getX());
-    double towardZ = Integer.signum(CENTRE - chest.getZ());
-    double length = Math.hypot(towardX, towardZ);
-    double fromX = chest.getX() + 0.5 + towardX / length * 4.5;
-    double fromZ = chest.getZ() + 0.5 + towardZ / length * 4.5;
+    chest = findChest(client);
     CaptureKit.server(
         client,
         CaptureKit.look(
-            fromX,
-            chest.getY() + 1.7,
-            fromZ,
+            chest.getX() + 0.5,
+            chest.getY() + 1.8,
+            chest.getZ() + 6.5,
             chest.getX() + 0.5,
             chest.getY() + 0.4,
             chest.getZ() + 0.5));

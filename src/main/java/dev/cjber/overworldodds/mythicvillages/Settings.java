@@ -2,6 +2,7 @@ package dev.cjber.overworldodds.mythicvillages;
 
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
+import dev.cjber.overworldodds.config.JsonRead;
 import dev.cjber.overworldodds.mythicvillages.culture.Culture;
 import java.util.EnumSet;
 import java.util.Set;
@@ -78,26 +79,20 @@ public final class Settings {
     JsonElement cultures = json.get(CULTURES_KEY);
     if (cultures != null && cultures.isJsonObject()) {
       for (Culture culture : Culture.values()) {
-        JsonElement flag = cultures.getAsJsonObject().get(culture.id());
-        if (flag != null
-            && flag.isJsonPrimitive()
-            && flag.getAsJsonPrimitive().isBoolean()
-            && !flag.getAsBoolean()) {
+        if (!JsonRead.bool(cultures.getAsJsonObject(), culture.id(), true)) {
           enabled.remove(culture);
         }
       }
     }
-    JsonElement bossBar = json.get(BOSS_BAR_KEY);
-    boolean showBossBar =
-        bossBar != null && bossBar.isJsonPrimitive() && bossBar.getAsJsonPrimitive().isBoolean()
-            ? bossBar.getAsBoolean()
-            : DEFAULT_BOSS_BAR;
+    boolean showBossBar = JsonRead.bool(json, BOSS_BAR_KEY, DEFAULT_BOSS_BAR);
     return new Settings(
-        readNumber(json, HEALTH_KEY, DEFAULT_HEALTH_MULTIPLIER, HEALTH_MIN, HEALTH_MAX),
-        readNumber(json, DAMAGE_KEY, DEFAULT_DAMAGE_MULTIPLIER, DAMAGE_MIN, DAMAGE_MAX),
-        readNumber(json, COIN_DROP_KEY, DEFAULT_COIN_DROP_CHANCE, 0.0, 1.0),
-        readNumber(json, SPACING_KEY, DEFAULT_SPACING_MULTIPLIER, SPACING_MIN, SPACING_MAX),
-        (int) Math.round(readNumber(json, LEASH_KEY, DEFAULT_LEASH_RADIUS, LEASH_MIN, LEASH_MAX)),
+        JsonRead.number(json, HEALTH_KEY, DEFAULT_HEALTH_MULTIPLIER, HEALTH_MIN, HEALTH_MAX),
+        JsonRead.number(json, DAMAGE_KEY, DEFAULT_DAMAGE_MULTIPLIER, DAMAGE_MIN, DAMAGE_MAX),
+        JsonRead.number(json, COIN_DROP_KEY, DEFAULT_COIN_DROP_CHANCE, 0.0, 1.0),
+        JsonRead.number(json, SPACING_KEY, DEFAULT_SPACING_MULTIPLIER, SPACING_MIN, SPACING_MAX),
+        (int)
+            Math.round(
+                JsonRead.number(json, LEASH_KEY, DEFAULT_LEASH_RADIUS, LEASH_MIN, LEASH_MAX)),
         showBossBar,
         enabled);
   }
@@ -163,23 +158,6 @@ public final class Settings {
   public int scaledSeparation(int baseSeparation, int scaledSpacing) {
     int scaled = (int) Math.round(baseSeparation * villageSpacingMultiplier);
     return Math.max(0, Math.min(scaled, scaledSpacing - 1));
-  }
-
-  private static double readNumber(
-      JsonObject json, String key, double fallback, double min, double max) {
-    JsonElement element = json.get(key);
-    if (element == null || !element.isJsonPrimitive() || !element.getAsJsonPrimitive().isNumber()) {
-      return fallback;
-    }
-    try {
-      double value = element.getAsDouble();
-      if (!Double.isFinite(value)) {
-        return fallback;
-      }
-      return Math.max(min, Math.min(max, value));
-    } catch (NumberFormatException exception) {
-      return fallback;
-    }
   }
 
   private static double clamp(double value, double min, double max, double fallback) {

@@ -5,6 +5,7 @@ import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParseException;
 import com.google.gson.reflect.TypeToken;
+import dev.cjber.overworldodds.config.JsonRead;
 import dev.cjber.overworldodds.regionalresources.world.RegionMath;
 import java.util.ArrayList;
 import java.util.List;
@@ -36,10 +37,11 @@ public final class Settings {
   public static Settings parse(JsonObject section) {
     Settings defaults = defaults();
     Settings settings = new Settings();
-    settings.regionChunks = (int) number(section, "regionChunks", defaults.regionChunks);
-    settings.salt = (long) number(section, "salt", defaults.salt);
-    settings.emptyWeight = number(section, "emptyWeight", defaults.emptyWeight);
-    settings.maxFindRadius = (int) number(section, "maxFindRadius", defaults.maxFindRadius);
+    settings.regionChunks = (int) JsonRead.number(section, "regionChunks", defaults.regionChunks);
+    settings.salt = (long) JsonRead.number(section, "salt", defaults.salt);
+    settings.emptyWeight = JsonRead.number(section, "emptyWeight", defaults.emptyWeight);
+    settings.maxFindRadius =
+        (int) JsonRead.number(section, "maxFindRadius", defaults.maxFindRadius);
     settings.resources = defaults.resources;
     JsonElement resources = section.get("resources");
     if (resources != null && resources.isJsonArray()) {
@@ -51,13 +53,6 @@ public final class Settings {
     }
     settings.normalize();
     return settings;
-  }
-
-  private static double number(JsonObject section, String key, double fallback) {
-    JsonElement value = section.get(key);
-    return value != null && value.isJsonPrimitive() && value.getAsJsonPrimitive().isNumber()
-        ? value.getAsDouble()
-        : fallback;
   }
 
   /** Every setting, in the order the file lists them. */
@@ -291,8 +286,8 @@ public final class Settings {
 
   /** Clamps numeric fields and drops resources that could never be placed safely. */
   public void normalize() {
-    regionChunks = clamp(regionChunks, 1, 128);
-    maxFindRadius = clamp(maxFindRadius, 1, 512);
+    regionChunks = Math.clamp(regionChunks, 1, 128);
+    maxFindRadius = Math.clamp(maxFindRadius, 1, 512);
     if (!Double.isFinite(emptyWeight) || emptyWeight < 0) {
       emptyWeight = 0;
     }
@@ -336,25 +331,21 @@ public final class Settings {
       if (!Double.isFinite(resource.weight) || resource.weight <= 0) {
         resource.weight = 1.0;
       }
-      resource.minY = clamp(resource.minY, -2048, 2048);
-      resource.maxY = clamp(resource.maxY, -2048, 2048);
+      resource.minY = Math.clamp(resource.minY, -2048, 2048);
+      resource.maxY = Math.clamp(resource.maxY, -2048, 2048);
       if (resource.minY > resource.maxY) {
         int swap = resource.minY;
         resource.minY = resource.maxY;
         resource.maxY = swap;
       }
-      resource.clusterSize = clamp(resource.clusterSize, 1, 256);
-      resource.clustersPerChunk = clamp(resource.clustersPerChunk, 1, 32);
+      resource.clusterSize = Math.clamp(resource.clusterSize, 1, 256);
+      resource.clustersPerChunk = Math.clamp(resource.clustersPerChunk, 1, 32);
       resource.replace = cleanLocations(resource.replace);
       resource.biomes = cleanBiomes(resource.biomes);
       seen.add(resource.id);
       valid.add(resource);
     }
     resources = valid;
-  }
-
-  private static int clamp(int value, int min, int max) {
-    return Math.max(min, Math.min(max, value));
   }
 
   private static boolean validLocation(String value) {

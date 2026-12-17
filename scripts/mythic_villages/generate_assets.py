@@ -306,6 +306,21 @@ def profession_texture(robe: tuple[int, int, int], trim: tuple[int, int, int], s
     return img
 
 
+def zombie_profession_texture(robe: tuple[int, int, int], trim: tuple[int, int, int]) -> Image.Image:
+    """A 64x64 zombie villager profession overlay: the robe and head band only, so the zombie skin shows."""
+    img = Image.new("RGBA", (64, 64), (0, 0, 0, 0))
+    d = ImageDraw.Draw(img)
+    d.rectangle((0, 0, 32, 8), fill=trim + (255,))
+    d.rectangle((32, 8, 63, 31), fill=robe + (255,))
+    d.rectangle((36, 12, 59, 20), fill=trim + (255,))
+    d.rectangle((44, 12, 51, 31), fill=robe + (255,))
+    d.rectangle((0, 32, 31, 63), fill=robe + (255,))
+    d.rectangle((32, 32, 63, 63), fill=robe + (255,))
+    d.rectangle((0, 52, 31, 63), fill=trim + (255,))
+    d.rectangle((32, 52, 63, 63), fill=trim + (255,))
+    return img
+
+
 ICON_PALETTE = {
     ".": (40, 52, 74),
     "K": (30, 20, 20),
@@ -388,6 +403,15 @@ def main() -> None:
             "textures",
             "entity",
             "villager",
+            "profession",
+            f"{culture}.png",
+        )
+        save(
+            zombie_profession_texture(robe, trim),
+            ASSETS,
+            "textures",
+            "entity",
+            "zombie_villager",
             "profession",
             f"{culture}.png",
         )

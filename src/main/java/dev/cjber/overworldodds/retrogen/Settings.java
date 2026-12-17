@@ -3,6 +3,7 @@ package dev.cjber.overworldodds.retrogen;
 import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
+import dev.cjber.overworldodds.config.JsonRead;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Locale;
@@ -28,13 +29,14 @@ public record Settings(
 
   /** Reads a section; a missing or wrongly typed value keeps its default, others are clamped. */
   public static Settings parse(JsonObject section) {
-    int maxRadius = clamp(readInt(section, "maxRadius", MAX_RADIUS), 1, MAX_RADIUS);
+    int maxRadius =
+        Math.clamp((int) JsonRead.number(section, "maxRadius", MAX_RADIUS), 1, MAX_RADIUS);
     return new Settings(
-        clamp(readInt(section, "defaultRadius", DEFAULT_RADIUS), 0, maxRadius),
+        Math.clamp((int) JsonRead.number(section, "defaultRadius", DEFAULT_RADIUS), 0, maxRadius),
         maxRadius,
         readIds(section.get("disabledStructures")),
-        clamp(
-            readInt(section, "maxPlacementsPerRun", DEFAULT_MAX_PLACEMENTS),
+        Math.clamp(
+            (int) JsonRead.number(section, "maxPlacementsPerRun", DEFAULT_MAX_PLACEMENTS),
             0,
             MAX_PLACEMENTS_LIMIT));
   }
@@ -63,21 +65,5 @@ public record Settings(
       if (STRUCTURE_ID.matcher(id).matches()) ids.add(id);
     }
     return List.copyOf(ids);
-  }
-
-  private static int readInt(JsonObject section, String key, int fallback) {
-    JsonElement element = section.get(key);
-    if (element == null || !element.isJsonPrimitive() || !element.getAsJsonPrimitive().isNumber()) {
-      return fallback;
-    }
-    try {
-      return element.getAsInt();
-    } catch (NumberFormatException e) {
-      return fallback;
-    }
-  }
-
-  private static int clamp(int value, int min, int max) {
-    return Math.max(min, Math.min(max, value));
   }
 }
