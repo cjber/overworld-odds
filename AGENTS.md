@@ -1,0 +1,28 @@
+# Overworld Odds
+
+Fabric mod for Minecraft Java 1.21.1 (Java 21, Mojang mappings) that bundles six switchable features: ghosts, zombie golems, mythic villages, regional resources, structure retrogen and holdfasts. Needed on both server and client.
+
+## Commands
+
+- Format: `./gradlew spotlessApply`
+- Fast compile: `./gradlew classes clientClasses gametestClasses captureClasses`
+- Gate: `./gradlew --no-daemon build runGametest` (format check, unit tests, jar, headless gametests)
+- Captures: `flock -o ~/.cache/agent-scratch/mods-restructure/capture.lock scripts/capture.sh [feature...]` (muted Xvfb client, a fresh world per feature, writes `docs/screenshots/<feature>-*.png`)
+- Release: set `mod_version` in `gradle.properties`, move the Unreleased notes under `## [x.y.z]` in `CHANGELOG.md`, merge, then push a signed `vx.y.z` tag on `main`. `release.yml` publishes the GitHub release and, when `MODRINTH_TOKEN` and `vars.MODRINTH_PROJECT_ID` are set, Modrinth. When `vars.CURSEFORGE_PROJECT_ID` is set it also checks the 2 h CurseForge release gap (skip it with the `rollback` input for a regression fix) and uploads to CurseForge with the `CF_API_KEY` secret.
+
+## Conventions
+
+- Each feature is a `Feature<C>` subclass in its own package (`dev.cjber.overworldodds.<feature>`), listed in `Features.ALL`. Its config section in `config/overworldodds.json` has `enabled` plus its own settings, parsed by a pure `parse`/`write` pair with JUnit tests.
+- `register()` always runs (blocks, items, entities), so worlds and servers stay in step whatever the switches say. `enable()` runs only for a switched-on feature: spawns, biome modifications, events, commands, creative tab entries. Event handlers also check `enabled()` so gametests can cover the off case through `FeatureSwitch.with`.
+- Data that adds to new chunks (structure sets, placed features) carries `"fabric:load_conditions": [{"condition": "overworldodds:feature_enabled", "feature": "<id>"}]`. Switches take effect on the next start.
+- Everything uses the `overworldodds` namespace. Data that is not a registry id (structures, template pools, structure sets, loot tables, advancements, recipes, tags) lives under a `<feature>/` folder. Commands hang off `/odds <feature>`.
+- Client code (renderers, models) sits in `src/client`, per feature, called from `OverworldOddsClient`.
+- Captures live in the test-only `src/capture` source set: one `Capture` per feature in `Captures.ALL`, run only when `OVERWORLDODDS_CAPTURE` names it. Shots are named `<feature-with-hyphens>-<what>.png`. Never point a client at the user's display.
+- Mixins state why Fabric API has no hook for them.
+- Copy is British English with no em or en dashes; check README and docs with the `wow-forever-addon` copy checker.
+
+## Standards
+
+Follow `repo-standards`, `game-mod` and `minecraft-mod`.
+
+## Waivers

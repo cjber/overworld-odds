@@ -1,0 +1,14 @@
+{
+  "schemaVersion": 1,
+  "id": "overworldodds-test",
+  "version": "1",
+  "environment": "*",
+  "depends": {
+    "overworldodds": "*"
+  },
+  "entrypoints": {
+    "fabric-gametest": [
+      "dev.cjber.overworldodds.gametest.ConfigGameTest"
+    ]
+  }
+}
