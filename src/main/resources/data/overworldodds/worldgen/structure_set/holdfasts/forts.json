@@ -1,0 +1,19 @@
+{
+  "fabric:load_conditions": [{"condition": "overworldodds:feature_enabled", "feature": "holdfasts"}],
+  "structures": [
+    {
+      "structure": "overworldodds:holdfasts/hill_fort",
+      "weight": 1
+    },
+    {
+      "structure": "overworldodds:holdfasts/plains_fort",
+      "weight": 1
+    }
+  ],
+  "placement": {
+    "type": "minecraft:random_spread",
+    "spacing": 36,
+    "separation": 12,
+    "salt": 841276103
+  }
+}

@@ -8,7 +8,9 @@
   },
   "entrypoints": {
     "fabric-gametest": [
-      "dev.cjber.overworldodds.gametest.ConfigGameTest"
+      "dev.cjber.overworldodds.gametest.ConfigGameTest",
+      "dev.cjber.overworldodds.gametest.holdfasts.FortTemplateTests",
+      "dev.cjber.overworldodds.gametest.holdfasts.FortWorldgenTests"
     ]
   }
 }
