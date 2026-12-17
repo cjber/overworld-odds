@@ -3,6 +3,8 @@ package dev.cjber.overworldodds.capture.zombiegolems;
 import dev.cjber.overworldodds.OverworldOdds;
 import dev.cjber.overworldodds.capture.Capture;
 import dev.cjber.overworldodds.capture.CaptureKit;
+import dev.cjber.overworldodds.capture.Sites;
+import dev.cjber.overworldodds.capture.Stage;
 import dev.cjber.overworldodds.capture.Step;
 import dev.cjber.overworldodds.zombiegolems.registry.ModItems;
 import dev.cjber.overworldodds.zombiegolems.server.GolemSpawner;
@@ -14,189 +16,158 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screens.advancements.AdvancementsScreen;
 import net.minecraft.client.gui.screens.inventory.InventoryScreen;
 import net.minecraft.client.multiplayer.ClientAdvancements;
-import net.minecraft.core.BlockPos;
+import net.minecraft.client.server.IntegratedServer;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.entity.Mob;
 import net.minecraft.world.inventory.Slot;
+import net.minecraft.world.level.biome.Biomes;
+import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.Vec3;
 
 /**
- * Zombie Golems shots on a flat world with a small village backdrop: a golem among zombie
- * villagers, one rising, one being cured, a duel with an Iron Golem, the Infected Core tooltip and
- * the advancements tab.
+ * Zombie Golems shots in a plains village: a golem among zombie villagers, one rising, one being
+ * cured, a duel with an Iron Golem, the Infected Core tooltip and the advancements tab.
  */
 public final class ZombieGolemsCapture implements Capture {
-  private static final String TAG = "zg_capture";
-  private static final double SUBJECT_Z = 0.5;
-  private static final double CAMERA_Z = -5.2;
-  private static final int DUSK = 13000;
+  private static final int DUSK = 12700;
   private static final int NOON = 6000;
+
+  private Stage stage;
 
   @Override
   public List<Step> steps() {
     return List.of(
-        Step.run("backdrop", ZombieGolemsCapture::buildBackdrop, 40),
+        Step.run("village", this::findVillage, 400),
         Step.shot(
-            "zombie-golems-golem.png",
-            client -> scene(client, DUSK, ZombieGolemsCapture::golemAndVillagers),
-            40),
-        Step.run("rising-scene", client -> scene(client, DUSK, ZombieGolemsCapture::rising), 40),
-        Step.shot("zombie-golems-rising.png", ZombieGolemsCapture::raiseGolem, 5),
-        Step.shot(
-            "zombie-golems-curing.png",
-            client -> scene(client, NOON, ZombieGolemsCapture::curing),
-            40),
+            "zombie-golems-golem.png", client -> scene(client, DUSK, this::golemAndVillagers), 40),
+        Step.run("rising-scene", client -> scene(client, DUSK, this::rising), 40),
+        Step.shot("zombie-golems-rising.png", this::raiseGolem, 5),
+        Step.shot("zombie-golems-curing.png", client -> scene(client, NOON, this::curing), 40),
         Step.shot(
             "zombie-golems-iron-golem-vs-zombie-golem.png",
-            client -> scene(client, NOON, ZombieGolemsCapture::duel),
-            40),
-        Step.run("give-core", ZombieGolemsCapture::giveCore, 20),
+            client -> scene(client, NOON, this::duel),
+            100),
+        Step.run("give-core", this::giveCore, 20),
         Step.shot("zombie-golems-infected-core-tooltip.png", ZombieGolemsCapture::openTooltip, 20),
         Step.run("grant-advancements", ZombieGolemsCapture::grantAdvancements, 40),
         Step.shot("zombie-golems-advancements.png", ZombieGolemsCapture::openAdvancements, 20));
   }
 
-  private static int groundY(Minecraft client) {
-    ServerLevel level = client.getSingleplayerServer().overworld();
-    return CaptureKit.surface(level, 0, 0);
+  /** Finds open ground in the nearest plains village and settles the world there. */
+  private void findVillage(Minecraft client) {
+    IntegratedServer server = client.getSingleplayerServer();
+    server.executeBlocking(() -> {
+      ServerLevel level = server.overworld();
+      Sites.Site village =
+          Sites.structure(
+              level,
+              ResourceLocation.withDefaultNamespace("village_plains"),
+              List.of(Biomes.PLAINS));
+      stage = Sites.openGround(level, village.box());
+      CaptureKit.calm(server, NOON);
+      frame(server);
+    });
   }
 
-  private static String fmt(String format, Object... args) {
-    return String.format(Locale.ROOT, format, args);
-  }
-
-  /** Two plank houses and a dirt path behind the subjects, with torches by the doors. */
-  private static void buildBackdrop(Minecraft client) {
-    int y = groundY(client);
-    List<String> commands = new ArrayList<>();
-    commands.add("gamerule doDaylightCycle false");
-    commands.add("gamerule doWeatherCycle false");
-    commands.add("gamerule doMobSpawning false");
-    commands.add("gamerule announceAdvancements false");
-    commands.add("weather clear");
-    commands.add(fmt("fill -16 %d 2 16 %d 4 dirt_path", y - 1, y - 1));
-    for (int x0 : new int[] {-11, 4}) {
-      int x1 = x0 + 7;
-      commands.add(fmt("fill %d %d 8 %d %d 14 cobblestone", x0, y - 1, x1, y - 1));
-      commands.add(fmt("fill %d %d 8 %d %d 14 oak_planks hollow", x0, y, x1, y + 3));
-      commands.add(fmt("fill %d %d 8 %d %d 8 oak_log", x0, y, x0, y + 3));
-      commands.add(fmt("fill %d %d 8 %d %d 8 oak_log", x1, y, x1, y + 3));
-      commands.add(fmt("fill %d %d 14 %d %d 14 oak_log", x0, y, x0, y + 3));
-      commands.add(fmt("fill %d %d 14 %d %d 14 oak_log", x1, y, x1, y + 3));
-      commands.add(fmt("fill %d %d 7 %d %d 15 spruce_slab", x0 - 1, y + 4, x1 + 1, y + 4));
-      int door = x0 + 3;
-      commands.add(fmt("setblock %d %d 8 oak_door[half=lower,facing=south]", door, y));
-      commands.add(fmt("setblock %d %d 8 oak_door[half=upper,facing=south]", door, y + 1));
-      commands.add(fmt("fill %d %d 8 %d %d 8 glass_pane", x0 + 1, y + 1, x0 + 1, y + 2));
-      commands.add(fmt("fill %d %d 8 %d %d 8 glass_pane", x1 - 1, y + 1, x1 - 1, y + 2));
-      commands.add(fmt("setblock %d %d 7 wall_torch[facing=north]", door - 1, y + 2));
-      commands.add(fmt("setblock %d %d 7 wall_torch[facing=north]", door + 1, y + 2));
-    }
-    CaptureKit.server(client, commands.toArray(String[]::new));
-  }
-
-  private static void clearScene(List<String> commands, int time, String gamemode) {
-    commands.add("kill @e[tag=" + TAG + "]");
-    commands.add("kill @e[type=item]");
-    commands.add("effect clear @a");
-    commands.add("gamemode " + gamemode + " @a");
-    commands.add("time set " + time);
+  private void frame(IntegratedServer server) {
+    stage.look(server, new Vec3(0.8, 1.85, 5.6), new Vec3(0, 1.35, 0));
   }
 
   private interface SceneBuilder {
-    void add(List<String> commands, int y);
+    void add(List<String> commands);
   }
 
-  private static void scene(Minecraft client, int time, SceneBuilder builder) {
-    client.setScreen(null);
-    int y = groundY(client);
-    List<String> commands = new ArrayList<>();
-    clearScene(commands, time, "spectator");
-    builder.add(commands, y);
-    commands.add(CaptureKit.look(0.5, y + 1.85, CAMERA_Z, 0.5, y + 1.35, SUBJECT_Z));
-    CaptureKit.server(client, commands.toArray(String[]::new));
+  private void scene(Minecraft client, int time, SceneBuilder builder) {
+    IntegratedServer server = client.getSingleplayerServer();
     CaptureKit.quiet(client);
+    server.executeBlocking(() -> {
+      server
+          .overworld()
+          .getEntitiesOfClass(Mob.class, new AABB(stage.pos()).inflate(16))
+          .forEach(Mob::discard);
+      List<String> commands = new ArrayList<>();
+      commands.add("kill @e[type=item]");
+      commands.add("time set " + time);
+      builder.add(commands);
+      CaptureKit.run(server, commands);
+      frame(server);
+    });
   }
 
-  /** An entity that stands still, takes no damage and is removed again by the next scene. */
-  private static String summon(String entity, double x, int y, double z, double yaw, String nbt) {
-    return fmt(
-        "summon %s %.2f %d %.2f {NoAI:1b,Invulnerable:1b,PersistenceRequired:1b,Silent:1b,"
-            + "Tags:[\"%s\"],Rotation:[%.1ff,0f]%s}",
-        entity, x, y, z, TAG, yaw, nbt);
+  /** An entity that stands still at a point of the stage, turned from the camera by degrees. */
+  private String summon(String entity, double right, double towards, double turn, String nbt) {
+    Vec3 at = stage.at(right, 0, towards);
+    return String.format(
+        Locale.ROOT,
+        "summon %s %.2f %.2f %.2f {NoAI:1b,Invulnerable:1b,PersistenceRequired:1b,Silent:1b,"
+            + "Rotation:[%.1ff,0f]%s}",
+        entity,
+        at.x,
+        at.y,
+        at.z,
+        stage.yaw(turn),
+        nbt);
   }
 
-  /** Yaw that turns an entity at (x, z) towards the camera, plus a turn in degrees. */
-  private static double towardsCamera(double x, double z, double turn) {
-    return Math.toDegrees(Math.atan2(-(0.5 - x), CAMERA_Z - z)) + turn;
-  }
-
-  private static void zombieVillagers(List<String> commands, int y, double[][] spots) {
+  private void zombieVillagers(List<String> commands, double[][] spots) {
     for (double[] spot : spots) {
-      double x = 0.5 + spot[0];
-      double z = SUBJECT_Z + spot[1];
-      commands.add(summon("minecraft:zombie_villager", x, y, z, towardsCamera(x, z, spot[2]), ""));
+      commands.add(summon("minecraft:zombie_villager", spot[0], spot[1], spot[2], ""));
     }
   }
 
-  private static void golemAndVillagers(List<String> commands, int y) {
-    commands.add(summon("overworldodds:zombie_golem", 0.5, y, SUBJECT_Z, 180.0, ""));
+  private void golemAndVillagers(List<String> commands) {
+    commands.add(summon("overworldodds:zombie_golem", 0, 0, 0, ""));
     zombieVillagers(
         commands,
-        y,
         new double[][] {
-          {-2.15, -0.45, -8.0}, {-1.25, 0.45, 12.0}, {1.25, 0.45, -12.0}, {2.15, -0.45, 8.0}
+          {-2.15, 0.45, -28.0}, {-1.45, -1.2, 12.0}, {1.45, -1.2, -12.0}, {2.15, 0.45, 28.0}
         });
   }
 
   /** The villagers stand ready; the golem itself is raised when the shot is taken. */
-  private static void rising(List<String> commands, int y) {
+  private void rising(List<String> commands) {
     zombieVillagers(
         commands,
-        y,
         new double[][] {
-          {-2.4, 0.9, -10.0}, {2.4, 0.9, 10.0}, {-1.3, -0.8, 20.0}, {1.3, -0.8, -20.0}
+          {-2.4, -0.9, -60.0}, {2.4, -0.9, 60.0}, {-1.7, 0.8, -120.0}, {1.7, 0.8, 120.0}
         });
   }
 
-  private static void curing(List<String> commands, int y) {
+  private void curing(List<String> commands) {
     commands.add(
         summon(
             "overworldodds:zombie_golem",
-            0.5,
-            y,
-            SUBJECT_Z,
-            180.0,
+            0,
+            0.6,
+            -15,
             ",CureTicks:3000,active_effects:[{id:\"minecraft:strength\",duration:3000,show_particles:1b}]"));
   }
 
-  private static void duel(List<String> commands, int y) {
-    commands.add(summon("minecraft:iron_golem", -1.2, y, SUBJECT_Z, -150.0, ""));
-    commands.add(summon("overworldodds:zombie_golem", 2.2, y, SUBJECT_Z, 150.0, ""));
+  private void duel(List<String> commands) {
+    commands.add(summon("minecraft:iron_golem", -1.6, 0, -65, ""));
+    commands.add(summon("overworldodds:zombie_golem", 1.6, 0, 65, ""));
   }
 
   /** Raises the golem the way the feature does, so the smoke and sound are the real ones. */
-  private static void raiseGolem(Minecraft client) {
-    int y = groundY(client);
-    client
-        .getSingleplayerServer()
-        .executeBlocking(() -> {
-          ServerLevel level = client.getSingleplayerServer().overworld();
-          CaptureKit.run(
-              client.getSingleplayerServer(),
-              List.of(summon("overworldodds:zombie_golem", 0.5, y, SUBJECT_Z, 180.0, "")));
-          GolemSpawner.announceRising(level, new BlockPos(0, y, 0));
-        });
+  private void raiseGolem(Minecraft client) {
+    IntegratedServer server = client.getSingleplayerServer();
+    server.executeBlocking(() -> {
+      CaptureKit.run(server, List.of(summon("overworldodds:zombie_golem", 0, 0, 0, "")));
+      GolemSpawner.announceRising(server.overworld(), stage.pos());
+    });
   }
 
-  private static void giveCore(Minecraft client) {
-    client.setScreen(null);
-    int y = groundY(client);
-    List<String> commands = new ArrayList<>();
-    clearScene(commands, NOON, "survival");
-    commands.add("difficulty peaceful");
-    commands.add("clear @a");
-    commands.add("give @a overworldodds:infected_core 1");
-    commands.add(CaptureKit.look(0.5, y + 1.7, CAMERA_Z, 0.5, y + 1.5, 20.0));
-    CaptureKit.server(client, commands.toArray(String[]::new));
+  private void giveCore(Minecraft client) {
+    scene(
+        client,
+        NOON,
+        commands -> {
+          commands.add("gamemode survival @a");
+          commands.add("difficulty peaceful");
+          commands.add("clear @a");
+          commands.add("give @a overworldodds:infected_core 1");
+        });
   }
 
   /** Opens the inventory with the pointer over the core so its tooltip is drawn. */

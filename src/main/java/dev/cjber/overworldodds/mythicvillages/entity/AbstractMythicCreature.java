@@ -118,6 +118,13 @@ public abstract class AbstractMythicCreature extends Monster {
     };
   }
 
+  /** Covers a player who changes dimension, or goes so far that the guardian stops ticking. */
+  @Override
+  public void stopSeenByPlayer(ServerPlayer player) {
+    super.stopSeenByPlayer(player);
+    bossBar.removePlayer(player);
+  }
+
   @Override
   public void remove(RemovalReason reason) {
     bossBar.removeAllPlayers();

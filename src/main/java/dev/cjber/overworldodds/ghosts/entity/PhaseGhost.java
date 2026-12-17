@@ -159,7 +159,7 @@ public class PhaseGhost extends FlyingMob {
 
   @Override
   public boolean checkSpawnRules(LevelAccessor level, MobSpawnType spawnType) {
-    if (spawnType != MobSpawnType.NATURAL && spawnType != MobSpawnType.CHUNK_GENERATION) {
+    if (spawnType != MobSpawnType.NATURAL) {
       return super.checkSpawnRules(level, spawnType);
     }
     if (!PhaseGhostFeature.INSTANCE.enabled()) {

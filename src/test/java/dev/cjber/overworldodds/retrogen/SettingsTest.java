@@ -42,6 +42,7 @@ class SettingsTest {
     assertEquals(4, settings.defaultRadius());
     assertEquals(16, settings.maxRadius());
     assertEquals(12, settings.maxPlacementsPerRun());
+    assertEquals(12, settings.placementLimit());
     assertTrue(settings.isDisabled("apotheosis:some_dungeon"));
     assertFalse(settings.isDisabled("minecraft:village_plains"));
   }
@@ -65,6 +66,7 @@ class SettingsTest {
     assertEquals(32, high.maxRadius());
     assertEquals(32, high.defaultRadius());
     assertEquals(Settings.MAX_PLACEMENTS_LIMIT, high.maxPlacementsPerRun());
+    assertEquals(Settings.MAX_PLACEMENTS_LIMIT, Settings.defaults().placementLimit());
 
     Settings low = Settings.parse(json("{\"defaultRadius\":-1,\"maxRadius\":0}"));
     assertEquals(1, low.maxRadius());

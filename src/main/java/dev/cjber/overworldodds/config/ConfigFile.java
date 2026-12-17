@@ -19,9 +19,11 @@ public final class ConfigFile {
   }
 
   static void load(Path path, List<Feature<?>> features) {
+    String saved = null;
     if (Files.exists(path)) {
       try {
-        if (!OddsConfig.apply(Files.readString(path), features)) {
+        saved = Files.readString(path);
+        if (!OddsConfig.apply(saved, features)) {
           OverworldOdds.LOGGER.warn(
               "{} is not valid JSON; using defaults and leaving it as is", path);
           return;
@@ -31,9 +33,11 @@ public final class ConfigFile {
         return;
       }
     }
+    String complete = OddsConfig.write(features);
+    if (complete.equals(saved)) return;
     try {
       Files.createDirectories(path.getParent());
-      Files.writeString(path, OddsConfig.write(features));
+      Files.writeString(path, complete);
     } catch (IOException e) {
       OverworldOdds.LOGGER.warn("Could not write {}", path, e);
     }

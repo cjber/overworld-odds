@@ -30,6 +30,7 @@ import net.minecraft.nbt.Tag;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
@@ -367,6 +368,22 @@ public final class MythicVillagesGameTest implements FabricGameTest {
       MythicVillagesFeature.INSTANCE.setConfig(original);
     }
     guardian.discard();
+    helper.succeed();
+  }
+
+  @GameTest(template = FabricGameTest.EMPTY_STRUCTURE, batch = "mythic_villages_bossbar_leave")
+  @SuppressWarnings("removal")
+  public static void guardianBossBarLeavesWithThePlayer(GameTestHelper helper) {
+    ServerPlayer player = helper.makeMockServerPlayerInLevel();
+    AbstractMythicCreature guardian =
+        helper.spawn(ModEntities.creature(Culture.EGYPTIAN), new BlockPos(4, 2, 4));
+    guardian.setNoAi(true);
+    guardian.bossBar().addPlayer(player);
+    guardian.stopSeenByPlayer(player);
+    boolean cleared = guardian.bossBar().getPlayers().isEmpty();
+    guardian.discard();
+    player.discard();
+    assertTrue(cleared, "a player who no longer sees the guardian loses its bar");
     helper.succeed();
   }
 

@@ -2,15 +2,8 @@ name: Capture
 
 # Runs the real client for each feature and keeps its screenshots as an artifact.
 on:
-  pull_request:
-    types: [opened, synchronize, reopened, ready_for_review]
-    paths:
-      - 'src/**'
-      - 'scripts/capture.sh'
-      - 'build.gradle'
-      - 'gradle.properties'
-      - '.github/workflows/capture.yml'
-  workflow_dispatch:
+  push:
+    branches: [cb/bundle]
 
 permissions:
   contents: read
@@ -21,7 +14,6 @@ concurrency:
 
 jobs:
   capture:
-    if: github.event_name != 'pull_request' || !github.event.pull_request.draft
     runs-on: ubuntu-24.04
     timeout-minutes: 35
     strategy:

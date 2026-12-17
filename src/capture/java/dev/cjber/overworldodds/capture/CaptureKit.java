@@ -10,6 +10,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.levelgen.Heightmap;
+import net.minecraft.world.phys.Vec3;
 
 /** Helpers the feature captures share. Commands run on the integrated server as an operator. */
 public final class CaptureKit {
@@ -42,8 +43,28 @@ public final class CaptureKit {
         Locale.ROOT, "tp @a %.2f %.2f %.2f %.2f %.2f", x, y - EYE_HEIGHT, z, yaw, pitch);
   }
 
+  /** Puts the camera at the first point looking at the second. */
+  public static void look(MinecraftServer server, Vec3 eye, Vec3 at) {
+    run(server, List.of(look(eye.x, eye.y, eye.z, at.x, at.y, at.z)));
+  }
+
+  /** Clear weather at a fixed time, with no mobs spawning and the player out of the way. */
+  public static void calm(MinecraftServer server, int time) {
+    run(
+        server,
+        List.of(
+            "gamemode spectator @a",
+            "weather clear",
+            "time set " + time,
+            "gamerule doDaylightCycle false",
+            "gamerule doWeatherCycle false",
+            "gamerule doMobSpawning false",
+            "gamerule announceAdvancements false"));
+  }
+
   /** The first air block above the ground at x, z, loading the chunk if needed. */
   public static int surface(ServerLevel level, int x, int z) {
+    level.getChunk(x >> 4, z >> 4);
     return level
         .getHeightmapPos(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, new BlockPos(x, 0, z))
         .getY();

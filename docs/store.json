@@ -33,43 +33,53 @@
     {
       "file": "docs/screenshots/ghosts-phases-blocks.png",
       "title": "Ghosts",
+      "description": "A playful ghost drifts through a village wall.",
       "featured": true
     },
     {
       "file": "docs/screenshots/ghosts-friend-warns.png",
-      "title": "A friendly ghost warns of a zombie"
+      "title": "A friendly ghost warns you",
+      "description": "A befriended ghost makes a zombie behind a wall glow."
     },
     {
       "file": "docs/screenshots/zombie-golems-golem.png",
-      "title": "Zombie Golems"
+      "title": "Zombie Golems",
+      "description": "A zombie golem and the zombie villagers that raised it."
     },
     {
       "file": "docs/screenshots/zombie-golems-curing.png",
-      "title": "Curing a zombie golem"
+      "title": "Curing a zombie golem",
+      "description": "A zombie golem on its way back to being an iron golem."
     },
     {
       "file": "docs/screenshots/mythic-villages-hellenic-guardian.png",
-      "title": "Mythic Villages: the Minotaur"
+      "title": "The Minotaur",
+      "description": "The Minotaur guards a Hellenic village. Its health shows at the top of the screen."
     },
     {
-      "file": "docs/screenshots/mythic-villages-japanese-layouts.png",
-      "title": "Mythic Villages: Japanese village"
+      "file": "docs/screenshots/mythic-villages-japanese-village.png",
+      "title": "A Japanese village",
+      "description": "One of four village styles, in a cherry grove."
     },
     {
       "file": "docs/screenshots/holdfasts-plains-fort.png",
-      "title": "Holdfasts"
+      "title": "Holdfasts",
+      "description": "A small walled fort on the plains."
     },
     {
       "file": "docs/screenshots/regional-resources-iron-cluster.png",
-      "title": "Regional Resources: an iron deposit"
+      "title": "Regional Resources",
+      "description": "Iron ore in an iron region, where no other ore generates."
     },
     {
       "file": "docs/screenshots/regional-resources-compass-reading.png",
-      "title": "Prospector's compass"
+      "title": "Prospector's Compass",
+      "description": "The compass reads out the way to the nearest diamond region."
     },
     {
       "file": "docs/screenshots/retrogen-village.png",
-      "title": "Retrogen places a village in an old area"
+      "title": "Retrogen",
+      "description": "A village placed by command in an area that was already explored."
     }
   ]
 }

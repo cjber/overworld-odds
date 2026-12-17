@@ -2,6 +2,7 @@ package dev.cjber.overworldodds.capture.regionalresources;
 
 import dev.cjber.overworldodds.capture.Capture;
 import dev.cjber.overworldodds.capture.CaptureKit;
+import dev.cjber.overworldodds.capture.Sites;
 import dev.cjber.overworldodds.capture.Step;
 import dev.cjber.overworldodds.regionalresources.RegionalResourcesFeature;
 import dev.cjber.overworldodds.regionalresources.ResourceConfig;
@@ -23,11 +24,9 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
-import net.minecraft.world.level.block.Blocks;
-import net.minecraft.world.phys.HitResult;
+import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -42,16 +41,15 @@ public final class RegionalResourcesCapture implements Capture {
   private static final int SEARCH_REGIONS = 10;
   private static final int MAX_CANDIDATES = 40;
   private static final int CHUNK_WAIT_TICKS = 400;
+  private static final int MIN_VISIBLE_ORES = 5;
 
   private enum Kind {
-    /** Cut a cavity around an ore cluster and look into it. */
+    /** Stand in a cave that cuts through an ore cluster. */
     ORE,
     /** Look at a wild crop patch with the HUD hidden. */
     CROP,
     /** Run the find command from a neighbouring region with chat shown. */
     FIND,
-    /** Run the info command inside the region with chat shown. */
-    INFO,
     /** Use a tuned prospector's compass inside a region with the action bar shown. */
     COMPASS
   }
@@ -83,13 +81,12 @@ public final class RegionalResourcesCapture implements Capture {
 
   private static final List<Shot> SHOTS =
       List.of(
-          new Shot("iron-cluster", Kind.ORE, "iron", 7.0, 3.0),
+          new Shot("iron-cluster", Kind.ORE, "iron", 5.0, 0.0),
           new Shot("find-pumpkin", Kind.FIND, "pumpkin", 12.0, 4.0),
-          new Shot("sweet-berry-patch", Kind.CROP, "sweet_berry", 8.0, 3.0),
-          new Shot("region-info", Kind.INFO, "melon", 10.0, 4.0),
+          new Shot("sweet-berry-patch", Kind.CROP, "sweet_berry", 5.0, 2.2),
           new Shot(
               "compass-reading", Kind.COMPASS, "melon", 10.0, 4.0, false, 8, 40, "diamond", 20),
-          new Shot("nether-quartz", Kind.ORE, "nether_quartz", 7.0, 3.0, true, 34, 100, "", 80));
+          new Shot("nether-quartz", Kind.ORE, "nether_quartz", 6.0, 0.0, true, 34, 100, "", 80));
 
   /** Command to run as the player at frame time so its output shows in chat; empty for none. */
   private String chatCommand = "";
@@ -99,11 +96,6 @@ public final class RegionalResourcesCapture implements Capture {
 
   /** Resource to tune the compass to before using it at frame time; empty for none. */
   private String compassTuned = "";
-
-  @Override
-  public boolean flat() {
-    return false;
-  }
 
   @Override
   public long seed() {
@@ -177,7 +169,7 @@ public final class RegionalResourcesCapture implements Capture {
         return;
       }
     }
-    LOGGER.error("No usable region for {}", shot.name);
+    throw new IllegalStateException("no usable region for " + shot.name);
   }
 
   private void runFrame(IntegratedServer server) {
@@ -289,22 +281,17 @@ public final class RegionalResourcesCapture implements Capture {
       return false;
     }
     Vec3 target = Vec3.atCenterOf(best);
-    if (shot.kind == Kind.ORE) {
-      carveCavity(level, best, block, deepslateBlock);
-    }
-    if (shot.kind == Kind.INFO) {
-      chatCommand = "odds regional_resources info";
-      chatPosition = Vec3.atCenterOf(best);
-    }
-    Vec3 eye = chooseEye(server, level, target, shot);
+    Vec3 eye =
+        shot.kind == Kind.ORE
+            ? caveEye(level, best, found, shot.distance)
+            : clearEye(level, target, shot);
     if (eye == null) {
       return false;
     }
     if (shot.kind == Kind.FIND && !prepareFind(config, level, resource, region)) {
       return false;
     }
-    Vec3 aim = target.add(0.0, shot.kind == Kind.ORE ? 0.5 : 0.0, 0.0);
-    runCommand(server, level, CaptureKit.look(eye.x, eye.y, eye.z, aim.x, aim.y, aim.z));
+    runCommand(server, level, CaptureKit.look(eye.x, eye.y, eye.z, target.x, target.y, target.z));
     LOGGER.info(
         "{} framed at {} in region {}, {} ({} blocks)",
         shot.name,
@@ -315,71 +302,36 @@ public final class RegionalResourcesCapture implements Capture {
     return true;
   }
 
-  /** Removes everything but the ore around the cluster so the deposit stands in the open. */
-  private void carveCavity(ServerLevel level, BlockPos center, Block ore, Block deepslateOre) {
-    for (int x = center.getX() - 8; x <= center.getX() + 8; x++) {
-      for (int z = center.getZ() - 8; z <= center.getZ() + 8; z++) {
-        for (int y = center.getY() - 1; y <= center.getY() + 6; y++) {
-          BlockPos pos = new BlockPos(x, y, z);
-          Block current = level.getBlockState(pos).getBlock();
-          if (current != ore && current != deepslateOre) {
-            level.setBlock(pos, Blocks.AIR.defaultBlockState(), 2);
-          }
-        }
-      }
-    }
+  /** A camera position above the patch with nothing in front of it, or null. */
+  private static Vec3 clearEye(ServerLevel level, Vec3 target, Shot shot) {
+    AABB patch = new AABB(BlockPos.containing(target)).inflate(2, 0, 2);
+    Sites.View view = Sites.viewpoint(level, patch, shot.distance, shot.height, true);
+    return view.share() >= 0.85 ? view.eye() : null;
   }
 
-  /**
-   * Camera on a ring around the target, with an unobstructed line of sight to the target and the
-   * blocks around it, so foliage and hills stay out of the frame.
-   */
-  private Vec3 chooseEye(MinecraftServer server, ServerLevel level, Vec3 target, Shot shot) {
-    ServerPlayer player = server.getPlayerList().getPlayers().get(0);
-    for (double scale : new double[] {1.0, 1.4, 0.8}) {
-      for (int step = 0; step < 16; step++) {
-        double angle = Math.toRadians(45.0 + step * 22.5);
+  /** A camera position in open air near the cluster that sees most of its ore, or null. */
+  private static Vec3 caveEye(ServerLevel level, BlockPos best, Set<Long> ores, double distance) {
+    Vec3 target = Vec3.atCenterOf(best);
+    Vec3 chosen = null;
+    int most = MIN_VISIBLE_ORES - 1;
+    for (double pitch : new double[] {0.0, 25.0, -25.0, 50.0}) {
+      for (int step = 0; step < 24; step++) {
         Vec3 eye =
-            new Vec3(
-                target.x + Math.cos(angle) * shot.distance * scale,
-                target.y + shot.height,
-                target.z + Math.sin(angle) * shot.distance * scale);
-        if (roomAround(level, eye) && canSeeArea(level, player, eye, target)) {
-          return eye;
+            target.add(Vec3.directionFromRotation((float) -pitch, step * 15.0f).scale(distance));
+        if (!Sites.open(level, eye, 1)) continue;
+        int visible = 0;
+        for (long packed : ores) {
+          BlockPos ore = BlockPos.of(packed);
+          if (ore.distManhattan(best) > 8) continue;
+          if (Sites.clip(level, eye, Vec3.atCenterOf(ore)).getBlockPos().equals(ore)) visible++;
+        }
+        if (visible > most) {
+          most = visible;
+          chosen = eye;
         }
       }
     }
-    return null;
-  }
-
-  /** True when the eye sees the target and a spread of points around it without obstruction. */
-  private boolean canSeeArea(ServerLevel level, ServerPlayer player, Vec3 eye, Vec3 target) {
-    for (int dx = -2; dx <= 2; dx += 2) {
-      for (int dz = -2; dz <= 2; dz += 2) {
-        Vec3 sample = target.add(dx, 0.0, dz);
-        HitResult hit =
-            level.clip(
-                new ClipContext(
-                    eye, sample, ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, player));
-        boolean clear =
-            hit.getType() == HitResult.Type.MISS || hit.getLocation().distanceToSqr(sample) < 2.25;
-        if (!clear) {
-          return false;
-        }
-      }
-    }
-    return true;
-  }
-
-  /** True when the camera block and its neighbours hold no blocks that would fill the view. */
-  private boolean roomAround(ServerLevel level, Vec3 eye) {
-    BlockPos centre = BlockPos.containing(eye);
-    for (BlockPos pos : BlockPos.betweenClosed(centre.offset(-1, -1, -1), centre.offset(1, 1, 1))) {
-      if (!level.getBlockState(pos).isAir()) {
-        return false;
-      }
-    }
-    return true;
+    return chosen;
   }
 
   /**

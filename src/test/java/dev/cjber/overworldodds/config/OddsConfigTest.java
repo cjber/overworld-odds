@@ -9,6 +9,7 @@ import com.google.gson.JsonParser;
 import dev.cjber.overworldodds.Feature;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.nio.file.attribute.FileTime;
 import java.util.List;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
@@ -84,6 +85,16 @@ class OddsConfigTest {
     Files.writeString(file, "{ oops");
     ConfigFile.load(file, List.of(new Counter("a")));
     assertEquals("{ oops", Files.readString(file));
+  }
+
+  @Test
+  void loadLeavesACompleteFileAlone(@TempDir Path dir) throws Exception {
+    Path file = dir.resolve("overworldodds.json");
+    ConfigFile.load(file, List.of(new Counter("a")));
+    FileTime old = FileTime.fromMillis(1_000_000);
+    Files.setLastModifiedTime(file, old);
+    ConfigFile.load(file, List.of(new Counter("a")));
+    assertEquals(old, Files.getLastModifiedTime(file));
   }
 
   @Test

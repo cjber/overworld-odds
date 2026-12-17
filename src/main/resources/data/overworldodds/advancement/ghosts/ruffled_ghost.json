@@ -1,4 +1,10 @@
 {
+  "fabric:load_conditions": [
+    {
+      "condition": "overworldodds:feature_enabled",
+      "feature": "ghosts"
+    }
+  ],
   "parent": "overworldodds:ghosts/befriend_ghost",
   "criteria": {
     "hurt_ghost": {

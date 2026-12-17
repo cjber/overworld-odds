@@ -79,7 +79,7 @@ public final class StructureRetrogen {
     RegistryAccess registries = level.registryAccess();
     Registry<Structure> structureRegistry = registries.registryOrThrow(Registries.STRUCTURE);
     PlacedStructures placed = PlacedStructures.get(level);
-    int maxPlacements = settings.maxPlacementsPerRun();
+    int maxPlacements = settings.placementLimit();
 
     List<SetCandidate> candidates = new ArrayList<>();
     boolean matchedTarget = false;
@@ -258,7 +258,7 @@ public final class StructureRetrogen {
 
             placedCount++;
             placedNames.add(structureId + " at " + chunkX + ", " + chunkZ);
-            if (maxPlacements > 0 && placedCount >= maxPlacements) {
+            if (placedCount >= maxPlacements) {
               limitReached = true;
               break scan;
             }

@@ -214,13 +214,13 @@ final class RetrogenCommand {
                 result.incomplete(),
                 result.overlaps(),
                 result.unloadedChunks()),
-        true);
+        !preview);
 
     if (result.limitReached()) {
       source.sendSuccess(
           () ->
               Component.translatable(
-                  "overworldodds.retrogen.limit_reached", settings.maxPlacementsPerRun()),
+                  "overworldodds.retrogen.limit_reached", settings.placementLimit()),
           false);
     }
 

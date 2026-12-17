@@ -52,6 +52,11 @@ public record Settings(
     return json;
   }
 
+  /** Placements after which a run stops; a setting of 0 means the largest the mod allows. */
+  public int placementLimit() {
+    return maxPlacementsPerRun == 0 ? MAX_PLACEMENTS_LIMIT : maxPlacementsPerRun;
+  }
+
   public boolean isDisabled(String structureId) {
     return disabledStructures.contains(structureId.trim().toLowerCase(Locale.ROOT));
   }

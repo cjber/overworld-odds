@@ -93,7 +93,7 @@ public final class CaptureClient implements ClientModInitializer {
         }
       }
       case 1 -> {
-        if (ticks >= current.delay()) {
+        if (ticks >= current.delay() && client.levelRenderer.hasRenderedAllSections()) {
           if (current.shot() == null) {
             next();
           } else {
@@ -122,7 +122,9 @@ public final class CaptureClient implements ClientModInitializer {
       client.getWindow().setWindowed(1600, 900);
       client.options.hideGui = true;
       client.options.pauseOnLostFocus = false;
-      client.options.renderDistance().set(8);
+      client.options.renderDistance().set(10);
+      client.options.gamma().set(1.0);
+      client.options.showAutosaveIndicator().set(false);
       client.options.fov().set(70);
       CaptureKit.quiet(client);
     }
@@ -146,8 +148,8 @@ public final class CaptureClient implements ClientModInitializer {
                     true,
                     new GameRules(),
                     WorldDataConfiguration.DEFAULT),
-                new WorldOptions(capture.seed(), !capture.flat(), false),
-                registries -> dimensions(registries, capture.flat()),
+                new WorldOptions(capture.seed(), capture.structures(), false),
+                CaptureClient::dimensions,
                 null);
       } catch (RuntimeException e) {
         fail(client, "Could not create the capture world: " + e);
@@ -157,10 +159,10 @@ public final class CaptureClient implements ClientModInitializer {
     }
   }
 
-  private static WorldDimensions dimensions(RegistryAccess registries, boolean flat) {
+  private static WorldDimensions dimensions(RegistryAccess registries) {
     return registries
         .registryOrThrow(Registries.WORLD_PRESET)
-        .getHolderOrThrow(flat ? WorldPresets.FLAT : WorldPresets.NORMAL)
+        .getHolderOrThrow(WorldPresets.NORMAL)
         .value()
         .createWorldDimensions();
   }

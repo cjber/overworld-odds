@@ -9,8 +9,8 @@ import com.google.gson.JsonObject;
  */
 public abstract class Feature<C> {
   private final String id;
-  private boolean enabled = true;
-  private C config;
+  private volatile boolean enabled = true;
+  private volatile C config;
 
   protected Feature(String id) {
     this.id = id;

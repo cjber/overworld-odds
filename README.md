@@ -48,9 +48,9 @@ Feed a ghost three treats and it becomes your friend. A friend follows you, is o
 
 Ghosts spawn rarely in dark places at night, and at any hour in the dark inside ancient cities, mineshafts, woodland mansions, strongholds and trial chambers. A killed ghost drops a phantom membrane. The advancements are A Familiar Spirit (feed a ghost) and Ruffled (hit one).
 
-![A playful ghost flips a floor lever](docs/screenshots/ghosts-playful-lever.png)
+![A playful ghost beside a village door it has opened](docs/screenshots/ghosts-playful-door.png)
 
-A playful ghost flips a lever.
+A playful ghost opens a door.
 
 ![A grumpy ghost snuffs a soul campfire and a candle cake](docs/screenshots/ghosts-grumpy-lights.png)
 
@@ -89,12 +89,29 @@ Data pack tags: block tags `overworldodds:ghosts/openables`, `levers`, `bells`, 
 
 Zombie villagers that gather in a group can raise a Zombie Golem: a slow, tough, hostile cousin of the Iron Golem. It attacks villagers, players and Iron Golems.
 
-![A zombie golem at night, with zombie villagers from the village around it](docs/screenshots/zombie-golems-golem.png)
+![A zombie golem at dusk, with zombie villagers from the village around it](docs/screenshots/zombie-golems-golem.png)
+
+A zombie golem at dusk, with zombie villagers from the village around it.
+
 ![A fallen iron golem rising as a zombie golem among zombie villagers](docs/screenshots/zombie-golems-rising.png)
+
+A fallen iron golem rising as a zombie golem among zombie villagers.
+
 ![A zombie golem being cured back into an iron golem](docs/screenshots/zombie-golems-curing.png)
+
+A zombie golem being cured back into an iron golem.
+
 ![A zombie golem beside a cured iron golem](docs/screenshots/zombie-golems-iron-golem-vs-zombie-golem.png)
+
+A zombie golem beside a cured iron golem.
+
 ![The Infected Core tooltip: it cuts hostile spawns within 32 blocks by 75% while carried](docs/screenshots/zombie-golems-infected-core-tooltip.png)
+
+The Infected Core tooltip: it cuts hostile spawns within 32 blocks by 75% while carried.
+
 ![The Rust and Moss advancement tab, showing Core Collection](docs/screenshots/zombie-golems-advancements.png)
+
+The Rust and Moss advancement tab, showing Core Collection.
 
 - Every 5 seconds each adult zombie villager has a 1% chance to raise a golem, plus 1% for every other zombie villager within 16 blocks, up to 10%. At most 2 golems stand within 32 blocks of each other, and none rise on Peaceful.
 - A Zombie Golem drops an Infected Core, 2 to 4 iron ingots and up to 2 poppies.
@@ -129,16 +146,41 @@ Data pack tags: entity type tags `overworldodds:zombie_golems/golem_raisers`, `g
 
 Four new villages: Hellenic, Norse, Egyptian and Japanese. Each is built in its own style, has merchants who trade in its own coin, and is guarded by a creature from its myths. They add to vanilla villages and replace none.
 
-![Both Hellenic village layouts side by side](docs/screenshots/mythic-villages-hellenic-layouts.png)
-![The Minotaur guarding a Hellenic village](docs/screenshots/mythic-villages-hellenic-guardian.png)
-![Both Norse village layouts side by side](docs/screenshots/mythic-villages-norse-layouts.png)
+![A Hellenic village](docs/screenshots/mythic-villages-hellenic-village.png)
+
+A Hellenic village.
+
+![The Minotaur guarding a Hellenic village, with its health bar at the top of the screen](docs/screenshots/mythic-villages-hellenic-guardian.png)
+
+The Minotaur guarding a Hellenic village, with its health bar at the top of the screen.
+
+![A Norse village](docs/screenshots/mythic-villages-norse-village.png)
+
+A Norse village.
+
 ![Fenrir guarding a Norse village](docs/screenshots/mythic-villages-norse-guardian.png)
+
+Fenrir guarding a Norse village.
+
 ![The supply chest in a Norse village](docs/screenshots/mythic-villages-norse-supply-chest.png)
-![Both Egyptian village layouts side by side](docs/screenshots/mythic-villages-egyptian-layouts.png)
+
+The supply chest in a Norse village.
+
+![An Egyptian village](docs/screenshots/mythic-villages-egyptian-village.png)
+
+An Egyptian village.
+
 ![The Sphinx guarding an Egyptian village](docs/screenshots/mythic-villages-egyptian-guardian.png)
-![Both Japanese village layouts side by side](docs/screenshots/mythic-villages-japanese-layouts.png)
+
+The Sphinx guarding an Egyptian village.
+
+![A Japanese village](docs/screenshots/mythic-villages-japanese-village.png)
+
+A Japanese village.
+
 ![The Kitsune guarding a Japanese village](docs/screenshots/mythic-villages-japanese-guardian.png)
-![Fighting the Minotaur, with its health bar at the top of the screen](docs/screenshots/mythic-villages-boss-bar.png)
+
+The Kitsune guarding a Japanese village.
 
 | Culture | Biomes | Coin | Weapon | Guardian | Trophy |
 |---|---|---|---|---|---|
@@ -169,9 +211,17 @@ Config section `mythic_villages`:
 
 Small walled forts built from vanilla blocks: stone brick forts in windswept hills, windswept forests and meadows, and cobblestone forts on plains, sunflower plains and savanna.
 
-![A cobblestone holdfast on open plains, with a stone brick one behind it](docs/screenshots/holdfasts-plains-fort.png)
-![A stone brick holdfast](docs/screenshots/holdfasts-hill-fort.png)
+![A cobblestone holdfast on open plains](docs/screenshots/holdfasts-plains-fort.png)
+
+A cobblestone holdfast on open plains.
+
+![A stone brick holdfast in the hills](docs/screenshots/holdfasts-hill-fort.png)
+
+A stone brick holdfast in the hills.
+
 ![Inside a holdfast: the cache chest beside a crafting table and a barrel](docs/screenshots/holdfasts-cache-chest.png)
+
+Inside a holdfast: the cache chest beside a crafting table and a barrel.
 
 Each fort is 17 by 17 blocks with a five block wall, arrow slits on every side and a firing step reached by stairs beside the gate. A lean-to along the north wall holds a crafting table, a barrel, hay and one chest of supplies: arrows, food, coal, torches, a few raw materials and sometimes a worn bow, crossbow, shield or iron sword. Forts have no mobs and no spawner.
 
@@ -181,12 +231,25 @@ Forts are rare, about one per 36 by 36 chunk area where the biome allows. Find t
 
 Ores and wild crops are locked to regions. The world is split into square regions, 8 chunks wide by default, and each region gets one resource picked from the seed. Only that resource generates there, so iron might sit in one area and coal in the next, and some regions have none. Vanilla generation of the listed resources is switched off. The Nether has its own regions for gold, quartz and ancient debris.
 
-![A large iron ore deposit in an iron region, with the stone around it cleared away](docs/screenshots/regional-resources-iron-cluster.png)
+![Iron ore in the wall of a cave in an iron region](docs/screenshots/regional-resources-iron-cluster.png)
+
+Iron ore in the wall of a cave in an iron region.
+
 ![A wild pumpkin patch, with the find command in chat naming the nearest pumpkin region](docs/screenshots/regional-resources-find-pumpkin.png)
+
+A wild pumpkin patch, with the find command in chat naming the nearest pumpkin region.
+
 ![A dense patch of wild sweet berry bushes in a sweet berry region](docs/screenshots/regional-resources-sweet-berry-patch.png)
-![Wild melons, with the info command in chat naming this region as a melon region](docs/screenshots/regional-resources-region-info.png)
+
+A dense patch of wild sweet berry bushes in a sweet berry region.
+
 ![A prospector's compass tuned to diamond, showing the distance and direction to the nearest diamond region](docs/screenshots/regional-resources-compass-reading.png)
+
+A prospector's compass tuned to diamond, showing the distance and direction to the nearest diamond region.
+
 ![A cluster of Nether quartz ore in a quartz region of the Nether](docs/screenshots/regional-resources-nether-quartz.png)
+
+A cluster of Nether quartz ore in a quartz region of the Nether.
 
 Craft a Prospector's Compass from four copper ingots around a compass. Sneak and use it to pick the next resource, use it to read the direction and distance to the nearest region with that resource, and hold it to see nearby region borders drawn in dust.
 
@@ -205,7 +268,7 @@ Config section `regional_resources`:
 | `regionChunks` | `8` | Width of a region in chunks |
 | `salt` | `0` | Changes the region layout for the same seed |
 | `emptyWeight` | `3.0` | Weight of regions with no resource |
-| `maxFindRadius` | `256` | Furthest search in chunks for `find` and the compass, at most 512 |
+| `maxFindRadius` | `256` | Furthest search in regions for `find` and the compass, at most 512 |
 | `resources` | coal, copper, iron, gold, redstone, lapis, diamond, emerald, Nether gold, Nether quartz, ancient debris, pumpkin, melon, sweet berry | One entry per resource: `id`, `type` (`ore` or `crop`), `dimension`, `block`, `deepslateBlock`, `weight`, `minY`, `maxY`, `clusterSize`, `clustersPerChunk`, `replace` (vanilla placed features to remove) and `biomes` |
 
 Leaving out `resources` keeps the defaults; an empty list means no resources. Region changes only affect chunks generated afterwards.
@@ -215,11 +278,22 @@ Leaving out `resources` keeps the defaults; an empty list means no resources. Re
 Places structures into chunks that have already generated, so an old world gets structures added by an update, a data pack or another mod. Each structure goes only where its own placement and biome rules allow, with its blocks, chests and loot. Placements are recorded per world, so running a command twice never places the same structure in the same chunk twice.
 
 ![The retrogen preview in chat: one plains village would be placed in an already generated area](docs/screenshots/retrogen-preview.png)
+
+The retrogen preview in chat: one plains village would be placed in an already generated area.
+
 ![The plains village retrogen placed in that area](docs/screenshots/retrogen-village.png)
+
+The plains village retrogen placed in that area.
+
 ![A pillager outpost placed by retrogen](docs/screenshots/retrogen-outpost.png)
+
+A pillager outpost placed by retrogen.
+
 ![The list of structures retrogen can place](docs/screenshots/retrogen-list.png)
 
-Unloaded chunks are skipped, and so are structures that would reach into them, so no new terrain is created at the edge of explored land. A structure that would overlap one of its own kind is skipped. Placed blocks replace what was there, so back up a world you care about first.
+The list of structures retrogen can place.
+
+Unloaded chunks are skipped, and so are structures that would reach into them, so no new terrain is created at the edge of explored land. A structure that would overlap any structure already there is skipped. Placed blocks replace what was there, so back up a world you care about first.
 
 Commands, for operators:
 

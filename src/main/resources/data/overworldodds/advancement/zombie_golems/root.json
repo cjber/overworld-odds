@@ -1,4 +1,10 @@
 {
+  "fabric:load_conditions": [
+    {
+      "condition": "overworldodds:feature_enabled",
+      "feature": "zombie_golems"
+    }
+  ],
   "criteria": {
     "kill_golem": {
       "conditions": {

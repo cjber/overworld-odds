@@ -57,7 +57,7 @@ public final class RegionMath {
   }
 
   /**
-   * Finds the nearest region assigned to the resource at targetIndex, scanning at most maxRadius
+   * Finds the nearest region assigned to the resource at targetIndex, searching at most maxRadius
    * regions in each direction from the origin region. Ties prefer the smaller region x, then the
    * smaller region z. Returns null when no matching region is inside the radius.
    */
@@ -75,25 +75,29 @@ public final class RegionMath {
     }
     FoundRegion best = null;
     long bestDistance = Long.MAX_VALUE;
-    for (int dx = -maxRadius; dx <= maxRadius; dx++) {
-      for (int dz = -maxRadius; dz <= maxRadius; dz++) {
-        long distance = (long) dx * dx + (long) dz * dz;
-        if (distance > bestDistance) {
-          continue;
-        }
-        if (best != null && distance == bestDistance) {
-          int bestDx = best.regionX() - originRegionX;
-          int bestDz = best.regionZ() - originRegionZ;
-          if (dx > bestDx || (dx == bestDx && dz >= bestDz)) {
+    // Square rings outwards: every region of a ring is at least its number away from the origin.
+    for (int ring = 0; ring <= maxRadius && (long) ring * ring <= bestDistance; ring++) {
+      for (int dx = -ring; dx <= ring; dx++) {
+        int step = Math.abs(dx) == ring ? 1 : 2 * ring;
+        for (int dz = -ring; dz <= ring; dz += step) {
+          long distance = (long) dx * dx + (long) dz * dz;
+          if (distance > bestDistance) {
             continue;
           }
-        }
-        int selected =
-            selectResource(
-                worldSeed, salt, originRegionX + dx, originRegionZ + dz, resources, emptyWeight);
-        if (selected == targetIndex) {
-          best = new FoundRegion(originRegionX + dx, originRegionZ + dz, selected);
-          bestDistance = distance;
+          if (best != null && distance == bestDistance) {
+            int bestDx = best.regionX() - originRegionX;
+            int bestDz = best.regionZ() - originRegionZ;
+            if (dx > bestDx || (dx == bestDx && dz >= bestDz)) {
+              continue;
+            }
+          }
+          int selected =
+              selectResource(
+                  worldSeed, salt, originRegionX + dx, originRegionZ + dz, resources, emptyWeight);
+          if (selected == targetIndex) {
+            best = new FoundRegion(originRegionX + dx, originRegionZ + dz, selected);
+            bestDistance = distance;
+          }
         }
       }
     }
