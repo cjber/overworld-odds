@@ -9,6 +9,7 @@ import dev.cjber.overworldodds.ghosts.entity.GhostEmotion;
 import dev.cjber.overworldodds.ghosts.entity.ModEntities;
 import dev.cjber.overworldodds.ghosts.entity.PhaseGhost;
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.List;
 import java.util.function.BooleanSupplier;
 import net.minecraft.client.server.IntegratedServer;
@@ -29,6 +30,7 @@ import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
 import net.minecraft.world.level.levelgen.structure.StructureStart;
 import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 
 /**
@@ -59,10 +61,13 @@ public final class GhostsCapture implements Capture {
 
   private static final int MORNING = 2500;
   private static final int DUSK = 12700;
+  private static final int MOONRISE = 14300;
   private static final ResourceLocation VILLAGE =
       ResourceLocation.withDefaultNamespace("village_plains");
 
   private final List<Stage> walls = new ArrayList<>();
+  private final List<Corner> corners = new ArrayList<>();
+  private Corner corner;
   private Stage door;
   private Stage open;
   private Stage stage;
@@ -70,6 +75,38 @@ public final class GhostsCapture implements Capture {
   private Mob companion;
   private BlockPos campfire;
   private BlockPos candleCake;
+
+  /** A wall seen along its face from one side, with the open view past it. */
+  private record Corner(Stage wall, int side, double score) {
+    /** Close beside the Ghost, so it fills the middle of the frame with the wall running away. */
+    Vec3 eye() {
+      return new Vec3(1.25 * side, 1.3, 1.45);
+    }
+
+    Vec3 at() {
+      return new Vec3(-0.25 * side, 1.05, -0.5);
+    }
+
+    static Corner of(ServerLevel level, Stage wall, int side) {
+      Corner corner = new Corner(wall, side, 0);
+      Vec3 eye = wall.at(corner.eye().x, corner.eye().y, corner.eye().z);
+      Vec3 at = wall.at(corner.at().x, corner.at().y, corner.at().z);
+      Vec3 ghost = wall.at(0, 1.2, 0.2);
+      if (!Sites.open(level, eye, 0)
+          || Sites.clip(level, eye, ghost).getType() != HitResult.Type.MISS) {
+        return corner;
+      }
+      Vec3 look = at.subtract(eye).normalize();
+      double reach = 0;
+      for (int turn = 0; turn <= 40; turn += 10) {
+        // Away from the wall, over the open ground.
+        Vec3 ray = look.yRot((float) Math.toRadians(turn * side)).add(0, 0.06, 0).scale(48);
+        reach += Sites.clip(level, eye, eye.add(ray)).getLocation().distanceTo(eye) / 48 / 5;
+      }
+      // The moon rises in the east.
+      return new Corner(wall, side, reach * (1.2 + look.x));
+    }
+  }
 
   @Override
   public List<Step> steps() {
@@ -120,14 +157,26 @@ public final class GhostsCapture implements Capture {
 
   private void setup(MinecraftServer server, Scene scene) {
     ServerLevel level = server.overworld();
-    if (walls.isEmpty()) findStages(level);
-    CaptureKit.calm(server, scene == Scene.FRIEND_WARNS ? DUSK : MORNING);
+    if (walls.isEmpty()) {
+      findStages(level);
+      for (Stage wall : walls) {
+        corners.add(Corner.of(level, wall, 1));
+        corners.add(Corner.of(level, wall, -1));
+      }
+      corners.sort(Comparator.comparingDouble(Corner::score).reversed());
+      if (corners.get(0).score() == 0) throw new IllegalStateException("no wall with a view");
+    }
+    corner =
+        // The runner-up corner on the capture seed has the lit village behind the wall.
+        scene == Scene.PHASES_WALL ? corners.get(1) : null;
+    CaptureKit.calm(
+        server, corner != null ? MOONRISE : scene == Scene.FRIEND_WARNS ? DUSK : MORNING);
     if (ghost != null) ghost.discard();
     if (companion != null) companion.discard();
     companion = null;
     stage =
         switch (scene) {
-          case PHASES_WALL -> walls.get(0);
+          case PHASES_WALL -> corner.wall();
           case PLAYFUL_DOOR -> door;
           case GRUMPY_LIGHTS -> walls.get(1);
           case SHY_HIDES -> walls.get(2);
@@ -135,7 +184,13 @@ public final class GhostsCapture implements Capture {
           case CURIOUS_FOLLOWS, ADVANCEMENT -> open;
         };
     switch (scene) {
-      case PHASES_WALL -> spawnGhost(level, stage.at(-0.3, 0.6, -0.45), 0, scene.emotion);
+      case PHASES_WALL -> {
+        int side = corner.side();
+        // A lantern by the wall lights the Ghost and the planks it passes through.
+        level.setBlockAndUpdate(stage.block(-side, 0, 0), Blocks.OAK_FENCE.defaultBlockState());
+        level.setBlockAndUpdate(stage.block(-side, 1, 0), Blocks.LANTERN.defaultBlockState());
+        spawnGhost(level, stage.at(0, 0.5, -0.5), 35.0 * side, scene.emotion);
+      }
       case PLAYFUL_DOOR -> {
         spawnGhost(level, stage.at(-1.1, 0.9, 0.6), 0, scene.emotion);
         BlockPos pos = stage.block(0, 0, -1);
@@ -187,11 +242,12 @@ public final class GhostsCapture implements Capture {
               .getStartForStructure(
                   level.registryAccess().registryOrThrow(Registries.STRUCTURE).get(VILLAGE));
       if (start == null || !start.isValid()) continue;
-      BoundingBox box = Sites.site(level, chunk, start).box();
+      BoundingBox box = Sites.bounds(start);
+      Sites.load(level, AABB.of(box).inflate(32));
       walls.addAll(Sites.walls(level, box));
       if (door == null) door = Sites.door(level, box).orElse(null);
       if (open == null) open = Sites.openGround(level, box).orElse(null);
-      if (walls.size() >= 4 && door != null && open != null) return;
+      if (walls.size() >= 10 && door != null && open != null) return;
     }
     throw new IllegalStateException(
         "villages gave " + walls.size() + " clear walls, door " + door + ", open ground " + open);
@@ -221,7 +277,7 @@ public final class GhostsCapture implements Capture {
 
   private void look(MinecraftServer server, Scene scene) {
     switch (scene) {
-      case PHASES_WALL -> stage.look(server, new Vec3(1.4, 1.8, 3.6), new Vec3(0, 1.3, -0.5));
+      case PHASES_WALL -> stage.look(server, corner.eye(), corner.at());
       case PLAYFUL_DOOR -> stage.look(server, new Vec3(1.2, 1.9, 4.2), new Vec3(-0.3, 1.2, 0));
       case GRUMPY_LIGHTS -> stage.look(server, new Vec3(0.6, 2.0, 4.6), new Vec3(0, 1.0, 0.4));
       case SHY_HIDES -> stage.look(server, new Vec3(1.6, 1.8, 3.8), new Vec3(0.2, 1.1, 0));
@@ -247,7 +303,7 @@ public final class GhostsCapture implements Capture {
     ghost.setEmotion(scene.emotion, 100000);
     switch (scene) {
       // Half of these start inside the wall and stay hidden.
-      case PHASES_WALL -> particles(level, ParticleTypes.HEART, 8, 0.02);
+      case PHASES_WALL -> particles(level, ParticleTypes.HEART, 2, 0.02);
       case PLAYFUL_DOOR -> particles(level, ParticleTypes.HEART, 4, 0.02);
       case GRUMPY_LIGHTS -> {
         particles(level, ParticleTypes.ANGRY_VILLAGER, 2, 0.0);
