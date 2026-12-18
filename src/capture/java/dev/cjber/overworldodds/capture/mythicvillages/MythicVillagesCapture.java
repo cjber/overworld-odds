@@ -7,6 +7,7 @@ import dev.cjber.overworldodds.capture.Sites;
 import dev.cjber.overworldodds.capture.Step;
 import dev.cjber.overworldodds.mythicvillages.culture.Culture;
 import dev.cjber.overworldodds.mythicvillages.entity.AbstractMythicCreature;
+import dev.cjber.overworldodds.mythicvillages.registry.ModItems;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
@@ -18,8 +19,11 @@ import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.npc.Villager;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
 import net.minecraft.world.level.levelgen.structure.PoolElementStructurePiece;
@@ -48,7 +52,11 @@ public final class MythicVillagesCapture implements Capture {
             new Scene("street", 2.6, EAST, 600)));
     steps.addAll(culture(Culture.NORSE, new Scene("village", 8, EAST, 100)));
     steps.addAll(culture(Culture.HELLENIC, new Scene("village", 2.6, WEST, 100)));
-    steps.addAll(culture(Culture.EGYPTIAN, new Scene("village", 8, EAST, 100)));
+    steps.addAll(
+        culture(
+            Culture.EGYPTIAN,
+            new Scene("village", 8, EAST, 100),
+            new Scene("ankh", 2.6, EAST, 100, true)));
     return steps;
   }
 
@@ -59,7 +67,11 @@ public final class MythicVillagesCapture implements Capture {
    * A view of the street: the camera height above the ground, which way it looks and how many ticks
    * of time the sun is from the horizon.
    */
-  private record Scene(String name, double height, int looking, int below) {}
+  private record Scene(String name, double height, int looking, int below, boolean ankh) {
+    Scene(String name, double height, int looking, int below) {
+      this(name, height, looking, below, false);
+    }
+  }
 
   private List<Step> culture(Culture culture, Scene... scenes) {
     String shot = "mythic-villages-" + culture.id();
@@ -104,9 +116,18 @@ public final class MythicVillagesCapture implements Capture {
               .getEntitiesOfClass(AbstractMythicCreature.class, AABB.of(village.box()).inflate(24))
               .getFirst();
       stand(guardian, guardianSpot(level, scene.eye(), guardian), scene.eye());
+      if (shot.ankh()) useAnkh(level, server);
       CaptureKit.lowSun(server, scene, shot.below());
       CaptureKit.look(server, scene.eye(), scene.at());
     });
+  }
+
+  /** Uses the Ankh of the Sphinx from the shrine, so everyone around it glows. */
+  private void useAnkh(ServerLevel level, IntegratedServer server) {
+    ServerPlayer player = server.getPlayerList().getPlayers().getFirst();
+    Vec3 centre = AABB.of(part("centre")).getCenter();
+    player.teleportTo(centre.x, centre.y, centre.z);
+    new ItemStack(ModItems.relic(Culture.EGYPTIAN)).use(level, player, InteractionHand.MAIN_HAND);
   }
 
   private static void stand(Mob mob, Vec3 at, Vec3 facing) {
