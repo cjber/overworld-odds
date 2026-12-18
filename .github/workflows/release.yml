@@ -211,6 +211,9 @@ jobs:
             "fabric 26.4.1 25 Fabric"
             "neoforge 26.4.1 25 NeoForge"
           )
+          # Resolve every cell's game versions before the first upload, so a missing version fails the
+          # step with nothing published and a re-run cannot upload the earlier cells twice.
+          uploads=()
           for cell in "${cells[@]}"; do
             read -r LOADER MINECRAFT JAVA LOADER_NAME <<< "$cell"
             ids=$(jq -c --argjson types "$types" --arg mc "$MINECRAFT" --arg java "Java $JAVA" --arg loader "$LOADER_NAME" '
@@ -229,9 +232,13 @@ jobs:
               --arg name "Overworld Odds $VERSION for Minecraft $MINECRAFT ($LOADER)" --arg loader "$LOADER" '
               {changelog: $notes, changelogType: "markdown", displayName: $name, gameVersions: $ids, releaseType: "release"}
               + (if $loader == "fabric" then {relations: {projects: [{slug: "fabric-api", type: "requiredDependency"}]}} else {} end)')
-            curl -fsS -H "X-Api-Token: $CF_API_KEY" --form-string "metadata=$metadata" \
-              -F "file=@dist/overworld-odds-${LOADER}-${VERSION}+${MINECRAFT}.jar" \
-              "$api/projects/$PROJECT_ID/upload-file"
+            jar="dist/overworld-odds-${LOADER}-${VERSION}+${MINECRAFT}.jar"
+            test -f "$jar"
+            uploads+=("$jar" "$metadata")
+          done
+          for ((i = 0; i < ${#uploads[@]}; i += 2)); do
+            curl -fsS -H "X-Api-Token: $CF_API_KEY" --form-string "metadata=${uploads[i+1]}" \
+              -F "file=@${uploads[i]}" "$api/projects/$PROJECT_ID/upload-file"
           done
       - name: Check for the Modrinth project
         id: store

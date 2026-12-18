@@ -20,7 +20,7 @@ config = "overworldodds.mixins.json"
 [[dependencies.overworldodds]]
 modId = "neoforge"
 type = "required"
-versionRange = "[21.1.0,)"
+versionRange = "[${loader_version},)"
 ordering = "NONE"
 side = "BOTH"
 

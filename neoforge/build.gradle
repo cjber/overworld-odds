@@ -127,8 +127,10 @@ processResources {
     }
     inputs.property 'version', project.version
     inputs.property 'minecraft_range', versionProps.minecraft_range
+    inputs.property 'loader_version', versionProps.neoforge_loader_version
     filesMatching('META-INF/neoforge.mods.toml') {
-        expand version: project.version, minecraft_range: versionProps.minecraft_range
+        expand version: project.version, minecraft_range: versionProps.minecraft_range,
+            loader_version: versionProps.neoforge_loader_version
     }
 }
 

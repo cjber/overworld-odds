@@ -20,7 +20,7 @@ config = "overworldodds.mixins.json"
 [[dependencies.overworldodds]]
 modId = "forge"
 mandatory = true
-versionRange = "[47,)"
+versionRange = "[${loader_version},)"
 ordering = "NONE"
 side = "BOTH"
 

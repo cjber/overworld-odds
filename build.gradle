@@ -51,6 +51,13 @@ if (minecraftVersion == '1.21.1') {
 
 if (minecraftVersion == '26.4.1') {
     apply from: rootProject.file('gradle/resources_26.gradle')
+} else {
+    // Data-driven villager trades and the worldgen/feature registry are 26.4.1 only; older versions
+    // register the same content in code, so these files would only ship unread.
+    processResources {
+        exclude 'data/*/trade_set/**', 'data/*/villager_trade/**', 'data/*/tags/villager_trade/**'
+        exclude 'data/*/worldgen/feature/**'
+    }
 }
 
 tasks.withType(JavaCompile).configureEach {
