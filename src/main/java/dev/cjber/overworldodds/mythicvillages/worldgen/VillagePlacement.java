@@ -1,11 +1,9 @@
 package dev.cjber.overworldodds.mythicvillages.worldgen;
 
 import com.mojang.serialization.Codec;
-import com.mojang.serialization.DataResult;
 import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import dev.cjber.overworldodds.mythicvillages.MythicVillagesFeature;
-import dev.cjber.overworldodds.mythicvillages.culture.Culture;
 import java.util.List;
 import java.util.Optional;
 import net.minecraft.core.Vec3i;
@@ -19,39 +17,29 @@ import net.minecraft.world.level.levelgen.structure.placement.StructurePlacement
 import net.minecraft.world.level.levelgen.structure.placement.StructurePlacementType;
 
 /**
- * Random-spread placement for one culture's village. It reads the spacing multiplier and the
- * per-culture switch from the feature's config section, so a pack can thin out or turn off a
- * culture without editing the data pack. It stays a random-spread placement so that /locate and
- * explorer maps keep finding villages. It keeps clear of every structure set on its avoid list:
- * each list names only sets that come before it, so the checks never loop back on themselves.
+ * Random-spread placement for the mythic villages. All four cultures share one structure set, as
+ * vanilla's villages do: each start tries a culture and falls back to another whose biome fits, so
+ * two villages never overlap. It reads the spacing multiplier from the feature's config section, so
+ * a pack can thin villages out without editing the data pack, and stays a random-spread placement
+ * so that /locate and explorer maps keep finding villages. It keeps clear of every structure set on
+ * its avoid list.
  */
-public final class CulturePlacement extends RandomSpreadStructurePlacement {
-  private static final Codec<Culture> CULTURE_CODEC =
-      Codec.STRING.comapFlatMap(
-          id -> {
-            Culture culture = Culture.byId(id);
-            return culture == null
-                ? DataResult.error(() -> "Unknown culture " + id)
-                : DataResult.success(culture);
-          },
-          Culture::id);
-
-  public static final MapCodec<CulturePlacement> CODEC =
+public final class VillagePlacement extends RandomSpreadStructurePlacement {
+  public static final MapCodec<VillagePlacement> CODEC =
       RecordCodecBuilder.mapCodec(instance ->
           instance
               .group(
-                  CULTURE_CODEC.fieldOf("culture").forGetter(CulturePlacement::culture),
                   Codec.intRange(2, 4096)
                       .fieldOf("spacing")
-                      .forGetter(CulturePlacement::baseSpacing),
+                      .forGetter(VillagePlacement::baseSpacing),
                   Codec.intRange(0, 4095)
                       .fieldOf("separation")
-                      .forGetter(CulturePlacement::baseSeparation),
-                  Codec.INT.fieldOf("salt").forGetter(CulturePlacement::baseSalt),
-                  Avoid.CODEC.listOf().fieldOf("avoid").forGetter(CulturePlacement::avoid))
-              .apply(instance, CulturePlacement::create));
+                      .forGetter(VillagePlacement::baseSeparation),
+                  Codec.INT.fieldOf("salt").forGetter(VillagePlacement::baseSalt),
+                  Avoid.CODEC.listOf().fieldOf("avoid").forGetter(VillagePlacement::avoid))
+              .apply(instance, VillagePlacement::create));
 
-  public static final StructurePlacementType<CulturePlacement> TYPE = () -> CODEC;
+  public static final StructurePlacementType<VillagePlacement> TYPE = () -> CODEC;
 
   /**
    * Keeps a village this many chunks from any start of another structure set. A set the level does
@@ -69,14 +57,12 @@ public final class CulturePlacement extends RandomSpreadStructurePlacement {
                 .apply(instance, Avoid::new));
   }
 
-  private final Culture culture;
   private final int baseSpacing;
   private final int baseSeparation;
   private final int baseSalt;
   private final List<Avoid> avoid;
 
-  private CulturePlacement(
-      Culture culture,
+  private VillagePlacement(
       int baseSpacing,
       int baseSeparation,
       int baseSalt,
@@ -92,24 +78,17 @@ public final class CulturePlacement extends RandomSpreadStructurePlacement {
         spacing,
         separation,
         RandomSpreadType.LINEAR);
-    this.culture = culture;
     this.baseSpacing = baseSpacing;
     this.baseSeparation = baseSeparation;
     this.baseSalt = baseSalt;
     this.avoid = avoid;
   }
 
-  private static CulturePlacement create(
-      Culture culture, int spacing, int separation, int salt, List<Avoid> avoid) {
+  private static VillagePlacement create(int spacing, int separation, int salt, List<Avoid> avoid) {
     int scaledSpacing = MythicVillagesFeature.settings().scaledSpacing(spacing);
     int scaledSeparation =
         MythicVillagesFeature.settings().scaledSeparation(separation, scaledSpacing);
-    return new CulturePlacement(
-        culture, spacing, separation, salt, avoid, scaledSpacing, scaledSeparation);
-  }
-
-  public Culture culture() {
-    return culture;
+    return new VillagePlacement(spacing, separation, salt, avoid, scaledSpacing, scaledSeparation);
   }
 
   private int baseSpacing() {
@@ -131,7 +110,6 @@ public final class CulturePlacement extends RandomSpreadStructurePlacement {
   @Override
   protected boolean isPlacementChunk(ChunkGeneratorStructureState state, int chunkX, int chunkZ) {
     return MythicVillagesFeature.INSTANCE.enabled()
-        && MythicVillagesFeature.settings().cultureEnabled(culture)
         && super.isPlacementChunk(state, chunkX, chunkZ);
   }
 

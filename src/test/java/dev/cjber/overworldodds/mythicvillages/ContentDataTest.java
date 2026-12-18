@@ -204,17 +204,24 @@ class ContentDataTest {
   }
 
   @Test
-  void villageStructureSetsUseTheConfigurablePlacementAndHaveMapTags() throws IOException {
+  void villagesShareTheConfigurablePlacementAndHaveMapTags() throws IOException {
     JsonObject lang = json("/assets/overworldodds/lang/en_us.json");
+    JsonObject set =
+        json("/data/overworldodds/worldgen/structure_set/mythic_villages/villages.json");
+    JsonObject placement = set.getAsJsonObject("placement");
+    assertEquals("overworldodds:village_spread", placement.get("type").getAsString());
+    assertTrue(placement.get("separation").getAsInt() < placement.get("spacing").getAsInt());
+    Set<String> inSet = new java.util.HashSet<>();
+    set.getAsJsonArray("structures")
+        .forEach(entry -> inSet.add(entry.getAsJsonObject().get("structure").getAsString()));
     Set<String> all = new java.util.HashSet<>();
     for (Culture culture : Culture.values()) {
       String village = culture.villageStructureId();
-      JsonObject placement =
-          json("/data/overworldodds/worldgen/structure_set/mythic_villages/" + village + ".json")
-              .getAsJsonObject("placement");
-      assertEquals("overworldodds:culture_spread", placement.get("type").getAsString());
-      assertEquals(culture.id(), placement.get("culture").getAsString());
-      assertTrue(placement.get("separation").getAsInt() < placement.get("spacing").getAsInt());
+      assertEquals(
+          culture.id(),
+          json("/data/overworldodds/worldgen/structure/mythic_villages/" + village + ".json")
+              .get("culture")
+              .getAsString());
       assertEquals(
           Set.of("overworldodds:mythic_villages/" + village),
           tagValues(
@@ -226,6 +233,7 @@ class ContentDataTest {
           "map name for " + village);
       all.add("overworldodds:mythic_villages/" + village);
     }
+    assertEquals(all, inSet);
     assertEquals(
         all,
         tagValues("/data/overworldodds/tags/worldgen/structure/mythic_villages/villages.json"));

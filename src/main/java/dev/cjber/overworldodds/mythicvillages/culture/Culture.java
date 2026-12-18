@@ -1,11 +1,24 @@
 package dev.cjber.overworldodds.mythicvillages.culture;
 
+import com.mojang.serialization.Codec;
+import com.mojang.serialization.DataResult;
+
 /** One real-world inspired culture: its village, merchant, items and mythic creature. */
 public enum Culture {
   HELLENIC("hellenic", "drachma", "hoplite_spear", "minotaur_horn", "minotaur"),
   NORSE("norse", "silver_arm_ring", "bearded_axe", "fenrir_fang", "fenrir"),
   EGYPTIAN("egyptian", "scarab_talisman", "khopesh", "sphinx_riddle_stone", "sphinx"),
   JAPANESE("japanese", "koban", "katana", "kitsune_tail", "kitsune");
+
+  public static final Codec<Culture> CODEC =
+      Codec.STRING.comapFlatMap(
+          id -> {
+            Culture culture = byId(id);
+            return culture == null
+                ? DataResult.error(() -> "Unknown culture " + id)
+                : DataResult.success(culture);
+          },
+          Culture::id);
 
   private final String id;
   private final String currencyItem;

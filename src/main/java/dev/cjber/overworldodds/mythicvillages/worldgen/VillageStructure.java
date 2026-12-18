@@ -3,6 +3,8 @@ package dev.cjber.overworldodds.mythicvillages.worldgen;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
+import dev.cjber.overworldodds.mythicvillages.MythicVillagesFeature;
+import dev.cjber.overworldodds.mythicvillages.culture.Culture;
 import java.util.Arrays;
 import java.util.IntSummaryStatistics;
 import java.util.Optional;
@@ -62,6 +64,7 @@ public final class VillageStructure extends Structure {
           instance
               .group(
                   settingsCodec(instance),
+                  Culture.CODEC.fieldOf("culture").forGetter(structure -> structure.culture),
                   StructureTemplatePool.CODEC
                       .fieldOf("start_pool")
                       .forGetter(structure -> structure.startPool),
@@ -79,6 +82,7 @@ public final class VillageStructure extends Structure {
   /** How far the floor of a building lies above the lowest layer of its template. */
   private static final int FOUNDATION_DEPTH = 3;
 
+  private final Culture culture;
   private final Holder<StructureTemplatePool> startPool;
   private final int size;
   private final int maxDistanceFromCenter;
@@ -86,11 +90,13 @@ public final class VillageStructure extends Structure {
 
   private VillageStructure(
       StructureSettings settings,
+      Culture culture,
       Holder<StructureTemplatePool> startPool,
       int size,
       int maxDistanceFromCenter,
       int maxHeightDifference) {
     super(settings);
+    this.culture = culture;
     this.startPool = startPool;
     this.size = size;
     this.maxDistanceFromCenter = maxDistanceFromCenter;
@@ -99,6 +105,8 @@ public final class VillageStructure extends Structure {
 
   @Override
   protected Optional<GenerationStub> findGenerationPoint(GenerationContext context) {
+    // A culture the config turns off leaves its spots to the others, as a wrong biome does.
+    if (!MythicVillagesFeature.settings().cultureEnabled(culture)) return Optional.empty();
     return findSite(context)
         .flatMap(site ->
             JigsawPlacement.addPieces(

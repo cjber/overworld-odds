@@ -1,5 +1,6 @@
 {
   "type": "overworldodds:village",
+  "culture": "hellenic",
   "biomes": "#overworldodds:mythic_villages/has_structure/hellenic_village",
   "step": "surface_structures",
   "spawn_overrides": {},

@@ -1,5 +1,6 @@
 {
   "type": "overworldodds:village",
+  "culture": "japanese",
   "biomes": "#overworldodds:mythic_villages/has_structure/japanese_village",
   "step": "surface_structures",
   "spawn_overrides": {},

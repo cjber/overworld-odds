@@ -1,5 +1,6 @@
 {
   "type": "overworldodds:village",
+  "culture": "egyptian",
   "biomes": "#overworldodds:mythic_villages/has_structure/egyptian_village",
   "step": "surface_structures",
   "spawn_overrides": {},

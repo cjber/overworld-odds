@@ -7,7 +7,7 @@ import dev.cjber.overworldodds.mythicvillages.registry.ModBlocks;
 import dev.cjber.overworldodds.mythicvillages.registry.ModEntities;
 import dev.cjber.overworldodds.mythicvillages.registry.ModItems;
 import dev.cjber.overworldodds.mythicvillages.registry.ModProfessions;
-import dev.cjber.overworldodds.mythicvillages.worldgen.CulturePlacement;
+import dev.cjber.overworldodds.mythicvillages.worldgen.VillagePlacement;
 import dev.cjber.overworldodds.mythicvillages.worldgen.VillageStructure;
 import net.minecraft.core.Registry;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -54,8 +54,8 @@ public final class MythicVillagesFeature extends Feature<Settings> {
   public void register() {
     Registry.register(
         BuiltInRegistries.STRUCTURE_PLACEMENT,
-        OverworldOdds.id("culture_spread"),
-        CulturePlacement.TYPE);
+        OverworldOdds.id("village_spread"),
+        VillagePlacement.TYPE);
     Registry.register(
         BuiltInRegistries.STRUCTURE_TYPE, OverworldOdds.id("village"), VillageStructure.TYPE);
     ModBlocks.register();

@@ -15,6 +15,7 @@ import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.Deque;
+import java.util.EnumSet;
 import java.util.HashSet;
 import java.util.IntSummaryStatistics;
 import java.util.List;
@@ -47,6 +48,7 @@ import net.minecraft.world.level.block.DoorBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.DoubleBlockHalf;
 import net.minecraft.world.level.chunk.ChunkGenerator;
+import net.minecraft.world.level.chunk.ChunkGeneratorStructureState;
 import net.minecraft.world.level.chunk.status.ChunkStatus;
 import net.minecraft.world.level.levelgen.NoiseBasedChunkGenerator;
 import net.minecraft.world.level.levelgen.RandomState;
@@ -148,6 +150,36 @@ public final class VillageWorldgenTests {
       missing.removeAll(seen);
       test.assertTrue(
           missing.isEmpty(), villages + " " + culture + " villages never use " + missing);
+    }
+    test.succeed();
+  }
+
+  /** A culture the config turns off leaves its spots empty. */
+  @GameTest(template = FabricGameTest.EMPTY_STRUCTURE, batch = "mythic_villages_toggle")
+  public void aCultureSwitchedOffDoesNotGenerate(GameTestHelper test) {
+    ServerLevel level = hills(test);
+    RandomState noise = level.getChunkSource().randomState();
+    Settings original = MythicVillagesFeature.settings();
+    try {
+      for (Culture culture : Culture.values()) {
+        ChunkPos chunk = villages(level, culture, noise, level.getSeed()).getFirst().getChunkPos();
+        EnumSet<Culture> others = EnumSet.allOf(Culture.class);
+        others.remove(culture);
+        MythicVillagesFeature.INSTANCE.setConfig(
+            new Settings(1.0, 1.0, 0.6, 1.0, 24, true, others));
+        StructureStart start =
+            generate(
+                level,
+                culture,
+                noise,
+                level.getSeed(),
+                chunk,
+                structure(level, culture).biomes()::contains);
+        test.assertTrue(!start.isValid(), culture + " villages generate while switched off");
+        MythicVillagesFeature.INSTANCE.setConfig(original);
+      }
+    } finally {
+      MythicVillagesFeature.INSTANCE.setConfig(original);
     }
     test.succeed();
   }
@@ -367,10 +399,18 @@ public final class VillageWorldgenTests {
 
   /**
    * The first few villages of a culture on ordinary terrain, searching a square round the origin.
+   * Only chunks the shared placement accepts on that seed count, so a village kept away by another
+   * structure is not found here either.
    */
   private static List<StructureStart> villages(
       ServerLevel level, Culture culture, RandomState noise, long seed) {
-    var spread = (RandomSpreadStructurePlacement) placement(level, culture);
+    var spread = (RandomSpreadStructurePlacement) placement(level);
+    ChunkGeneratorStructureState state =
+        ChunkGeneratorStructureState.createForNormal(
+            noise,
+            seed,
+            level.getChunkSource().getGenerator().getBiomeSource(),
+            level.registryAccess().lookupOrThrow(Registries.STRUCTURE_SET));
     List<StructureStart> found = new ArrayList<>();
     for (int cell = 0; cell < SEARCH_CELLS * SEARCH_CELLS; cell++) {
       if (found.size() == VILLAGES_PER_SEED) break;
@@ -379,6 +419,7 @@ public final class VillageWorldgenTests {
               seed,
               (cell % SEARCH_CELLS - SEARCH_CELLS / 2) * spread.spacing(),
               (cell / SEARCH_CELLS - SEARCH_CELLS / 2) * spread.spacing());
+      if (!spread.isStructureChunk(state, chunk.x, chunk.z)) continue;
       StructureStart start =
           generate(
               level, culture, noise, seed, chunk, structure(level, culture).biomes()::contains);
@@ -445,11 +486,11 @@ public final class VillageWorldgenTests {
                 Registries.STRUCTURE, MythicVillagesFeature.data(culture.villageStructureId())));
   }
 
-  private static StructurePlacement placement(ServerLevel level, Culture culture) {
+  private static StructurePlacement placement(ServerLevel level) {
     return level
         .registryAccess()
         .registryOrThrow(Registries.STRUCTURE_SET)
-        .get(MythicVillagesFeature.data(culture.villageStructureId()))
+        .get(MythicVillagesFeature.data("villages"))
         .placement();
   }
 

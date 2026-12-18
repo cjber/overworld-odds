@@ -1,5 +1,6 @@
 {
   "type": "overworldodds:village",
+  "culture": "norse",
   "biomes": "#overworldodds:mythic_villages/has_structure/norse_village",
   "step": "surface_structures",
   "spawn_overrides": {},

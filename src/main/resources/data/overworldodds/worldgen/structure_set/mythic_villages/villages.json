@@ -7,16 +7,27 @@
   ],
   "structures": [
     {
+      "structure": "overworldodds:mythic_villages/hellenic_village",
+      "weight": 1
+    },
+    {
+      "structure": "overworldodds:mythic_villages/norse_village",
+      "weight": 1
+    },
+    {
       "structure": "overworldodds:mythic_villages/egyptian_village",
+      "weight": 1
+    },
+    {
+      "structure": "overworldodds:mythic_villages/japanese_village",
       "weight": 1
     }
   ],
   "placement": {
-    "type": "overworldodds:culture_spread",
-    "culture": "egyptian",
+    "type": "overworldodds:village_spread",
     "spacing": 24,
     "separation": 12,
-    "salt": 410553,
+    "salt": 410551,
     "avoid": [
       {
         "structure_set": "minecraft:villages",
@@ -25,14 +36,6 @@
       {
         "structure_set": "overworldodds:holdfasts/forts",
         "chunk_count": 6
-      },
-      {
-        "structure_set": "overworldodds:mythic_villages/hellenic_village",
-        "chunk_count": 10
-      },
-      {
-        "structure_set": "overworldodds:mythic_villages/norse_village",
-        "chunk_count": 10
       }
     ]
   }

@@ -12,7 +12,7 @@ import dev.cjber.overworldodds.mythicvillages.registry.ModEntities;
 import dev.cjber.overworldodds.mythicvillages.registry.ModItems;
 import dev.cjber.overworldodds.mythicvillages.registry.ModProfessions;
 import dev.cjber.overworldodds.mythicvillages.trade.CultureMapTrade;
-import dev.cjber.overworldodds.mythicvillages.worldgen.CulturePlacement;
+import dev.cjber.overworldodds.mythicvillages.worldgen.VillagePlacement;
 import java.util.EnumSet;
 import java.util.HashSet;
 import java.util.List;
@@ -44,6 +44,8 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.trading.MerchantOffer;
+import net.minecraft.world.level.levelgen.structure.StructureSet;
+import net.minecraft.world.level.levelgen.structure.placement.StructurePlacement;
 import net.minecraft.world.phys.AABB;
 
 /** Server-side game tests for every culture's village, trades, items and mythic creature. */
@@ -418,63 +420,34 @@ public final class MythicVillagesGameTest implements FabricGameTest {
   }
 
   @GameTest(template = FabricGameTest.EMPTY_STRUCTURE, batch = "mythic_villages_placement")
-  public static void configTogglesAndSpacesVillages(GameTestHelper helper) {
+  public static void villagesShareOnePlacement(GameTestHelper helper) {
     ServerLevel level = helper.getLevel();
-    var state = level.getChunkSource().getGeneratorState();
-    var sets = level.registryAccess().registryOrThrow(Registries.STRUCTURE_SET);
+    var set = villageSet(level);
+    assertTrue(set != null, "the villages have a structure set");
+    assertTrue(
+        set.placement() instanceof VillagePlacement, "the villages use the village placement");
     for (Culture culture : Culture.values()) {
-      var set = sets.get(MythicVillagesFeature.data(culture.villageStructureId()));
-      assertTrue(set != null, culture + " has a structure set");
-      var placement = set.placement();
-      assertTrue(placement instanceof CulturePlacement, culture + " uses the culture placement");
-      int enabled = 0;
-      for (int x = 0; x < 96; x++) {
-        for (int z = 0; z < 96; z++) {
-          if (placement.isStructureChunk(state, x, z)) {
-            enabled++;
-          }
-        }
-      }
-      assertTrue(enabled > 0, culture + " villages generate by default");
-
-      Settings original = MythicVillagesFeature.settings();
-      try {
-        EnumSet<Culture> others = EnumSet.allOf(Culture.class);
-        others.remove(culture);
-        MythicVillagesFeature.INSTANCE.setConfig(
-            new Settings(1.0, 1.0, 0.6, 1.0, 24, true, others));
-        for (int x = 0; x < 96; x++) {
-          for (int z = 0; z < 96; z++) {
-            assertTrue(
-                !placement.isStructureChunk(state, x, z),
-                culture + " villages are switched off in the config");
-          }
-        }
-      } finally {
-        MythicVillagesFeature.INSTANCE.setConfig(original);
-      }
+      assertTrue(
+          set.structures().stream()
+              .anyMatch(entry ->
+                  entry.structure().is(MythicVillagesFeature.data(culture.villageStructureId()))),
+          culture + " villages are in the set");
     }
+    assertTrue(placementChunks(level, set.placement()) > 0, "villages generate by default");
     helper.succeed();
   }
 
   @GameTest(template = FabricGameTest.EMPTY_STRUCTURE, batch = "mythic_villages_off")
   public static void switchedOffNoVillagesAndNoMapTrades(GameTestHelper helper) {
     ServerLevel level = helper.getLevel();
-    var state = level.getChunkSource().getGeneratorState();
-    var sets = level.registryAccess().registryOrThrow(Registries.STRUCTURE_SET);
+    var placement = villageSet(level).placement();
     FeatureSwitch.with(
         MythicVillagesFeature.INSTANCE,
         false,
         () -> {
+          assertTrue(
+              placementChunks(level, placement) == 0, "villages generate while the feature is off");
           for (Culture culture : Culture.values()) {
-            var placement = sets.get(MythicVillagesFeature.data(culture.villageStructureId()));
-            for (int x = 0; x < 96; x++) {
-              for (int z = 0; z < 96; z++) {
-                assertTrue(
-                    !placement.placement().isStructureChunk(state, x, z),
-                    culture + " villages generate while the feature is off");
-              }
-            }
             Villager trader = new Villager(EntityType.VILLAGER, level);
             assertTrue(
                 new CultureMapTrade(culture).getOffer(trader, level.random) == null,
@@ -482,6 +455,24 @@ public final class MythicVillagesGameTest implements FabricGameTest {
           }
         });
     helper.succeed();
+  }
+
+  private static StructureSet villageSet(ServerLevel level) {
+    return level
+        .registryAccess()
+        .registryOrThrow(Registries.STRUCTURE_SET)
+        .get(MythicVillagesFeature.data("villages"));
+  }
+
+  private static int placementChunks(ServerLevel level, StructurePlacement placement) {
+    var state = level.getChunkSource().getGeneratorState();
+    int chunks = 0;
+    for (int x = 0; x < 96; x++) {
+      for (int z = 0; z < 96; z++) {
+        if (placement.isStructureChunk(state, x, z)) chunks++;
+      }
+    }
+    return chunks;
   }
 
   @GameTest(template = FabricGameTest.EMPTY_STRUCTURE, batch = "mythic_villages_maps")
