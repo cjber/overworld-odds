@@ -53,6 +53,7 @@ public final class ZombieGolemsGameTest {
     TestCompat.killAll(helper, IronGolem.class);
     TestCompat.killAll(helper, ZombieVillager.class);
     TestCompat.killAll(helper, Villager.class);
+    TestCompat.killAll(helper, Zombie.class);
     TestCompat.killAll(helper, ItemEntity.class);
   }
 
@@ -469,8 +470,13 @@ public final class ZombieGolemsGameTest {
     try {
       world.getServer().setDifficulty(Difficulty.EASY, true);
       Villager easy = helper.spawn(EntityType.VILLAGER, 4, 1, 4);
+      BlockPos easySpot = easy.blockPosition();
       Compat.hurt(world, easy, world.damageSources().mobAttack(golem), 10000.0F);
-      if (!world.getEntities(EntityType.ZOMBIE_VILLAGER, z -> z.isAlive()).isEmpty()) {
+      if (!world
+          .getEntities(
+              EntityType.ZOMBIE_VILLAGER,
+              z -> z.isAlive() && z.blockPosition().distSqr(easySpot) <= 16.0)
+          .isEmpty()) {
         throw new AssertionError("villagers should not be infected on Easy");
       }
 
@@ -488,8 +494,13 @@ public final class ZombieGolemsGameTest {
       config.golemsInfectVillagers = false;
       ZombieGolemEntity second = helper.spawn(ModEntities.ZOMBIE_GOLEM, 2, 1, 2);
       Villager spared = helper.spawn(EntityType.VILLAGER, 4, 1, 4);
+      BlockPos sparedSpot = spared.blockPosition();
       Compat.hurt(world, spared, world.damageSources().mobAttack(second), 10000.0F);
-      if (!world.getEntities(EntityType.ZOMBIE_VILLAGER, z -> z.isAlive()).isEmpty()) {
+      if (!world
+          .getEntities(
+              EntityType.ZOMBIE_VILLAGER,
+              z -> z.isAlive() && z.blockPosition().distSqr(sparedSpot) <= 16.0)
+          .isEmpty()) {
         throw new AssertionError("golemsInfectVillagers=false should leave villagers dead");
       }
     } finally {

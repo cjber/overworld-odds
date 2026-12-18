@@ -237,11 +237,11 @@ public final class GhostsGameTest {
       }
     }
     helper.setBlock(6, 1, 3, Blocks.STONE);
-    helper.spawnWithNoFreeWill(EntityType.VILLAGER, 6.5F, 2.0F, 3.5F);
+    // Keep the villager beyond the wall so the Ghost flies straight through it before orbiting.
+    helper.spawnWithNoFreeWill(EntityType.VILLAGER, 10.5F, 2.0F, 3.5F);
     PhaseGhost ghost = helper.spawn(ModEntities.GHOST, 1.5F, 2.0F, 3.5F);
     ghost.setEmotion(GhostEmotion.CURIOUS, 2000);
     int wallExitX = helper.absolutePos(new BlockPos(4, 2, 3)).getX();
-    // The Ghost orbits the villager, so its position at one fixed tick depends on the orbit phase.
     // Passing the wall at any point within the timeout proves it followed through the stone.
     helper.succeedWhen(() -> {
       helper.assertTrue(

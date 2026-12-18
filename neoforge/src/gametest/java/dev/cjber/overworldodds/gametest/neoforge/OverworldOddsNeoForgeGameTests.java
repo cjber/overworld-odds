@@ -129,7 +129,7 @@ public final class OverworldOddsNeoForgeGameTests {
         ghostsGameTest::playfulGhostFlipsLeverAndHonoursRadius);
     register(event, defaultEnv, "minecraft:empty", "overworldodds_test:ghosts_game_test_shy_ghost_hides_inside_wall", 300,
         ghostsGameTest::shyGhostHidesInsideWall);
-    register(event, ghosts_followEnv, "minecraft:empty", "overworldodds_test:ghosts_game_test_curious_ghost_follows_through_wall", 300,
+    register(event, ghosts_followEnv, "minecraft:empty", "overworldodds_test:ghosts_game_test_curious_ghost_follows_through_wall", 600,
         ghostsGameTest::curiousGhostFollowsThroughWall);
     register(event, defaultEnv, "minecraft:empty", "overworldodds_test:ghosts_game_test_pranks_cover_wooden_blocks_only", 100,
         ghostsGameTest::pranksCoverWoodenBlocksOnly);

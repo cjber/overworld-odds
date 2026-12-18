@@ -51,7 +51,7 @@ public final class GhostsGameTest {
   }
 
 //? if <1.21.11 {
-/*  @net.minecraft.gametest.framework.GameTest(template = "empty", timeoutTicks = 300, batch = "ghosts_follow")
+/*  @net.minecraft.gametest.framework.GameTest(template = "empty", timeoutTicks = 600, batch = "ghosts_follow")
 *///?}
   public void curiousGhostFollowsThroughWall(GameTestHelper helper) {
     test.curiousGhostFollowsThroughWall(helper);

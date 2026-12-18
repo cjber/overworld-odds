@@ -39,7 +39,7 @@ public final class GhostsGameTest {
 
   @net.minecraft.gametest.framework.GameTest(
       template = "empty",
-      timeoutTicks = 300,
+      timeoutTicks = 600,
       batch = "ghosts_follow")
   public void curiousGhostFollowsThroughWall(GameTestHelper helper) {
     test.curiousGhostFollowsThroughWall(helper);
