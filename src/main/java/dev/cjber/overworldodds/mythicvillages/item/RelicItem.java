@@ -64,7 +64,11 @@ public final class RelicItem extends Item {
       player
           .getCooldowns()
           .addCooldown(this, MythicVillagesFeature.settings().relicCooldownTicks());
+//? if >=1.21 {
       stack.hurtAndBreak(1, player, LivingEntity.getSlotForHand(hand));
+//?} else {
+/*      stack.hurtAndBreak(1, player, broken -> broken.broadcastBreakEvent(hand));
+*///?}
     }
     return InteractionResultHolder.sidedSuccess(stack, level.isClientSide());
   }
@@ -183,7 +187,11 @@ public final class RelicItem extends Item {
 
   @Override
   public void appendHoverText(
+//? if >=1.21 {
       ItemStack stack, TooltipContext context, List<Component> tooltip, TooltipFlag flag) {
+//?} else {
+/*      ItemStack stack, Level level, List<Component> tooltip, TooltipFlag flag) {
+*///?}
     tooltip.add(
         Component.translatable("item.overworldodds." + culture.relicItem() + ".tooltip")
             .withStyle(net.minecraft.ChatFormatting.GRAY));
