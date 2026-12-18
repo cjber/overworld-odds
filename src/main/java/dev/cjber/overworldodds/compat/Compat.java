@@ -345,9 +345,9 @@ public final class Compat {
 
   public static boolean structureValid(StructureStart start) {
 //? if >=26.4.1 {
-/*    return !start.getPieces().isEmpty();
+/*    return start != null && !start.getPieces().isEmpty();
 *///?} else {
-    return start.isValid();
+    return start != null && start.isValid();
 //?}
   }
 

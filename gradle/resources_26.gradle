@@ -38,10 +38,32 @@ def convertAdvancement = { root ->
     }
 }
 
+def convertLootFunctions
+convertLootFunctions = { node ->
+    if (node instanceof Map) {
+        if (node['functions'] instanceof List) {
+            def modifiers = node.remove('functions').collect { fn ->
+                def copy = new LinkedHashMap(fn)
+                if (copy.containsKey('function')) {
+                    def type = copy.remove('function')
+                    copy.put('type', type)
+                }
+                convertLootFunctions(copy)
+                copy
+            }
+            node['modifier'] = modifiers.size() == 1 ? modifiers[0] : modifiers
+        }
+        node.values().each { convertLootFunctions(it) }
+    } else if (node instanceof List) {
+        node.each { convertLootFunctions(it) }
+    }
+}
+
 def converted = tasks.register('resources26', Sync) {
     from(rootProject.file('src/main/resources')) {
         include 'data/**/worldgen/processor_list/**/*.json'
         include 'data/**/advancement/**/*.json'
+        include 'data/**/loot_table/**/*.json'
     }
     into layout.buildDirectory.dir('resources-26')
     doLast {
@@ -49,8 +71,12 @@ def converted = tasks.register('resources26', Sync) {
         destinationDir.eachFileRecurse { f ->
             if (!f.name.endsWith('.json')) return
             def json = slurper.parse(f)
-            if (f.path.replace('\\', '/').contains('/advancement/')) {
+            def path = f.path.replace('\\', '/')
+            if (path.contains('/advancement/')) {
                 convertAdvancement(json)
+            }
+            if (path.contains('/loot_table/')) {
+                convertLootFunctions(json)
             }
             def processors = json['processors']
             if (processors instanceof List) {
@@ -72,6 +98,7 @@ def converted = tasks.register('resources26', Sync) {
 
 sourceSets.main.resources.exclude 'data/*/worldgen/processor_list/**'
 sourceSets.main.resources.exclude 'data/*/advancement/**'
+sourceSets.main.resources.exclude 'data/*/loot_table/**'
 
 processResources {
     from(converted)

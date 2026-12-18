@@ -84,6 +84,7 @@ loom {
             environment 'gametestserver'
             name 'Overworld Odds Game Test Server'
             source sourceSets.gametest
+            programArgs '--mixin.config', 'overworldodds-test.mixins.json'
             runDir layout.buildDirectory.dir('run/gametest').get().asFile.absolutePath
         }
     }

@@ -104,8 +104,12 @@ public final class TestCompat {
 
   /** Removes every entity of the class around the test. */
   public static void killAll(GameTestHelper helper, Class<? extends Entity> type) {
-    AABB area = new AABB(helper.absolutePos(BlockPos.ZERO)).inflate(32);
+//? if >=1.21 {
+    helper.killAllEntitiesOfClass(type);
+//?} else {
+/*    AABB area = new AABB(helper.absolutePos(BlockPos.ZERO)).inflate(32);
     helper.getLevel().getEntitiesOfClass(type, area).forEach(Entity::discard);
+*///?}
   }
 
   /** The vanilla structures the haunted tag lists; trial chambers arrive in 1.21. */
@@ -561,6 +565,9 @@ public final class TestCompat {
   public static void resetInvulnerableTime(Entity entity) {
 //? if >=26.4.1 {
 /*    entity.setInvulnerableTime(0);
+    if (entity instanceof net.minecraft.world.entity.LivingEntity living) {
+      living.damageCooldownTime = 0;
+    }
 *///?} else {
     entity.invulnerableTime = 0;
 //?}
