@@ -180,7 +180,7 @@ tasks.named('jar') {
 tasks.named('shadowJar') {
     duplicatesStrategy = DuplicatesStrategy.EXCLUDE
     configurations = [project.configurations.shadowCommon]
-    archiveClassifier = 'dev-shadow'
+    archiveClassifier = tasks.names.contains('remapJar') ? 'dev-shadow' : ''
     exclude 'architectury.common.json'
 }
 
