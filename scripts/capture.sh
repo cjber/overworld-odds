@@ -39,7 +39,7 @@ for feature in "$@"; do
   # and -d can hand back the desktop's own display.
   setsid env OVERWORLDODDS_CAPTURE="$feature" LIBGL_ALWAYS_SOFTWARE=1 SDL_AUDIODRIVER=dummy ALSOFT_DRIVERS=null \
     timeout --signal=TERM --kill-after=15s 1500s \
-    xvfb-run -a -n "$((400 + RANDOM % 400))" -s "-screen 0 1600x900x24" nice ./gradlew --no-daemon --max-workers=2 -Dorg.gradle.jvmargs=-Xmx2g :fabric:1.21.1:runCaptureClient --console=plain \
+    xvfb-run -n "$((400 + RANDOM % 400))" -a -s "-screen 0 1600x900x24" nice ./gradlew --no-daemon --max-workers=2 -Dorg.gradle.jvmargs=-Xmx2g :fabric:1.21.1:runCaptureClient --console=plain \
     > "run/capture-${feature}.log" 2>&1 &
   pid=$!
   if ! wait "$pid"; then
