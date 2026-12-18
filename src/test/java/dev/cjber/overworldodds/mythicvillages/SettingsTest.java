@@ -146,4 +146,23 @@ class SettingsTest {
     assertFalse(again.cultureEnabled(Culture.EGYPTIAN));
     assertTrue(again.cultureEnabled(Culture.NORSE));
   }
+
+  @Test
+  void relicCooldownDefaultsParsesAndClamps() {
+    assertEquals(Settings.DEFAULT_RELIC_COOLDOWN, Settings.defaults().relicCooldownTicks());
+    assertEquals(
+        40,
+        Settings.fromJson(JsonParser.parseString("{\"relicCooldownTicks\":40}").getAsJsonObject())
+            .relicCooldownTicks());
+    assertEquals(
+        Settings.RELIC_COOLDOWN_MAX,
+        Settings.fromJson(
+                JsonParser.parseString("{\"relicCooldownTicks\":99999}").getAsJsonObject())
+            .relicCooldownTicks());
+    assertEquals(
+        Settings.defaults().relicCooldownTicks(),
+        Settings.fromJson(
+                JsonParser.parseString(Settings.defaults().toJson().toString()).getAsJsonObject())
+            .relicCooldownTicks());
+  }
 }

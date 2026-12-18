@@ -12,6 +12,7 @@
       "dev.cjber.overworldodds.gametest.ghosts.GhostsGameTest",
       "dev.cjber.overworldodds.gametest.zombiegolems.ZombieGolemsGameTest",
       "dev.cjber.overworldodds.gametest.mythicvillages.MythicVillagesGameTest",
+      "dev.cjber.overworldodds.gametest.mythicvillages.RelicGameTest",
       "dev.cjber.overworldodds.gametest.mythicvillages.VillageWorldgenTests",
       "dev.cjber.overworldodds.gametest.regionalresources.RegionalGameTest",
       "dev.cjber.overworldodds.gametest.retrogen.RetrogenGameTest",

@@ -1,0 +1,30 @@
+{
+  "fabric:load_conditions": [
+    {
+      "condition": "overworldodds:feature_enabled",
+      "feature": "mythic_villages"
+    }
+  ],
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    " C ",
+    "CTC",
+    " G "
+  ],
+  "key": {
+    "C": {
+      "item": "overworldodds:koban"
+    },
+    "T": {
+      "item": "overworldodds:kitsune_tail"
+    },
+    "G": {
+      "item": "minecraft:gold_ingot"
+    }
+  },
+  "result": {
+    "count": 1,
+    "id": "overworldodds:kitsune_fan"
+  }
+}
