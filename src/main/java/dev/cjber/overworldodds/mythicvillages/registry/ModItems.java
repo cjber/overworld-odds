@@ -2,6 +2,7 @@ package dev.cjber.overworldodds.mythicvillages.registry;
 
 import dev.cjber.overworldodds.OverworldOdds;
 import dev.cjber.overworldodds.mythicvillages.culture.Culture;
+import dev.cjber.overworldodds.mythicvillages.item.RelicItem;
 import java.util.EnumMap;
 import java.util.Map;
 import net.fabricmc.fabric.api.itemgroup.v1.FabricItemGroup;
@@ -26,7 +27,8 @@ public final class ModItems {
       ResourceKey.create(Registries.CREATIVE_MODE_TAB, OverworldOdds.id("mythic_villages"));
   private static final Map<Culture, CultureItems> ITEMS = new EnumMap<>(Culture.class);
 
-  public record CultureItems(Item currency, Item weapon, Item trophy, SpawnEggItem spawnEgg) {}
+  public record CultureItems(
+      Item currency, Item weapon, Item trophy, Item relic, SpawnEggItem spawnEgg) {}
 
   private ModItems() {}
 
@@ -63,6 +65,11 @@ public final class ModItems {
               BuiltInRegistries.ITEM,
               OverworldOdds.id(culture.trophyItem()),
               new Item(new Item.Properties().fireResistant()));
+      Item relic =
+          Registry.register(
+              BuiltInRegistries.ITEM,
+              OverworldOdds.id(culture.relicItem()),
+              new RelicItem(culture, new Item.Properties().durability(32).fireResistant()));
       SpawnEggItem spawnEgg =
           Registry.register(
               BuiltInRegistries.ITEM,
@@ -76,7 +83,7 @@ public final class ModItems {
           BuiltInRegistries.ITEM,
           OverworldOdds.id(culture.stallId()),
           new BlockItem(ModBlocks.stall(culture), new Item.Properties()));
-      ITEMS.put(culture, new CultureItems(currency, weapon, trophy, spawnEgg));
+      ITEMS.put(culture, new CultureItems(currency, weapon, trophy, relic, spawnEgg));
     }
 
     Registry.register(
@@ -96,6 +103,7 @@ public final class ModItems {
             output.accept(currency(culture));
             output.accept(weapon(culture));
             output.accept(trophy(culture));
+            output.accept(relic(culture));
             output.accept(spawnEgg(culture));
             output.accept(ModBlocks.stall(culture));
           }
@@ -134,6 +142,10 @@ public final class ModItems {
 
   public static Item trophy(Culture culture) {
     return items(culture).trophy();
+  }
+
+  public static Item relic(Culture culture) {
+    return items(culture).relic();
   }
 
   public static SpawnEggItem spawnEgg(Culture culture) {

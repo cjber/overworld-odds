@@ -347,6 +347,7 @@ public final class MythicVillagesGameTest implements FabricGameTest {
               1.0,
               Settings.DEFAULT_LEASH_RADIUS,
               false,
+              Settings.DEFAULT_RELIC_COOLDOWN,
               EnumSet.allOf(Culture.class)));
       guardian.aiStep();
       assertTrue(!guardian.bossBar().isVisible(), "the guardianBossBar setting hides the bar");

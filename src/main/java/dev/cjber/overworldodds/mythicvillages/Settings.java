@@ -24,12 +24,16 @@ public final class Settings {
   public static final double DEFAULT_COIN_DROP_CHANCE = 0.6;
   public static final double DEFAULT_SPACING_MULTIPLIER = 1.0;
   public static final int DEFAULT_LEASH_RADIUS = 24;
+  public static final int RELIC_COOLDOWN_MIN = 20;
+  public static final int RELIC_COOLDOWN_MAX = 1200;
+  public static final int DEFAULT_RELIC_COOLDOWN = 160;
   public static final boolean DEFAULT_BOSS_BAR = true;
   private static final String HEALTH_KEY = "guardianHealthMultiplier";
   private static final String DAMAGE_KEY = "guardianDamageMultiplier";
   private static final String COIN_DROP_KEY = "coinDropChance";
   private static final String SPACING_KEY = "villageSpacingMultiplier";
   private static final String LEASH_KEY = "guardianLeashRadius";
+  private static final String RELIC_COOLDOWN_KEY = "relicCooldownTicks";
   private static final String BOSS_BAR_KEY = "guardianBossBar";
   private static final String CULTURES_KEY = "cultures";
 
@@ -39,6 +43,7 @@ public final class Settings {
   private final double villageSpacingMultiplier;
   private final int guardianLeashRadius;
   private final boolean guardianBossBar;
+  private final int relicCooldownTicks;
   private final Set<Culture> enabledCultures;
 
   public Settings(
@@ -48,6 +53,7 @@ public final class Settings {
       double villageSpacingMultiplier,
       int guardianLeashRadius,
       boolean guardianBossBar,
+      int relicCooldownTicks,
       Set<Culture> enabledCultures) {
     this.guardianHealthMultiplier =
         clamp(guardianHealthMultiplier, HEALTH_MIN, HEALTH_MAX, DEFAULT_HEALTH_MULTIPLIER);
@@ -58,6 +64,8 @@ public final class Settings {
         clamp(villageSpacingMultiplier, SPACING_MIN, SPACING_MAX, DEFAULT_SPACING_MULTIPLIER);
     this.guardianLeashRadius = Math.max(LEASH_MIN, Math.min(LEASH_MAX, guardianLeashRadius));
     this.guardianBossBar = guardianBossBar;
+    this.relicCooldownTicks =
+        Math.max(RELIC_COOLDOWN_MIN, Math.min(RELIC_COOLDOWN_MAX, relicCooldownTicks));
     this.enabledCultures =
         enabledCultures.isEmpty() ? EnumSet.noneOf(Culture.class) : EnumSet.copyOf(enabledCultures);
   }
@@ -70,6 +78,7 @@ public final class Settings {
         DEFAULT_SPACING_MULTIPLIER,
         DEFAULT_LEASH_RADIUS,
         DEFAULT_BOSS_BAR,
+        DEFAULT_RELIC_COOLDOWN,
         EnumSet.allOf(Culture.class));
   }
 
@@ -94,6 +103,14 @@ public final class Settings {
             Math.round(
                 JsonRead.number(json, LEASH_KEY, DEFAULT_LEASH_RADIUS, LEASH_MIN, LEASH_MAX)),
         showBossBar,
+        (int)
+            Math.round(
+                JsonRead.number(
+                    json,
+                    RELIC_COOLDOWN_KEY,
+                    DEFAULT_RELIC_COOLDOWN,
+                    RELIC_COOLDOWN_MIN,
+                    RELIC_COOLDOWN_MAX)),
         enabled);
   }
 
@@ -105,6 +122,7 @@ public final class Settings {
     json.addProperty(SPACING_KEY, villageSpacingMultiplier);
     json.addProperty(LEASH_KEY, guardianLeashRadius);
     json.addProperty(BOSS_BAR_KEY, guardianBossBar);
+    json.addProperty(RELIC_COOLDOWN_KEY, relicCooldownTicks);
     JsonObject cultures = new JsonObject();
     for (Culture culture : Culture.values()) {
       cultures.addProperty(culture.id(), enabledCultures.contains(culture));
@@ -135,6 +153,10 @@ public final class Settings {
 
   public boolean guardianBossBar() {
     return guardianBossBar;
+  }
+
+  public int relicCooldownTicks() {
+    return relicCooldownTicks;
   }
 
   public boolean cultureEnabled(Culture culture) {

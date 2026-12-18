@@ -24,8 +24,8 @@ import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 
 /**
- * A hill fort and a plains fort as world generation places them, the plains fort against the
- * sunrise, then the cache chest in its lean-to.
+ * A plains fort as world generation places it, against the sunrise, then the cache chest in its
+ * lean-to.
  */
 public final class HoldfastsCapture implements Capture {
   private static final int WAIT = 400;
@@ -35,8 +35,6 @@ public final class HoldfastsCapture implements Capture {
   @Override
   public List<Step> steps() {
     List<Step> steps = new ArrayList<>();
-    steps.addAll(
-        outside("hill_fort", List.of(Biomes.MEADOW, Biomes.WINDSWEPT_HILLS), client -> {}));
     steps.addAll(
         outside(
             "plains_fort", List.of(Biomes.PLAINS, Biomes.SUNFLOWER_PLAINS), this::sunriseSkyline));
