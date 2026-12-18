@@ -27,6 +27,6 @@ side = "BOTH"
 [[dependencies.overworldodds]]
 modId = "minecraft"
 type = "required"
-versionRange = "${minecraft_range}"
+versionRange = "[${minecraft_version}]"
 ordering = "NONE"
 side = "BOTH"

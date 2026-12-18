@@ -430,25 +430,33 @@ public final class MythicVillagesGameTest {
         () -> {
           assertTrue(
               placementChunks(level, placement) == 0, "villages generate while the feature is off");
+//? if >=26.4.1 {
+/*          // Map trades are data here, dropped at load by the feature_enabled condition.
+          assertTrue(
+              !dev.cjber.overworldodds.config.FeatureEnabledCondition.enabled(
+                  MythicVillagesFeature.INSTANCE.id()),
+              "map trades load while the feature is off");
+*///?} else {
           for (Culture culture : Culture.values()) {
             Villager trader = new Villager(EntityType.VILLAGER, level);
             assertTrue(
                 mapOffer(level, trader, culture) == null,
                 culture + " map trade is offered while the feature is off");
           }
+//?}
         });
     helper.succeed();
   }
 
+//? if <26.4.1 {
   private static MerchantOffer mapOffer(ServerLevel level, Villager trader, Culture culture) {
-//? if >=26.4.1 {
-/*    return null;
-*///?} elif >=1.21.11 {
+//? if >=1.21.11 {
     return new CultureMapTrade(culture).getOffer(level, trader, level.getRandom());
 //?} else {
 /*    return new CultureMapTrade(culture).getOffer(trader, level.random);
 *///?}
   }
+//?}
 
   private static StructureSet villageSet(ServerLevel level) {
     return TestCompat.get(
@@ -477,10 +485,23 @@ public final class MythicVillagesGameTest {
       assertTrue(
           TestCompat.tagSize(structures, CultureMapTrade.mapTag(next)) == 1,
           next + " has a map tag with its village");
+//? if >=26.4.1 {
+/*      // Trades are data here: the culture's level 2 trade set must hold the next culture's map.
+      var tradeSet =
+          TestCompat.get(
+              level.registryAccess().lookupOrThrow(Registries.TRADE_SET),
+              MythicVillagesFeature.data(culture.id() + "_level_2"));
+      assertTrue(tradeSet != null, culture + " has a level 2 trade set");
+      Identifier map = MythicVillagesFeature.data(next.id() + "/village_map");
+      assertTrue(
+          tradeSet.trades().stream().anyMatch(trade -> trade.is(map)),
+          culture + " merchants sell the " + next + " village map");
+*///?} else {
       MerchantOffer offer = CultureMapTrade.buildOffer(level, next, target);
       assertTrue(offer.getResult().is(Items.FILLED_MAP), "the map trade sells a filled map");
       assertTrue(TestCompat.costItemA(offer) == Items.EMERALD, "the map costs emeralds");
       assertTrue(TestCompat.costItemB(offer) == Items.COMPASS, "the map also costs a compass");
+//?}
     }
     helper.succeed();
   }

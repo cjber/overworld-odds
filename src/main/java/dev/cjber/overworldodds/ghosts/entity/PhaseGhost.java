@@ -235,8 +235,14 @@ public class PhaseGhost extends Mob {
                 world
                     .structureManager()
                     .getStructureWithPieceAt(this.blockPosition(), MischiefTags.HAUNTED));
+    // Dark sky, so thunderstorms count as well as night.
+//? if >=1.21.11 {
+    boolean dark = world.isDarkOutside();
+//?} else {
+/*    boolean dark = world.isNight();
+*///?}
     return SpawnRule.allowed(
-            MoodTable.isNight(world.getDayTime()),
+            dark,
             haunted,
             level.getMaxLocalRawBrightness(this.blockPosition()))
         && super.checkSpawnRules(level, spawnType);

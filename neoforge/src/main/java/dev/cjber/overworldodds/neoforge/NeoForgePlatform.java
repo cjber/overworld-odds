@@ -76,7 +76,7 @@ import net.neoforged.neoforge.common.world.ModifiableBiomeInfo;
 import net.neoforged.neoforge.event.BuildCreativeModeTabContentsEvent;
 import net.neoforged.neoforge.event.RegisterCommandsEvent;
 import net.neoforged.neoforge.event.entity.EntityAttributeCreationEvent;
-import net.neoforged.neoforge.event.entity.living.LivingDeathEvent;
+import net.neoforged.neoforge.event.entity.living.LivingDropsEvent;
 import net.neoforged.neoforge.event.tick.LevelTickEvent;
 //? if <26.4.1 {
 import net.neoforged.neoforge.event.village.VillagerTradesEvent;
@@ -232,8 +232,11 @@ public final class NeoForgePlatform implements Platform {
             ticks.forEach(tick -> tick.accept(level));
           }
         });
+    // Fabric's after-kill hook runs once the killer's killedEntity has returned, just before the
+    // loot drops. LivingDropsEvent fires at that point; LivingDeathEvent fires before die() checks
+    // isRemoved(), so a victim converted there would skip its kill credit and loot.
     NeoForge.EVENT_BUS.addListener(
-        LivingDeathEvent.class,
+        LivingDropsEvent.class,
         event -> {
           Entity killer = event.getSource().getEntity();
           if (killer != null && event.getEntity().level() instanceof ServerLevel level) {

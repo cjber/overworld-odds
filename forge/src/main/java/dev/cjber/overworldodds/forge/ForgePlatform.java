@@ -66,7 +66,7 @@ import net.minecraftforge.event.BuildCreativeModeTabContentsEvent;
 import net.minecraftforge.event.RegisterCommandsEvent;
 import net.minecraftforge.event.TickEvent;
 import net.minecraftforge.event.entity.EntityAttributeCreationEvent;
-import net.minecraftforge.event.entity.living.LivingDeathEvent;
+import net.minecraftforge.event.entity.living.LivingDropsEvent;
 import net.minecraftforge.event.village.VillagerTradesEvent;
 import net.minecraftforge.eventbus.api.IEventBus;
 import net.minecraftforge.fml.event.lifecycle.FMLCommonSetupEvent;
@@ -142,7 +142,6 @@ public final class ForgePlatform implements Platform {
     }
 
     biomeModifierCodecs.register("config", () -> ConfigBiomeModifier.CODEC);
-    CraftingHelper.register(new FeatureCondition.Serializer());
 
     modBus.addListener((EntityAttributeCreationEvent event) ->
         attributes.forEach(registration ->
@@ -170,7 +169,10 @@ public final class ForgePlatform implements Platform {
         ticks.forEach(tick -> tick.accept(level));
       }
     });
-    MinecraftForge.EVENT_BUS.addListener((LivingDeathEvent event) -> {
+    // Fabric's after-kill hook runs once the killer's killedEntity has returned, just before the
+    // loot drops. LivingDropsEvent fires at that point; LivingDeathEvent fires before die() checks
+    // isRemoved(), so a victim converted there would skip its kill credit and loot.
+    MinecraftForge.EVENT_BUS.addListener((LivingDropsEvent event) -> {
       Entity killer = event.getSource().getEntity();
       if (killer != null && event.getEntity().level() instanceof ServerLevel level) {
         afterKills.forEach(afterKill -> afterKill.afterKilled(level, killer, event.getEntity()));
@@ -257,7 +259,7 @@ public final class ForgePlatform implements Platform {
 
   @Override
   public void registerFeatureCondition() {
-    // Registered in the constructor with CraftingHelper.
+    CraftingHelper.register(new FeatureCondition.Serializer());
   }
 
   @Override

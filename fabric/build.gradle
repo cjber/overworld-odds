@@ -154,11 +154,11 @@ processResources {
         rename { 'icon.png' }
     }
     inputs.property 'version', project.version
-    inputs.property 'minecraft_range', versionProps.minecraft_range
+    inputs.property 'minecraft_version', versionProps.minecraft_version
     inputs.property 'java_version', versionProps.java_version
     filesMatching('fabric.mod.json') {
         expand version: project.version,
-            minecraft_range: versionProps.minecraft_range,
+            minecraft_version: versionProps.minecraft_version,
             java_version: versionProps.java_version
     }
 }
