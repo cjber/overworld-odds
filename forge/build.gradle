@@ -99,12 +99,27 @@ tasks.withType(JavaExec).configureEach {
             def config = new File(runDir, 'config/overworldodds.json')
             config.parentFile.mkdirs()
             config.text = '{"regional_resources": {"enabled": true}}\n'
+            def propertiesFile = new File(runDir, 'server.properties')
+            def properties = propertiesFile.exists() ? propertiesFile.text : ''
+            for (def entry : ['level-type=minecraft\\:flat', 'level-seed=0', 'generate-structures=false']) {
+                def key = entry.substring(0, entry.indexOf('=') + 1)
+                if (properties.readLines().any { it.startsWith(key) }) {
+                    properties = properties.replaceAll(
+                        '(?m)^' + java.util.regex.Pattern.quote(key) + '.*$', entry)
+                } else {
+                    properties += (properties.isEmpty() || properties.endsWith('\n') ? '' : '\n') + entry + '\n'
+                }
+            }
+            propertiesFile.text = properties
             delete new File(runDir, 'world')
         }
     }
 }
 
 processResources {
+    dependsOn commonProject.tasks.named('processResources')
+    from commonProject.layout.buildDirectory.dir('resources/main')
+    duplicatesStrategy = DuplicatesStrategy.EXCLUDE
     from(rootProject.file('media/icon-400.png')) {
         into 'assets/overworldodds'
         rename { 'icon.png' }
@@ -131,6 +146,7 @@ tasks.named('jar') {
 }
 
 tasks.named('shadowJar') {
+    duplicatesStrategy = DuplicatesStrategy.EXCLUDE
     configurations = [project.configurations.shadowCommon]
     archiveClassifier = 'dev-shadow'
     exclude 'fabric.mod.json', 'architectury.common.json'

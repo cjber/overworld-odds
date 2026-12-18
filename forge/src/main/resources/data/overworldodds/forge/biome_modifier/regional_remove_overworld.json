@@ -1,0 +1,5 @@
+{
+  "type": "overworldodds:config",
+  "biomes": "#minecraft:is_overworld",
+  "goal": "remove"
+}

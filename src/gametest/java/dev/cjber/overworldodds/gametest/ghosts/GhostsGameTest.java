@@ -24,7 +24,6 @@ import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.EntityType;
-import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.MoverType;
 import net.minecraft.world.entity.decoration.ItemFrame;
 import net.minecraft.world.entity.item.ItemEntity;
@@ -63,8 +62,7 @@ public final class GhostsGameTest {
 
     Player player = TestCompat.mockPlayer(helper);
     player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Items.GLOW_BERRIES, 2));
-    InteractionResult result =
-        TestCompat.interact(ghost, player, InteractionHand.MAIN_HAND);
+    InteractionResult result = TestCompat.interact(ghost, player, InteractionHand.MAIN_HAND);
     helper.assertTrue(result.consumesAction(), "Feeding the Ghost should interact");
     helper.assertTrue(
         ghost.getEmotion() == GhostEmotion.PLAYFUL, "A treat should make the Ghost Playful");
@@ -92,15 +90,15 @@ public final class GhostsGameTest {
         ghost.getEmotion() == GhostEmotion.PLAYFUL,
         "Environmental damage should not make the Ghost Grumpy");
     helper.assertTrue(
-        Compat.hurt(helper.getLevel(), ghost, helper.getLevel().damageSources().playerAttack(player), 1.0F),
+        Compat.hurt(
+            helper.getLevel(), ghost, helper.getLevel().damageSources().playerAttack(player), 1.0F),
         "A player hit should hurt the Ghost");
     helper.assertTrue(
         ghost.getEmotion() == GhostEmotion.GRUMPY, "A player hit should make the Ghost Grumpy");
 
     CompoundTag tag = TestCompat.saveWithoutId(ghost, helper.getLevel());
     helper.assertTrue(
-        "grumpy".equals(TestCompat.string(tag, "Emotion")),
-        "Saved emotion should be grumpy");
+        "grumpy".equals(TestCompat.string(tag, "Emotion")), "Saved emotion should be grumpy");
     PhaseGhost copy = helper.spawn(ModEntities.GHOST, 4.0F, 2.0F, 4.0F);
     TestCompat.loadWithoutId(copy, tag, helper.getLevel());
     helper.assertTrue(
@@ -316,7 +314,8 @@ public final class GhostsGameTest {
   public void ghostDropsPhantomMembrane(GameTestHelper helper) {
     PhaseGhost ghost = helper.spawn(ModEntities.GHOST, 3.0F, 2.0F, 3.0F);
     helper.assertTrue(
-        Compat.hurt(helper.getLevel(), ghost, helper.getLevel().damageSources().genericKill(), 100.0F),
+        Compat.hurt(
+            helper.getLevel(), ghost, helper.getLevel().damageSources().genericKill(), 100.0F),
         "The kill command damage should hurt the Ghost");
     helper.assertTrue(!ghost.isAlive(), "Ghost should die from a lethal hit");
     List<ItemEntity> drops =
@@ -344,7 +343,7 @@ public final class GhostsGameTest {
   public void ghostBecomesShyWhenStaredAt(GameTestHelper helper) {
     PhaseGhost ghost = helper.spawnWithNoFreeWill(ModEntities.GHOST, 3.0F, 2.0F, 3.0F);
     ghost.setEmotion(GhostEmotion.CURIOUS, 2000);
-    ServerPlayer player = helper.makeMockServerPlayerInLevel();
+    ServerPlayer player = TestCompat.mockServerPlayer(helper);
     Vec3 ghostPos = ghost.position();
     Compat.moveTo(player, ghostPos.x, ghostPos.y, ghostPos.z - 4.0, 0.0F, 0.0F);
     player.lookAt(EntityAnchorArgument.Anchor.EYES, ghost.getEyePosition());
@@ -454,11 +453,16 @@ public final class GhostsGameTest {
     helper.assertTrue(copy.getTreatsFed() == needed, "The treat count should survive a reload");
 
     helper.assertTrue(
-        !Compat.hurt(helper.getLevel(), ghost, helper.getLevel().damageSources().playerAttack(player), 2.0F),
+        !Compat.hurt(
+            helper.getLevel(), ghost, helper.getLevel().damageSources().playerAttack(player), 2.0F),
         "A friend should not be hurt by its owner");
     Player stranger = TestCompat.mockPlayer(helper);
     helper.assertTrue(
-        Compat.hurt(helper.getLevel(), ghost, helper.getLevel().damageSources().playerAttack(stranger), 1.0F),
+        Compat.hurt(
+            helper.getLevel(),
+            ghost,
+            helper.getLevel().damageSources().playerAttack(stranger),
+            1.0F),
         "Other players can still hit a friend");
     helper.succeed();
   }
@@ -466,7 +470,7 @@ public final class GhostsGameTest {
   @SuppressWarnings("removal")
   public void friendFollowsItsOwnerAcrossTheWorld(GameTestHelper helper) {
     PhaseGhost ghost = helper.spawnWithNoFreeWill(ModEntities.GHOST, 2.0F, 2.0F, 2.0F);
-    ServerPlayer owner = helper.makeMockServerPlayerInLevel();
+    ServerPlayer owner = TestCompat.mockServerPlayer(helper);
     owner.setPos(helper.absoluteVec(new Vec3(2.0, 2.0, 40.0)));
     ghost.befriend(owner);
     helper.assertTrue(

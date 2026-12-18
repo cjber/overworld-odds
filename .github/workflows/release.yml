@@ -31,7 +31,13 @@ jobs:
       - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
         with:
           distribution: 'temurin'
+          java-version: '21'
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        id: java25
+        with:
+          distribution: 'temurin'
           java-version: '25'
+          set-default: false
       - name: Check the signed tag and extract its notes
         id: release
         env:
@@ -55,6 +61,8 @@ jobs:
           grep -q '[[:alnum:]]' "$RUNNER_TEMP/release-notes.md"
           echo "version=$version" >> "$GITHUB_OUTPUT"
       - name: Build and test every cell
+        env:
+          JAVA25_HOME: ${{ steps.java25.outputs.path }}
         run: |
           set -e
           ./gradlew --no-daemon --max-workers=2 -Dorg.gradle.jvmargs=-Xmx2g :1.20.1:test :fabric:1.20.1:build :fabric:1.20.1:runGameTest
@@ -63,8 +71,8 @@ jobs:
           ./gradlew --no-daemon --max-workers=2 -Dorg.gradle.jvmargs=-Xmx2g :1.21.1:test :neoforge:1.21.1:build :neoforge:1.21.1:runGameTest
           ./gradlew --no-daemon --max-workers=2 -Dorg.gradle.jvmargs=-Xmx2g :1.21.11:test :fabric:1.21.11:build :fabric:1.21.11:runGameTest
           ./gradlew --no-daemon --max-workers=2 -Dorg.gradle.jvmargs=-Xmx2g :1.21.11:test :neoforge:1.21.11:build :neoforge:1.21.11:runGameTest
-          ./gradlew --no-daemon --max-workers=2 -Dorg.gradle.jvmargs=-Xmx2g :26.4.1:test :fabric:26.4.1:build :fabric:26.4.1:runGameTest
-          ./gradlew --no-daemon --max-workers=2 -Dorg.gradle.jvmargs=-Xmx2g :26.4.1:test :neoforge:26.4.1:build :neoforge:26.4.1:runGameTest
+          JAVA_HOME="$JAVA25_HOME" PATH="$JAVA25_HOME/bin:$PATH" ./gradlew --no-daemon --max-workers=2 -Dorg.gradle.jvmargs=-Xmx2g :26.4.1:test :fabric:26.4.1:build :fabric:26.4.1:runGameTest
+          JAVA_HOME="$JAVA25_HOME" PATH="$JAVA25_HOME/bin:$PATH" ./gradlew --no-daemon --max-workers=2 -Dorg.gradle.jvmargs=-Xmx2g :26.4.1:test :neoforge:26.4.1:build :neoforge:26.4.1:runGameTest
       - name: Collect the release jars
         run: |
           set -e

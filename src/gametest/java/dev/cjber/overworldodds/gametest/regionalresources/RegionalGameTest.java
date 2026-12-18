@@ -142,7 +142,7 @@ public final class RegionalGameTest {
 
   @SuppressWarnings("removal") // the only server-side mock player in this GameTest API
   private static ServerPlayer mockPlayer(GameTestHelper helper) {
-    return helper.makeMockServerPlayerInLevel();
+    return TestCompat.mockServerPlayer(helper);
   }
 
   private static ResourceConfig netherOre(String id, String block, int clusterSize) {

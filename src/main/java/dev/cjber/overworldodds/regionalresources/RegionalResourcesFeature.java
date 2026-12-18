@@ -1,25 +1,24 @@
 package dev.cjber.overworldodds.regionalresources;
 
-import dev.cjber.overworldodds.compat.Compat;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 import dev.cjber.overworldodds.Feature;
 import dev.cjber.overworldodds.OverworldOdds;
+import dev.cjber.overworldodds.compat.Compat;
+import dev.cjber.overworldodds.compat.Ids;
 import dev.cjber.overworldodds.config.ConfigFile;
+import dev.cjber.overworldodds.platform.Platform;
 import dev.cjber.overworldodds.regionalresources.command.RegionalCommands;
 import dev.cjber.overworldodds.regionalresources.item.ProspectorsCompassItem;
 import dev.cjber.overworldodds.regionalresources.world.RegionalFeature;
 import java.nio.file.Files;
 import java.nio.file.Path;
-import dev.cjber.overworldodds.compat.Ids;
-import dev.cjber.overworldodds.platform.Platform;
 import java.util.ArrayList;
 import java.util.List;
 import net.minecraft.core.registries.Registries;
-import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.Identifier;
-import net.minecraft.world.item.CreativeModeTab;
 import net.minecraft.resources.ResourceKey;
+import net.minecraft.world.item.CreativeModeTab;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.level.levelgen.placement.PlacedFeature;
 
@@ -39,8 +38,7 @@ public final class RegionalResourcesFeature extends Feature<Settings> {
 
   private static final ResourceKey<CreativeModeTab> TOOLS_TAB =
       ResourceKey.create(Registries.CREATIVE_MODE_TAB, Ids.minecraft("tools_and_utilities"));
-  public static final Identifier PROSPECTORS_COMPASS_ID =
-      OverworldOdds.id("prospectors_compass");
+  public static final Identifier PROSPECTORS_COMPASS_ID = OverworldOdds.id("prospectors_compass");
   public static Item PROSPECTORS_COMPASS;
 
   private RegionalResourcesFeature() {
@@ -65,9 +63,11 @@ public final class RegionalResourcesFeature extends Feature<Settings> {
   @Override
   public void register() {
     Platform.get()
-        .registerFeature(OverworldOdds.id("regional_ore"), new RegionalFeature(RegionalFeature.Kind.ORE));
+        .registerFeature(
+            OverworldOdds.id("regional_ore"), new RegionalFeature(RegionalFeature.Kind.ORE));
     Platform.get()
-        .registerFeature(OverworldOdds.id("regional_crop"), new RegionalFeature(RegionalFeature.Kind.CROP));
+        .registerFeature(
+            OverworldOdds.id("regional_crop"), new RegionalFeature(RegionalFeature.Kind.CROP));
     Platform.get().registerItem(PROSPECTORS_COMPASS_ID, RegionalResourcesFeature::createCompass);
   }
 
@@ -80,9 +80,7 @@ public final class RegionalResourcesFeature extends Feature<Settings> {
   @Override
   public void enable() {
     registerBiomeModifications();
-    Platform.get()
-        .modifyCreativeTab(
-            TOOLS_TAB, entries -> entries.accept(PROSPECTORS_COMPASS));
+    Platform.get().modifyCreativeTab(TOOLS_TAB, entries -> entries.accept(PROSPECTORS_COMPASS));
     Platform.get().registerCommands(RegionalCommands::register);
   }
 

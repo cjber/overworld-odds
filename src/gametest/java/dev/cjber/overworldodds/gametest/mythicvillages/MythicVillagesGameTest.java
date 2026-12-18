@@ -353,7 +353,7 @@ public final class MythicVillagesGameTest {
 
   @SuppressWarnings("removal")
   public static void guardianBossBarLeavesWithThePlayer(GameTestHelper helper) {
-    ServerPlayer player = helper.makeMockServerPlayerInLevel();
+    ServerPlayer player = TestCompat.mockServerPlayer(helper);
     AbstractMythicCreature guardian =
         helper.spawn(ModEntities.creature(Culture.EGYPTIAN), new BlockPos(4, 2, 4));
     guardian.setNoAi(true);

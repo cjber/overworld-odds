@@ -35,7 +35,6 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
-import net.minecraft.world.item.SpawnEggItem;
 import net.minecraft.world.level.block.Blocks;
 
 public final class ZombieGolemsGameTest {
@@ -267,7 +266,7 @@ public final class ZombieGolemsGameTest {
     buildFloor(helper);
     clearTestEntities(helper);
     ServerLevel world = helper.getLevel();
-    ServerPlayer player = helper.makeMockServerPlayerInLevel();
+    ServerPlayer player = TestCompat.mockServerPlayer(helper);
     BlockPos target = player.blockPosition();
     player.getInventory().clearContent();
     if (InfectedCoreSuppression.hasInfectedCore(player)) {

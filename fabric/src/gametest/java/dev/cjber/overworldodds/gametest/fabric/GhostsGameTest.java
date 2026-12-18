@@ -150,9 +150,9 @@ public final class GhostsGameTest {
   }
 
 //? if >=1.21.11 {
-  @net.fabricmc.fabric.api.gametest.v1.GameTest(maxTicks = 100, environment = "overworldodds_test:default")
+  @net.fabricmc.fabric.api.gametest.v1.GameTest(maxTicks = 100, environment = "overworldodds_test:ghosts_hostiles")
 //?} else {
-/*  @net.minecraft.gametest.framework.GameTest(template = "fabric-gametest-api-v1:empty", timeoutTicks = 100)
+/*  @net.minecraft.gametest.framework.GameTest(template = "fabric-gametest-api-v1:empty", timeoutTicks = 100, batch = "ghosts_hostiles")
 *///?}
   public void friendWarnsOfHostileMobsOnly(GameTestHelper helper) {
     test.friendWarnsOfHostileMobsOnly(helper);

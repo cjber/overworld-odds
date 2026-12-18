@@ -4,69 +4,117 @@ import net.minecraft.gametest.framework.GameTestHelper;
 
 @net.minecraftforge.gametest.PrefixGameTestTemplate(false)
 public final class MythicVillagesGameTest {
-  @net.minecraft.gametest.framework.GameTest(template = "empty", timeoutTicks = 100, batch = "mythic_villages_content")
+  @net.minecraft.gametest.framework.GameTest(
+      template = "empty",
+      timeoutTicks = 100,
+      batch = "mythic_villages_content")
   public void allCulturesHaveDistinctRegisteredContent(GameTestHelper helper) {
-    dev.cjber.overworldodds.gametest.mythicvillages.MythicVillagesGameTest.allCulturesHaveDistinctRegisteredContent(helper);
+    dev.cjber.overworldodds.gametest.mythicvillages.MythicVillagesGameTest
+        .allCulturesHaveDistinctRegisteredContent(helper);
   }
 
-  @net.minecraft.gametest.framework.GameTest(template = "empty", timeoutTicks = 100, batch = "mythic_villages_traits")
+  @net.minecraft.gametest.framework.GameTest(
+      template = "empty",
+      timeoutTicks = 100,
+      batch = "mythic_villages_traits")
   public void guardianTraitsMatchTheReadme(GameTestHelper helper) {
-    dev.cjber.overworldodds.gametest.mythicvillages.MythicVillagesGameTest.guardianTraitsMatchTheReadme(helper);
+    dev.cjber.overworldodds.gametest.mythicvillages.MythicVillagesGameTest
+        .guardianTraitsMatchTheReadme(helper);
   }
 
-  @net.minecraft.gametest.framework.GameTest(template = "empty", timeoutTicks = 100, batch = "mythic_villages_kitsune")
+  @net.minecraft.gametest.framework.GameTest(
+      template = "empty",
+      timeoutTicks = 100,
+      batch = "mythic_villages_kitsune")
   public void kitsuneTeleportsWhenHurt(GameTestHelper helper) {
-    dev.cjber.overworldodds.gametest.mythicvillages.MythicVillagesGameTest.kitsuneTeleportsWhenHurt(helper);
+    dev.cjber.overworldodds.gametest.mythicvillages.MythicVillagesGameTest.kitsuneTeleportsWhenHurt(
+        helper);
   }
 
-  @net.minecraft.gametest.framework.GameTest(template = "empty", timeoutTicks = 100, batch = "mythic_villages_sphinx")
+  @net.minecraft.gametest.framework.GameTest(
+      template = "empty",
+      timeoutTicks = 100,
+      batch = "mythic_villages_sphinx")
   public void sphinxWeakensItsTarget(GameTestHelper helper) {
-    dev.cjber.overworldodds.gametest.mythicvillages.MythicVillagesGameTest.sphinxWeakensItsTarget(helper);
+    dev.cjber.overworldodds.gametest.mythicvillages.MythicVillagesGameTest.sphinxWeakensItsTarget(
+        helper);
   }
 
-  @net.minecraft.gametest.framework.GameTest(template = "empty", timeoutTicks = 100, batch = "mythic_villages_drops")
+  @net.minecraft.gametest.framework.GameTest(
+      template = "empty",
+      timeoutTicks = 100,
+      batch = "mythic_villages_drops")
   public void mythicCreatureDropsItsCultureTrophy(GameTestHelper helper) {
-    dev.cjber.overworldodds.gametest.mythicvillages.MythicVillagesGameTest.mythicCreatureDropsItsCultureTrophy(helper);
+    dev.cjber.overworldodds.gametest.mythicvillages.MythicVillagesGameTest
+        .mythicCreatureDropsItsCultureTrophy(helper);
   }
 
-  @net.minecraft.gametest.framework.GameTest(template = "empty", timeoutTicks = 100, batch = "mythic_villages_coins")
+  @net.minecraft.gametest.framework.GameTest(
+      template = "empty",
+      timeoutTicks = 100,
+      batch = "mythic_villages_coins")
   public void mythicCreatureDropsCoins(GameTestHelper helper) {
-    dev.cjber.overworldodds.gametest.mythicvillages.MythicVillagesGameTest.mythicCreatureDropsCoins(helper);
+    dev.cjber.overworldodds.gametest.mythicvillages.MythicVillagesGameTest.mythicCreatureDropsCoins(
+        helper);
   }
 
-  @net.minecraft.gametest.framework.GameTest(template = "empty", timeoutTicks = 100, batch = "mythic_villages_bossbar")
+  @net.minecraft.gametest.framework.GameTest(
+      template = "empty",
+      timeoutTicks = 100,
+      batch = "mythic_villages_bossbar")
   public void guardianBossBarTracksHealth(GameTestHelper helper) {
-    dev.cjber.overworldodds.gametest.mythicvillages.MythicVillagesGameTest.guardianBossBarTracksHealth(helper);
+    dev.cjber.overworldodds.gametest.mythicvillages.MythicVillagesGameTest
+        .guardianBossBarTracksHealth(helper);
   }
 
-  @net.minecraft.gametest.framework.GameTest(template = "empty", timeoutTicks = 100, batch = "mythic_villages_bossbar_leave")
+  @net.minecraft.gametest.framework.GameTest(
+      template = "empty",
+      timeoutTicks = 100,
+      batch = "mythic_villages_bossbar_leave")
   public void guardianBossBarLeavesWithThePlayer(GameTestHelper helper) {
-    dev.cjber.overworldodds.gametest.mythicvillages.MythicVillagesGameTest.guardianBossBarLeavesWithThePlayer(helper);
+    dev.cjber.overworldodds.gametest.mythicvillages.MythicVillagesGameTest
+        .guardianBossBarLeavesWithThePlayer(helper);
   }
 
-  @net.minecraft.gametest.framework.GameTest(template = "empty", timeoutTicks = 100, batch = "mythic_villages_leash")
+  @net.minecraft.gametest.framework.GameTest(
+      template = "empty",
+      timeoutTicks = 100,
+      batch = "mythic_villages_leash")
   public void guardianKeepsAndRemembersItsHome(GameTestHelper helper) {
-    dev.cjber.overworldodds.gametest.mythicvillages.MythicVillagesGameTest.guardianKeepsAndRemembersItsHome(helper);
+    dev.cjber.overworldodds.gametest.mythicvillages.MythicVillagesGameTest
+        .guardianKeepsAndRemembersItsHome(helper);
   }
 
   @net.minecraft.gametest.framework.GameTest(template = "empty", timeoutTicks = 100)
   public void ironGolemsLeaveGuardiansAlone(GameTestHelper helper) {
-    dev.cjber.overworldodds.gametest.mythicvillages.MythicVillagesGameTest.ironGolemsLeaveGuardiansAlone(helper);
+    dev.cjber.overworldodds.gametest.mythicvillages.MythicVillagesGameTest
+        .ironGolemsLeaveGuardiansAlone(helper);
   }
 
-  @net.minecraft.gametest.framework.GameTest(template = "empty", timeoutTicks = 100, batch = "mythic_villages_placement")
+  @net.minecraft.gametest.framework.GameTest(
+      template = "empty",
+      timeoutTicks = 100,
+      batch = "mythic_villages_placement")
   public void villagesShareOnePlacement(GameTestHelper helper) {
-    dev.cjber.overworldodds.gametest.mythicvillages.MythicVillagesGameTest.villagesShareOnePlacement(helper);
+    dev.cjber.overworldodds.gametest.mythicvillages.MythicVillagesGameTest
+        .villagesShareOnePlacement(helper);
   }
 
-  @net.minecraft.gametest.framework.GameTest(template = "empty", timeoutTicks = 100, batch = "mythic_villages_off")
+  @net.minecraft.gametest.framework.GameTest(
+      template = "empty",
+      timeoutTicks = 100,
+      batch = "mythic_villages_off")
   public void switchedOffNoVillagesAndNoMapTrades(GameTestHelper helper) {
-    dev.cjber.overworldodds.gametest.mythicvillages.MythicVillagesGameTest.switchedOffNoVillagesAndNoMapTrades(helper);
+    dev.cjber.overworldodds.gametest.mythicvillages.MythicVillagesGameTest
+        .switchedOffNoVillagesAndNoMapTrades(helper);
   }
 
-  @net.minecraft.gametest.framework.GameTest(template = "empty", timeoutTicks = 100, batch = "mythic_villages_maps")
+  @net.minecraft.gametest.framework.GameTest(
+      template = "empty",
+      timeoutTicks = 100,
+      batch = "mythic_villages_maps")
   public void merchantsSellMapsToTheNextCulture(GameTestHelper helper) {
-    dev.cjber.overworldodds.gametest.mythicvillages.MythicVillagesGameTest.merchantsSellMapsToTheNextCulture(helper);
+    dev.cjber.overworldodds.gametest.mythicvillages.MythicVillagesGameTest
+        .merchantsSellMapsToTheNextCulture(helper);
   }
-
 }

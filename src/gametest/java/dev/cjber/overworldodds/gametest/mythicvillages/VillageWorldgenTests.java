@@ -4,7 +4,6 @@ import dev.cjber.overworldodds.compat.Compat;
 import dev.cjber.overworldodds.gametest.TestCompat;
 import dev.cjber.overworldodds.compat.Ids;
 import com.google.gson.JsonObject;
-import com.mojang.serialization.JsonOps;
 import dev.cjber.overworldodds.OverworldOdds;
 import dev.cjber.overworldodds.mythicvillages.MythicVillagesFeature;
 import dev.cjber.overworldodds.mythicvillages.Settings;

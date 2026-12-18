@@ -121,7 +121,7 @@ public final class GhostsGameTest {
   }
 
 //? if <1.21.11 {
-/*  @net.minecraft.gametest.framework.GameTest(template = "empty", timeoutTicks = 100)
+/*  @net.minecraft.gametest.framework.GameTest(template = "empty", timeoutTicks = 100, batch = "ghosts_hostiles")
 *///?}
   public void friendWarnsOfHostileMobsOnly(GameTestHelper helper) {
     test.friendWarnsOfHostileMobsOnly(helper);

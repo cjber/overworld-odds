@@ -22,16 +22,18 @@ public final class ModBlocks {
     for (Culture culture : Culture.values()) {
       Platform.get()
           .registerBlock(
-              OverworldOdds.id(culture.stallId()),
-              () -> STALLS.put(culture, createStall(culture)));
+              OverworldOdds.id(culture.stallId()), () -> createStall(culture));
     }
   }
 
   private static Block createStall(Culture culture) {
-    return new Block(
-        Compat.blockProperties(
-            BlockBehaviour.Properties.of().strength(2.5f).sound(SoundType.WOOD),
-            OverworldOdds.id(culture.stallId())));
+    Block block =
+        new Block(
+            Compat.blockProperties(
+                BlockBehaviour.Properties.of().strength(2.5f).sound(SoundType.WOOD),
+                OverworldOdds.id(culture.stallId())));
+    STALLS.put(culture, block);
+    return block;
   }
 
   public static Block stall(Culture culture) {

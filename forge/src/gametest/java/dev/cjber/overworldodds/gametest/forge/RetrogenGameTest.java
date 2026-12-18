@@ -4,7 +4,8 @@ import net.minecraft.gametest.framework.GameTestHelper;
 
 @net.minecraftforge.gametest.PrefixGameTestTemplate(false)
 public final class RetrogenGameTest {
-  private final dev.cjber.overworldodds.gametest.retrogen.RetrogenGameTest test = new dev.cjber.overworldodds.gametest.retrogen.RetrogenGameTest();
+  private final dev.cjber.overworldodds.gametest.retrogen.RetrogenGameTest test =
+      new dev.cjber.overworldodds.gametest.retrogen.RetrogenGameTest();
 
   @net.minecraft.gametest.framework.GameTest(template = "empty", timeoutTicks = 200)
   public void placesStructureWithLootOnce(GameTestHelper helper) {
@@ -45,5 +46,4 @@ public final class RetrogenGameTest {
   public void switchedOffFeatureHasNoCommand(GameTestHelper helper) {
     test.switchedOffFeatureHasNoCommand(helper);
   }
-
 }

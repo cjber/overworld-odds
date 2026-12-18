@@ -30,7 +30,8 @@ public final class RegionalCommands {
         Commands.literal("odds")
             .then(
                 Commands.literal("regional_resources")
-                    .requires(Compat.commandRequirement(0, RegionalResourcesFeature.INSTANCE::enabled))
+                    .requires(
+                        Compat.commandRequirement(0, RegionalResourcesFeature.INSTANCE::enabled))
                     .then(
                         Commands.literal("reload")
                             .requires(Compat.commandRequirement(2, () -> true))
@@ -41,12 +42,13 @@ public final class RegionalCommands {
                             .then(
                                 Commands.argument("resource", Compat.wordArgument())
                                     .suggests(
-                                        Compat.stringSuggestions(
-                                            () ->
-                                                RegionalResourcesFeature.INSTANCE
-                                                    .config().resources.stream()
-                                                    .map(resource -> resource.id)
-                                                    .toList()))
+                                        Compat.stringSuggestions(() ->
+                                            RegionalResourcesFeature.INSTANCE
+                                                .config()
+                                                .resources
+                                                .stream()
+                                                .map(resource -> resource.id)
+                                                .toList()))
                                     .executes(context ->
                                         find(
                                             context,

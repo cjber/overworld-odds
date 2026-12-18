@@ -1,16 +1,16 @@
 package dev.cjber.overworldodds.zombiegolems.server;
 
+import dev.cjber.overworldodds.compat.Compat;
 import dev.cjber.overworldodds.compat.InteractionCompat;
+import dev.cjber.overworldodds.platform.Platform;
 import dev.cjber.overworldodds.zombiegolems.ZombieGolemsFeature;
 import dev.cjber.overworldodds.zombiegolems.ZombieGolemsSettings;
 import dev.cjber.overworldodds.zombiegolems.entity.ZombieGolemEntity;
 import dev.cjber.overworldodds.zombiegolems.logic.GolemSpawnMath;
 import dev.cjber.overworldodds.zombiegolems.registry.ModEntities;
-import dev.cjber.overworldodds.compat.Compat;
 import dev.cjber.overworldodds.zombiegolems.registry.ModTags;
 import java.util.List;
 import java.util.function.DoubleSupplier;
-import dev.cjber.overworldodds.platform.Platform;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
@@ -20,7 +20,6 @@ import net.minecraft.util.RandomSource;
 import net.minecraft.world.Difficulty;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.monster.zombie.ZombieVillager;
-import net.minecraft.world.level.gamerules.GameRules;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.entity.EntityTypeTest;
 
@@ -30,14 +29,15 @@ public final class GolemSpawner {
   private GolemSpawner() {}
 
   public static void register() {
-    Platform.get().onServerLevelTick(level -> {
-      ZombieGolemsSettings settings = ZombieGolemsFeature.INSTANCE.config();
-      if (!ZombieGolemsFeature.INSTANCE.enabled()
-          || level.getGameTime() % settings.spawnIntervalTicks != 0) {
-        return;
-      }
-      runCycle(level, settings, level.random::nextDouble);
-    });
+    Platform.get()
+        .onServerLevelTick(level -> {
+          ZombieGolemsSettings settings = ZombieGolemsFeature.INSTANCE.config();
+          if (!ZombieGolemsFeature.INSTANCE.enabled()
+              || level.getGameTime() % settings.spawnIntervalTicks != 0) {
+            return;
+          }
+          runCycle(level, settings, level.random::nextDouble);
+        });
   }
 
   public static void runCycle(

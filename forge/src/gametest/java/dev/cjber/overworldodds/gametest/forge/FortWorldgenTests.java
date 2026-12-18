@@ -4,7 +4,8 @@ import net.minecraft.gametest.framework.GameTestHelper;
 
 @net.minecraftforge.gametest.PrefixGameTestTemplate(false)
 public final class FortWorldgenTests {
-  private final dev.cjber.overworldodds.gametest.holdfasts.FortWorldgenTests test = new dev.cjber.overworldodds.gametest.holdfasts.FortWorldgenTests();
+  private final dev.cjber.overworldodds.gametest.holdfasts.FortWorldgenTests test =
+      new dev.cjber.overworldodds.gametest.holdfasts.FortWorldgenTests();
 
   @net.minecraft.gametest.framework.GameTest(template = "empty", timeoutTicks = 100)
   public void fortsUseTheDeclaredSpacing(GameTestHelper helper) {
@@ -30,5 +31,4 @@ public final class FortWorldgenTests {
   public void fortsLoadOnlyWhileSwitchedOn(GameTestHelper helper) {
     test.fortsLoadOnlyWhileSwitchedOn(helper);
   }
-
 }

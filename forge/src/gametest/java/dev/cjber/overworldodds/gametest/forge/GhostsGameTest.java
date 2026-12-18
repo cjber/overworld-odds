@@ -4,7 +4,8 @@ import net.minecraft.gametest.framework.GameTestHelper;
 
 @net.minecraftforge.gametest.PrefixGameTestTemplate(false)
 public final class GhostsGameTest {
-  private final dev.cjber.overworldodds.gametest.ghosts.GhostsGameTest test = new dev.cjber.overworldodds.gametest.ghosts.GhostsGameTest();
+  private final dev.cjber.overworldodds.gametest.ghosts.GhostsGameTest test =
+      new dev.cjber.overworldodds.gametest.ghosts.GhostsGameTest();
 
   @net.minecraft.gametest.framework.GameTest(template = "empty", timeoutTicks = 100)
   public void ghostPhasesThroughBlocks(GameTestHelper helper) {
@@ -36,7 +37,10 @@ public final class GhostsGameTest {
     test.shyGhostHidesInsideWall(helper);
   }
 
-  @net.minecraft.gametest.framework.GameTest(template = "empty", timeoutTicks = 300, batch = "ghosts_follow")
+  @net.minecraft.gametest.framework.GameTest(
+      template = "empty",
+      timeoutTicks = 300,
+      batch = "ghosts_follow")
   public void curiousGhostFollowsThroughWall(GameTestHelper helper) {
     test.curiousGhostFollowsThroughWall(helper);
   }
@@ -71,7 +75,10 @@ public final class GhostsGameTest {
     test.ghostNaturalSpawnRules(helper);
   }
 
-  @net.minecraft.gametest.framework.GameTest(template = "empty", timeoutTicks = 100, batch = "ghosts_switch")
+  @net.minecraft.gametest.framework.GameTest(
+      template = "empty",
+      timeoutTicks = 100,
+      batch = "ghosts_switch")
   public void switchedOffGhostsPlayNoPranksAndWarnOfNothing(GameTestHelper helper) {
     test.switchedOffGhostsPlayNoPranksAndWarnOfNothing(helper);
   }
@@ -86,7 +93,10 @@ public final class GhostsGameTest {
     test.friendFollowsItsOwnerAcrossTheWorld(helper);
   }
 
-  @net.minecraft.gametest.framework.GameTest(template = "empty", timeoutTicks = 100)
+  @net.minecraft.gametest.framework.GameTest(
+      template = "empty",
+      timeoutTicks = 100,
+      batch = "ghosts_hostiles")
   public void friendWarnsOfHostileMobsOnly(GameTestHelper helper) {
     test.friendWarnsOfHostileMobsOnly(helper);
   }
@@ -110,5 +120,4 @@ public final class GhostsGameTest {
   public void ghostEntityAndSpawnEggRegistered(GameTestHelper helper) {
     test.ghostEntityAndSpawnEggRegistered(helper);
   }
-
 }

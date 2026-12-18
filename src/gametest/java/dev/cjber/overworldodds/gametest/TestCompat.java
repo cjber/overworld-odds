@@ -17,6 +17,13 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
 import net.minecraft.core.Registry;
 import net.minecraft.gametest.framework.GameTestHelper;
+//? if <1.21 {
+/*import com.mojang.authlib.GameProfile;
+import io.netty.channel.embedded.EmbeddedChannel;
+import java.util.UUID;
+import net.minecraft.network.Connection;
+import net.minecraft.network.protocol.PacketFlow;
+*///?}
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.NbtIo;
@@ -24,6 +31,7 @@ import net.minecraft.nbt.Tag;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.player.Player;
@@ -66,6 +74,32 @@ public final class TestCompat {
 //?} else {
 /*    return helper.makeMockPlayer();
 *///?}
+  }
+
+  /** A server-side mock player with a usable connection on every version's GameTest API. */
+  @SuppressWarnings("removal")
+  public static ServerPlayer mockServerPlayer(GameTestHelper helper) {
+//? if <1.21 {
+/*    GameProfile profile = new GameProfile(UUID.randomUUID(), "test-mock-player");
+    ServerPlayer player =
+        new ServerPlayer(helper.getLevel().getServer(), helper.getLevel(), profile) {
+          @Override
+          public boolean isSpectator() {
+            return false;
+          }
+
+          @Override
+          public boolean isCreative() {
+            return true;
+          }
+        };
+    Connection connection = new Connection(PacketFlow.SERVERBOUND);
+    new EmbeddedChannel(connection);
+    helper.getLevel().getServer().getPlayerList().placeNewPlayer(connection, player);
+    return player;
+*///?} else {
+    return helper.makeMockServerPlayerInLevel();
+//?}
   }
 
   /** Removes every entity of the class around the test. */
@@ -137,11 +171,10 @@ public final class TestCompat {
 
   @SuppressWarnings("deprecation")
   public static Item spawnEggItem(EntityType<?> type) {
-//? if >=26.4.1 {
-/*    return SpawnEggItem.byId(type).map(Holder::value).orElse(null);
-*///?} else {
-    return SpawnEggItem.byId(type);
-//?}
+    for (Item item : net.minecraft.core.registries.BuiltInRegistries.ITEM) {
+      if (item instanceof SpawnEggItem egg && eggMatches(egg, type)) return item;
+    }
+    return null;
   }
 
   public static Item costItemA(MerchantOffer offer) {

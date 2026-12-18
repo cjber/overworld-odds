@@ -1,7 +1,7 @@
 package dev.cjber.overworldodds.gametest.mythicvillages;
 
-import dev.cjber.overworldodds.gametest.TestCompat;
 import dev.cjber.overworldodds.gametest.FeatureSwitch;
+import dev.cjber.overworldodds.gametest.TestCompat;
 import dev.cjber.overworldodds.mythicvillages.MythicVillagesFeature;
 import dev.cjber.overworldodds.mythicvillages.culture.Culture;
 import dev.cjber.overworldodds.mythicvillages.registry.ModItems;
@@ -21,7 +21,7 @@ public final class RelicGameTest {
 
   @SuppressWarnings("removal")
   private static ServerPlayer holding(GameTestHelper helper, Culture culture) {
-    ServerPlayer player = helper.makeMockServerPlayerInLevel();
+    ServerPlayer player = TestCompat.mockServerPlayer(helper);
     player.setPos(helper.absoluteVec(new Vec3(2.5, 2.0, 2.5)));
     player.setYRot(0.0f);
     player.setXRot(0.0f);
@@ -46,9 +46,7 @@ public final class RelicGameTest {
           use(player);
           helper.assertTrue(player.getDeltaMovement().z > 1.0, "the player lunges south");
           helper.assertTrue(zombie.getHealth() < before, "the zombie in the path is hurt");
-          helper.assertTrue(
-              TestCompat.onCooldown(player),
-              "the relic is on cooldown");
+          helper.assertTrue(TestCompat.onCooldown(player), "the relic is on cooldown");
         });
     helper.succeed();
   }

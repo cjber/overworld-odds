@@ -146,6 +146,9 @@ tasks.withType(JavaExec).configureEach {
 }
 
 processResources {
+    dependsOn commonProject.tasks.named('processResources')
+    from commonProject.layout.buildDirectory.dir('resources/main')
+    duplicatesStrategy = DuplicatesStrategy.EXCLUDE
     from(rootProject.file('media/icon-400.png')) {
         into 'assets/overworldodds'
         rename { 'icon.png' }
@@ -175,6 +178,7 @@ tasks.named('jar') {
 }
 
 tasks.named('shadowJar') {
+    duplicatesStrategy = DuplicatesStrategy.EXCLUDE
     configurations = [project.configurations.shadowCommon]
     archiveClassifier = 'dev-shadow'
     exclude 'architectury.common.json'

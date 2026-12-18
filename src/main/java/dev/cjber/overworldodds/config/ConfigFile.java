@@ -1,12 +1,12 @@
 package dev.cjber.overworldodds.config;
 
+import dev.cjber.overworldodds.Feature;
 import dev.cjber.overworldodds.OverworldOdds;
 import dev.cjber.overworldodds.platform.Platform;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
-import dev.cjber.overworldodds.Feature;
 
 /** Loads config/overworldodds.json at start-up and writes back the complete file. */
 public final class ConfigFile {

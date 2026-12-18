@@ -31,6 +31,8 @@ public final class OverworldOddsNeoForgeGameTests {
         new TestEnvironmentDefinition.AllOf());
     Holder ghosts_followEnv = event.registerEnvironment(Ids.parse("overworldodds_test:ghosts_follow"),
         new TestEnvironmentDefinition.AllOf());
+    Holder ghosts_hostilesEnv = event.registerEnvironment(Ids.parse("overworldodds_test:ghosts_hostiles"),
+        new TestEnvironmentDefinition.AllOf());
     Holder ghosts_switchEnv = event.registerEnvironment(Ids.parse("overworldodds_test:ghosts_switch"),
         new TestEnvironmentDefinition.AllOf());
     Holder mythic_villages_contentEnv = event.registerEnvironment(Ids.parse("overworldodds_test:mythic_villages_content"),
@@ -147,7 +149,7 @@ public final class OverworldOddsNeoForgeGameTests {
         ghostsGameTest::feedingTreatsBefriendsTheGhost);
     register(event, defaultEnv, "minecraft:empty", "overworldodds_test:ghosts_game_test_friend_follows_its_owner_across_the_world", 100,
         ghostsGameTest::friendFollowsItsOwnerAcrossTheWorld);
-    register(event, defaultEnv, "minecraft:empty", "overworldodds_test:ghosts_game_test_friend_warns_of_hostile_mobs_only", 100,
+    register(event, ghosts_hostilesEnv, "minecraft:empty", "overworldodds_test:ghosts_game_test_friend_warns_of_hostile_mobs_only", 100,
         ghostsGameTest::friendWarnsOfHostileMobsOnly);
     register(event, defaultEnv, "minecraft:empty", "overworldodds_test:ghosts_game_test_pranks_respect_mob_griefing_and_config", 100,
         ghostsGameTest::pranksRespectMobGriefingAndConfig);

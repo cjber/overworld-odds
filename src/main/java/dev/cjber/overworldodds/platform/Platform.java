@@ -20,6 +20,7 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.MobCategory;
 import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
 import net.minecraft.world.entity.npc.villager.VillagerProfession;
@@ -29,6 +30,7 @@ import net.minecraft.world.entity.npc.villager.VillagerTrades;
 import net.minecraft.world.item.CreativeModeTab;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.SpawnEggItem;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.levelgen.feature.Feature;
 import net.minecraft.world.level.levelgen.placement.PlacedFeature;
@@ -64,6 +66,12 @@ public interface Platform {
   <T extends Block> void registerBlock(Identifier id, Supplier<T> block);
 
   <T extends Entity> void registerEntityType(Identifier id, Supplier<EntityType<T>> type);
+
+  SpawnEggItem spawnEgg(
+      Supplier<? extends EntityType<? extends Mob>> type,
+      Supplier<Item.Properties> properties,
+      int primaryColor,
+      int secondaryColor);
 
 //? if >=26.4.1 {
 /*  void registerStructurePlacement(

@@ -21,12 +21,10 @@ public final class OverworldOddsForge {
     platform.runAfterContentRegistered(OverworldOdds::enableFeatures);
     if (FMLEnvironment.dist == Dist.CLIENT) {
       OverworldOddsClient.init();
-      modBus.addListener(
-          (EntityRenderersEvent.RegisterRenderers event) ->
-              platform.renderers().forEach(registration -> registration.accept(event)));
-      modBus.addListener(
-          (EntityRenderersEvent.RegisterLayerDefinitions event) ->
-              platform.layers().forEach(registration -> registration.accept(event)));
+      modBus.addListener((EntityRenderersEvent.RegisterRenderers event) ->
+          platform.renderers().forEach(registration -> registration.accept(event)));
+      modBus.addListener((EntityRenderersEvent.RegisterLayerDefinitions event) ->
+          platform.layers().forEach(registration -> registration.accept(event)));
     }
   }
 }

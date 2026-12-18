@@ -75,6 +75,12 @@ if (!stonecutter.current.isActive) {
     }
 }
 
+// NeoForge registers its game test environments through RegisterGameTestsEvent, so the shared
+// Fabric test environment data files must not also load into the data-driven registry.
+tasks.named('processGametestResources') {
+    exclude 'data/overworldodds_test/test_environment/**'
+}
+
 
 loom {
     mods {
@@ -112,6 +118,9 @@ tasks.withType(JavaExec).configureEach {
 }
 
 processResources {
+    dependsOn commonProject.tasks.named('processResources')
+    from commonProject.layout.buildDirectory.dir('resources/main')
+    duplicatesStrategy = DuplicatesStrategy.EXCLUDE
     from(rootProject.file('media/icon-400.png')) {
         into 'assets/overworldodds'
         rename { 'icon.png' }
@@ -138,6 +147,7 @@ tasks.named('jar') {
 }
 
 tasks.named('shadowJar') {
+    duplicatesStrategy = DuplicatesStrategy.EXCLUDE
     configurations = [project.configurations.shadowCommon]
     archiveClassifier = 'dev-shadow'
     exclude 'fabric.mod.json', 'architectury.common.json'

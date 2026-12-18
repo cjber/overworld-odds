@@ -5,10 +5,10 @@ import com.google.gson.JsonParser;
 import dev.cjber.overworldodds.Feature;
 import dev.cjber.overworldodds.Features;
 import dev.cjber.overworldodds.config.ConfigFile;
+import dev.cjber.overworldodds.platform.Platform;
 import dev.cjber.overworldodds.regionalresources.RegionalResourcesFeature;
 import java.io.IOException;
 import java.nio.file.Files;
-import dev.cjber.overworldodds.platform.Platform;
 import net.minecraft.gametest.framework.GameTestHelper;
 
 public final class ConfigGameTest {
@@ -18,8 +18,7 @@ public final class ConfigGameTest {
     try {
       root =
           JsonParser.parseString(
-                  Files.readString(
-                      Platform.get().configDir().resolve(ConfigFile.FILE_NAME)))
+                  Files.readString(Platform.get().configDir().resolve(ConfigFile.FILE_NAME)))
               .getAsJsonObject();
     } catch (IOException e) {
       throw new IllegalStateException(e);

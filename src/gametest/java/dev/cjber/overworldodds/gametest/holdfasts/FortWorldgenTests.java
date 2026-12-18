@@ -1,9 +1,8 @@
 package dev.cjber.overworldodds.gametest.holdfasts;
 
-import net.minecraft.resources.ResourceKey;
-import dev.cjber.overworldodds.compat.Compat;
 import dev.cjber.overworldodds.Feature;
 import dev.cjber.overworldodds.Features;
+import dev.cjber.overworldodds.compat.Compat;
 import dev.cjber.overworldodds.compat.Ids;
 import dev.cjber.overworldodds.gametest.FeatureSwitch;
 import dev.cjber.overworldodds.gametest.TestCompat;
@@ -15,6 +14,7 @@ import net.minecraft.core.RegistryAccess;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -108,7 +108,8 @@ public final class FortWorldgenTests {
         TestCompat.holder(
             registries.lookupOrThrow(Registries.STRUCTURE),
             ResourceKey.create(Registries.STRUCTURE, id(fort)));
-    test.assertTrue(structureHolder != null, "overworldodds:holdfasts/" + fort + " is not registered");
+    test.assertTrue(
+        structureHolder != null, "overworldodds:holdfasts/" + fort + " is not registered");
     var settings =
         TestCompat.holder(
             registries.lookupOrThrow(Registries.NOISE_SETTINGS), NoiseGeneratorSettings.OVERWORLD);
@@ -121,8 +122,7 @@ public final class FortWorldgenTests {
     RandomState noise = TestCompat.randomState(registries, settings.value(), FIXED_SEED);
     var spread =
         (RandomSpreadStructurePlacement)
-            TestCompat.get(
-                    registries.lookupOrThrow(Registries.STRUCTURE_SET), id("forts"))
+            TestCompat.get(registries.lookupOrThrow(Registries.STRUCTURE_SET), id("forts"))
                 .placement();
     boolean found = false;
     for (int cellX = -SEARCH_CELLS; cellX <= SEARCH_CELLS; cellX++) {

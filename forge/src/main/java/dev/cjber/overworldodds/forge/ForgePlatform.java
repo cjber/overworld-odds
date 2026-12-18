@@ -37,6 +37,7 @@ import net.minecraft.util.GsonHelper;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.MobCategory;
 import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
 import net.minecraft.world.entity.npc.VillagerProfession;
@@ -44,6 +45,7 @@ import net.minecraft.world.entity.npc.VillagerTrades;
 import net.minecraft.world.item.CreativeModeTab;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.SpawnEggItem;
 import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.biome.MobSpawnSettings;
 import net.minecraft.world.level.block.Block;
@@ -142,47 +144,38 @@ public final class ForgePlatform implements Platform {
     biomeModifierCodecs.register("config", () -> ConfigBiomeModifier.CODEC);
     CraftingHelper.register(new FeatureCondition.Serializer());
 
-    modBus.addListener(
-        (EntityAttributeCreationEvent event) ->
-            attributes.forEach(
-                registration ->
-                    event.put(
-                        registration.type().get(), registration.attributes().get().build())));
-    modBus.addListener(
-        (BuildCreativeModeTabContentsEvent event) -> {
-          for (Consumer<CreativeTabEntries> modifier :
-              tabEntries.getOrDefault(event.getTabKey(), List.of())) {
-            modifier.accept(item -> event.accept(() -> item));
+    modBus.addListener((EntityAttributeCreationEvent event) ->
+        attributes.forEach(registration ->
+            event.put(registration.type().get(), registration.attributes().get().build())));
+    modBus.addListener((BuildCreativeModeTabContentsEvent event) -> {
+      for (Consumer<CreativeTabEntries> modifier :
+          tabEntries.getOrDefault(event.getTabKey(), List.of())) {
+        modifier.accept(item -> event.accept(() -> item));
+      }
+    });
+    MinecraftForge.EVENT_BUS.addListener((VillagerTradesEvent event) -> {
+      for (OfferRegistration registration : offers) {
+        if (registration.profession() == event.getType()) {
+          List<VillagerTrades.ItemListing> listings = event.getTrades().get(registration.level());
+          if (listings != null) {
+            registration.listener().accept(listings);
           }
-        });
-    MinecraftForge.EVENT_BUS.addListener(
-        (VillagerTradesEvent event) -> {
-          for (OfferRegistration registration : offers) {
-            if (registration.profession() == event.getType()) {
-              List<VillagerTrades.ItemListing> listings =
-                  event.getTrades().get(registration.level());
-              if (listings != null) {
-                registration.listener().accept(listings);
-              }
-            }
-          }
-        });
-    MinecraftForge.EVENT_BUS.addListener(
-        (RegisterCommandsEvent event) ->
-            commands.forEach(command -> command.accept(event.getDispatcher())));
-    MinecraftForge.EVENT_BUS.addListener(
-        (TickEvent.LevelTickEvent event) -> {
-          if (event.phase == TickEvent.Phase.END && event.level instanceof ServerLevel level) {
-            ticks.forEach(tick -> tick.accept(level));
-          }
-        });
-    MinecraftForge.EVENT_BUS.addListener(
-        (LivingDeathEvent event) -> {
-          Entity killer = event.getSource().getEntity();
-          if (killer != null && event.getEntity().level() instanceof ServerLevel level) {
-            afterKills.forEach(afterKill -> afterKill.afterKilled(level, killer, event.getEntity()));
-          }
-        });
+        }
+      }
+    });
+    MinecraftForge.EVENT_BUS.addListener((RegisterCommandsEvent event) ->
+        commands.forEach(command -> command.accept(event.getDispatcher())));
+    MinecraftForge.EVENT_BUS.addListener((TickEvent.LevelTickEvent event) -> {
+      if (event.phase == TickEvent.Phase.END && event.level instanceof ServerLevel level) {
+        ticks.forEach(tick -> tick.accept(level));
+      }
+    });
+    MinecraftForge.EVENT_BUS.addListener((LivingDeathEvent event) -> {
+      Entity killer = event.getSource().getEntity();
+      if (killer != null && event.getEntity().level() instanceof ServerLevel level) {
+        afterKills.forEach(afterKill -> afterKill.afterKilled(level, killer, event.getEntity()));
+      }
+    });
   }
 
   @Override
@@ -193,6 +186,16 @@ public final class ForgePlatform implements Platform {
   @Override
   public <T extends Item> void registerItem(ResourceLocation id, Supplier<T> item) {
     items.register(id.getPath(), item);
+  }
+
+  @Override
+  public SpawnEggItem spawnEgg(
+      Supplier<? extends EntityType<? extends Mob>> type,
+      Supplier<Item.Properties> properties,
+      int primaryColor,
+      int secondaryColor) {
+    return new net.minecraftforge.common.ForgeSpawnEggItem(
+        type, primaryColor, secondaryColor, properties.get());
   }
 
   @Override
@@ -360,19 +363,24 @@ public final class ForgePlatform implements Platform {
       Optional<GenerationStep.Decoration> step)
       implements BiomeModifier {
     public static final Codec<ConfigBiomeModifier> CODEC =
-        RecordCodecBuilder.create(instance -> instance
-            .group(
-                Biome.LIST_CODEC.fieldOf("biomes").forGetter(ConfigBiomeModifier::biomes),
-                Codec.STRING.fieldOf("goal").forGetter(ConfigBiomeModifier::goal),
-                PlacedFeature.LIST_CODEC.optionalFieldOf("features")
-                    .forGetter(ConfigBiomeModifier::features),
-                GenerationStep.Decoration.CODEC.optionalFieldOf("step")
-                    .forGetter(ConfigBiomeModifier::step))
-            .apply(instance, ConfigBiomeModifier::new));
+        RecordCodecBuilder.create(instance ->
+            instance
+                .group(
+                    Biome.LIST_CODEC.fieldOf("biomes").forGetter(ConfigBiomeModifier::biomes),
+                    Codec.STRING.fieldOf("goal").forGetter(ConfigBiomeModifier::goal),
+                    PlacedFeature.LIST_CODEC
+                        .optionalFieldOf("features")
+                        .forGetter(ConfigBiomeModifier::features),
+                    GenerationStep.Decoration.CODEC
+                        .optionalFieldOf("step")
+                        .forGetter(ConfigBiomeModifier::step))
+                .apply(instance, ConfigBiomeModifier::new));
 
     @Override
     public void modify(
-        Holder<Biome> biome, BiomeModifier.Phase phase, ModifiableBiomeInfo.BiomeInfo.Builder builder) {
+        Holder<Biome> biome,
+        BiomeModifier.Phase phase,
+        ModifiableBiomeInfo.BiomeInfo.Builder builder) {
       if (!biomes.contains(biome)) {
         return;
       }
@@ -417,12 +425,11 @@ public final class ForgePlatform implements Platform {
                 builder
                     .getGenerationSettings()
                     .getFeatures(decoration)
-                    .removeIf(
-                        holder ->
-                            holder
-                                .unwrapKey()
-                                .map(key -> removed.contains(key.location()))
-                                .orElse(false));
+                    .removeIf(holder ->
+                        holder
+                            .unwrapKey()
+                            .map(key -> removed.contains(key.location()))
+                            .orElse(false));
               }
             }
           }

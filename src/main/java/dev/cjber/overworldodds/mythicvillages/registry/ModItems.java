@@ -150,20 +150,15 @@ public final class ModItems {
 
   private static SpawnEggItem createSpawnEgg(Culture culture) {
     return slots(culture).spawnEgg =
-//? if >=1.21.11 {
-        new SpawnEggItem(
-            Compat.spawnEgg(
-                Compat.itemProperties(
-                    new Item.Properties(),
-                    OverworldOdds.id(culture.creatureId() + "_spawn_egg")),
-                ModEntities.creature(culture)));
-//?} else {
-/*        new SpawnEggItem(
-            ModEntities.creature(culture),
-            spawnEggColor(culture),
-            spawnEggSpot(culture),
-            new Item.Properties());
-*///?}
+        Platform.get()
+            .spawnEgg(
+                () -> ModEntities.creature(culture),
+                () ->
+                    Compat.itemProperties(
+                        new Item.Properties(),
+                        OverworldOdds.id(culture.creatureId() + "_spawn_egg")),
+                spawnEggColor(culture),
+                spawnEggSpot(culture));
   }
 
   private static BlockItem createStallItem(Culture culture) {

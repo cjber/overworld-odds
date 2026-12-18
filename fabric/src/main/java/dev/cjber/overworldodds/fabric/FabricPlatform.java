@@ -1,5 +1,6 @@
 package dev.cjber.overworldodds.fabric;
 
+import dev.cjber.overworldodds.compat.Compat;
 import com.mojang.brigadier.CommandDispatcher;
 //? if >=1.21 {
 import com.mojang.serialization.Codec;
@@ -68,6 +69,7 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.MobCategory;
 import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
 import net.minecraft.world.entity.ai.village.poi.PoiType;
@@ -78,6 +80,7 @@ import net.minecraft.world.entity.npc.villager.VillagerTrades;
 import net.minecraft.world.item.CreativeModeTab;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.SpawnEggItem;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.levelgen.GenerationStep;
@@ -100,6 +103,19 @@ public final class FabricPlatform implements Platform {
   @Override
   public <T extends Item> void registerItem(Identifier id, Supplier<T> item) {
     Registry.register(BuiltInRegistries.ITEM, id, item.get());
+  }
+
+  @Override
+  public SpawnEggItem spawnEgg(
+      Supplier<? extends EntityType<? extends Mob>> type,
+      Supplier<Item.Properties> properties,
+      int primaryColor,
+      int secondaryColor) {
+//? if >=1.21.11 {
+    return new SpawnEggItem(Compat.spawnEgg(properties.get(), type.get()));
+//?} else {
+/*    return new SpawnEggItem(type.get(), primaryColor, secondaryColor, properties.get());
+*///?}
   }
 
   @Override

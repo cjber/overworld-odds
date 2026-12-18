@@ -17,35 +17,39 @@ public final class MythicVillagesClient {
 
   /** Registers the four guardian renderers. */
   public static void init() {
-    Platform.get().registerEntityRenderer(
-        () -> ModEntities.MINOTAUR,
-        context ->
-            new MythicMobRenderer<>(
-                context, new MinotaurModel<Minotaur>(), 0.8f, texture("minotaur")));
-    Platform.get().registerEntityRenderer(
-        () -> ModEntities.FENRIR,
-        context ->
-            new MythicMobRenderer<Fenrir, MythicQuadrupedModel<Fenrir>>(
-                context,
-                new MythicQuadrupedModel<>(MythicQuadrupedModel.Variant.FENRIR),
-                0.7f,
-                texture("fenrir")));
-    Platform.get().registerEntityRenderer(
-        () -> ModEntities.SPHINX,
-        context ->
-            new MythicMobRenderer<Sphinx, MythicQuadrupedModel<Sphinx>>(
-                context,
-                new MythicQuadrupedModel<>(MythicQuadrupedModel.Variant.SPHINX),
-                0.9f,
-                texture("sphinx")));
-    Platform.get().registerEntityRenderer(
-        () -> ModEntities.KITSUNE,
-        context ->
-            new MythicMobRenderer<Kitsune, MythicQuadrupedModel<Kitsune>>(
-                context,
-                new MythicQuadrupedModel<>(MythicQuadrupedModel.Variant.KITSUNE),
-                0.5f,
-                texture("kitsune")));
+    Platform.get()
+        .registerEntityRenderer(
+            () -> ModEntities.MINOTAUR,
+            context ->
+                new MythicMobRenderer<>(
+                    context, new MinotaurModel<Minotaur>(), 0.8f, texture("minotaur")));
+    Platform.get()
+        .registerEntityRenderer(
+            () -> ModEntities.FENRIR,
+            context ->
+                new MythicMobRenderer<Fenrir, MythicQuadrupedModel<Fenrir>>(
+                    context,
+                    new MythicQuadrupedModel<>(MythicQuadrupedModel.Variant.FENRIR),
+                    0.7f,
+                    texture("fenrir")));
+    Platform.get()
+        .registerEntityRenderer(
+            () -> ModEntities.SPHINX,
+            context ->
+                new MythicMobRenderer<Sphinx, MythicQuadrupedModel<Sphinx>>(
+                    context,
+                    new MythicQuadrupedModel<>(MythicQuadrupedModel.Variant.SPHINX),
+                    0.9f,
+                    texture("sphinx")));
+    Platform.get()
+        .registerEntityRenderer(
+            () -> ModEntities.KITSUNE,
+            context ->
+                new MythicMobRenderer<Kitsune, MythicQuadrupedModel<Kitsune>>(
+                    context,
+                    new MythicQuadrupedModel<>(MythicQuadrupedModel.Variant.KITSUNE),
+                    0.5f,
+                    texture("kitsune")));
   }
 
   private static Identifier texture(String name) {

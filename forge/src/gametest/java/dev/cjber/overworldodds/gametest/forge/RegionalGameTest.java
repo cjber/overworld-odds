@@ -4,7 +4,8 @@ import net.minecraft.gametest.framework.GameTestHelper;
 
 @net.minecraftforge.gametest.PrefixGameTestTemplate(false)
 public final class RegionalGameTest {
-  private final dev.cjber.overworldodds.gametest.regionalresources.RegionalGameTest test = new dev.cjber.overworldodds.gametest.regionalresources.RegionalGameTest();
+  private final dev.cjber.overworldodds.gametest.regionalresources.RegionalGameTest test =
+      new dev.cjber.overworldodds.gametest.regionalresources.RegionalGameTest();
 
   @net.minecraft.gametest.framework.GameTest(template = "empty", timeoutTicks = 600)
   public void regionalOreAndCropSpawning(GameTestHelper helper) {
@@ -20,5 +21,4 @@ public final class RegionalGameTest {
   public void switchedOffLeavesTheWorldAlone(GameTestHelper helper) {
     test.switchedOffLeavesTheWorldAlone(helper);
   }
-
 }
