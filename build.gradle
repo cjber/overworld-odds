@@ -17,7 +17,8 @@ loom {
 
 // Test-only client mod that builds the screenshot scenes. The 1.21.1 build alone has it. It is never packed into the release jar.
 if (project.hasProperty('capture')) {
-    def captureRunDir = rootProject.file('run').path
+    // Loom resolves the run directory against this version's project directory.
+    def captureRunDir = '../../run'
     sourceSets {
         capture {
             compileClasspath += sourceSets.main.output + sourceSets.main.compileClasspath
