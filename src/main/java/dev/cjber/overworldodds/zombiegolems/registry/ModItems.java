@@ -1,36 +1,58 @@
 package dev.cjber.overworldodds.zombiegolems.registry;
 
 import dev.cjber.overworldodds.OverworldOdds;
+import dev.cjber.overworldodds.compat.Compat;
+import dev.cjber.overworldodds.compat.Ids;
+import dev.cjber.overworldodds.platform.Platform;
 import dev.cjber.overworldodds.zombiegolems.item.InfectedCoreItem;
-import net.fabricmc.fabric.api.itemgroup.v1.ItemGroupEvents;
-import net.minecraft.core.Registry;
-import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.world.item.CreativeModeTabs;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.world.item.CreativeModeTab;
 import net.minecraft.world.item.Item;
-import net.minecraft.world.item.SpawnEggItem;
 
 public final class ModItems {
-  public static final Item INFECTED_CORE =
-      Registry.register(
-          BuiltInRegistries.ITEM,
-          OverworldOdds.id("infected_core"),
-          new InfectedCoreItem(new Item.Properties().stacksTo(16)));
+  private static final ResourceKey<CreativeModeTab> INGREDIENTS_TAB =
+      ResourceKey.create(Registries.CREATIVE_MODE_TAB, Ids.minecraft("ingredients"));
+  private static final ResourceKey<CreativeModeTab> SPAWN_EGGS_TAB =
+      ResourceKey.create(Registries.CREATIVE_MODE_TAB, Ids.minecraft("spawn_eggs"));
 
-  public static final Item ZOMBIE_GOLEM_SPAWN_EGG =
-      Registry.register(
-          BuiltInRegistries.ITEM,
-          OverworldOdds.id("zombie_golem_spawn_egg"),
-          new SpawnEggItem(ModEntities.ZOMBIE_GOLEM, 0x4F7A3A, 0x1B2E1A, new Item.Properties()));
+  public static Item INFECTED_CORE;
+  public static Item ZOMBIE_GOLEM_SPAWN_EGG;
 
   private ModItems() {}
 
-  /** Loading this class registers the items, so the feature calls it whether or not it is on. */
-  public static void register() {}
+  /**
+   * Registers the items; call after {@link
+   * dev.cjber.overworldodds.zombiegolems.registry.ModEntities#register()}.
+   */
+  public static void register() {
+    Platform.get().registerItem(OverworldOdds.id("infected_core"), ModItems::createInfectedCore);
+    Platform.get()
+        .registerItem(OverworldOdds.id("zombie_golem_spawn_egg"), ModItems::createSpawnEgg);
+  }
+
+  private static Item createInfectedCore() {
+    return INFECTED_CORE =
+        new InfectedCoreItem(
+            Compat.itemProperties(
+                new Item.Properties().stacksTo(16), OverworldOdds.id("infected_core")));
+  }
+
+  private static Item createSpawnEgg() {
+    return ZOMBIE_GOLEM_SPAWN_EGG =
+        Platform.get()
+            .spawnEgg(
+                () -> ModEntities.ZOMBIE_GOLEM,
+                () ->
+                    Compat.itemProperties(
+                        new Item.Properties(), OverworldOdds.id("zombie_golem_spawn_egg")),
+                0x4F7A3A,
+                0x1B2E1A);
+  }
 
   public static void addToCreativeTabs() {
-    ItemGroupEvents.modifyEntriesEvent(CreativeModeTabs.INGREDIENTS)
-        .register(entries -> entries.accept(INFECTED_CORE));
-    ItemGroupEvents.modifyEntriesEvent(CreativeModeTabs.SPAWN_EGGS)
-        .register(entries -> entries.accept(ZOMBIE_GOLEM_SPAWN_EGG));
+    Platform.get().modifyCreativeTab(INGREDIENTS_TAB, entries -> entries.accept(INFECTED_CORE));
+    Platform.get()
+        .modifyCreativeTab(SPAWN_EGGS_TAB, entries -> entries.accept(ZOMBIE_GOLEM_SPAWN_EGG));
   }
 }

@@ -6,14 +6,21 @@ import dev.cjber.overworldodds.ghosts.Settings;
 import dev.cjber.overworldodds.ghosts.entity.goal.GhostMoodGoal;
 import dev.cjber.overworldodds.ghosts.mischief.Mischief;
 import dev.cjber.overworldodds.ghosts.mischief.MischiefTags;
+import dev.cjber.overworldodds.compat.Compat;
+import dev.cjber.overworldodds.compat.InteractionCompat;
 import dev.cjber.overworldodds.ghosts.world.SpawnRule;
 import java.util.UUID;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleOptions;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.core.registries.Registries;
-import net.minecraft.nbt.CompoundTag;
+//? if >=1.21.11 {
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
+//?} else {
+/*import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.NbtUtils;
+*///?}
 import net.minecraft.nbt.Tag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceKey;
@@ -30,9 +37,14 @@ import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
-import net.minecraft.world.entity.FlyingMob;
+//? if >=1.21.11 {
+import net.minecraft.world.entity.Mob;
+import net.minecraft.world.entity.MoverType;
+//?} else {
+/*import net.minecraft.world.entity.FlyingMob;
+*///?}
 import net.minecraft.world.entity.LivingEntity;
-import net.minecraft.world.entity.MobSpawnType;
+import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.ai.control.FlyingMoveControl;
@@ -40,7 +52,7 @@ import net.minecraft.world.entity.monster.Enemy;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
-import net.minecraft.world.level.GameRules;
+import net.minecraft.world.level.gamerules.GameRules;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.ServerLevelAccessor;
@@ -49,12 +61,16 @@ import net.minecraft.world.level.storage.loot.LootTable;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 
-public class PhaseGhost extends FlyingMob {
+//? if >=1.21.11 {
+public class PhaseGhost extends Mob {
+//?} else {
+/*public class PhaseGhost extends FlyingMob {
+*///?}
 //? if >=1.21 {
   private static final ResourceKey<LootTable> LOOT_TABLE =
       ResourceKey.create(Registries.LOOT_TABLE, OverworldOdds.id("ghosts/ghost"));
 //?} else {
-/*  private static final net.minecraft.resources.ResourceLocation LOOT_TABLE = OverworldOdds.id("ghosts/ghost");
+/*  private static final net.minecraft.resources.Identifier LOOT_TABLE = OverworldOdds.id("ghosts/ghost");
 *///?}
   private static final int TREAT_MOOD_TICKS = 600;
   private static final int HURT_MOOD_TICKS = 600;
@@ -75,7 +91,11 @@ public class PhaseGhost extends FlyingMob {
   public PhaseGhost(EntityType<? extends PhaseGhost> entityType, Level level) {
     super(entityType, level);
     this.noPhysics = true;
+//? if >=26.4.1 {
+/*    this.moveControl = new FlyingMoveControl<PhaseGhost>(this, 20, true);
+*///?} else {
     this.moveControl = new FlyingMoveControl(this, 20, true);
+//?}
   }
 
   public static AttributeSupplier.Builder createAttributes() {
@@ -91,14 +111,22 @@ public class PhaseGhost extends FlyingMob {
     this.goalSelector.addGoal(1, new GhostMoodGoal(this));
   }
 
+//? if >=1.21.11 {
   @Override
-//? if >=1.21 {
+  protected void dropFromLootTable(ServerLevel level, DamageSource source, boolean playerKilled) {
+    this.dropFromLootTable(level, source, playerKilled, LOOT_TABLE);
+  }
+//?} else if >=1.21 {
+/*  @Override
   protected ResourceKey<LootTable> getDefaultLootTable() {
-//?} else {
-/*  protected net.minecraft.resources.ResourceLocation getDefaultLootTable() {
-*///?}
     return LOOT_TABLE;
   }
+*///?} else {
+/*  @Override
+  protected net.minecraft.resources.Identifier getDefaultLootTable() {
+    return LOOT_TABLE;
+  }
+*///?}
 
   @Override
   public boolean isNoGravity() {
@@ -110,7 +138,25 @@ public class PhaseGhost extends FlyingMob {
     return false;
   }
 
+//? if >=1.21.11 {
   @Override
+  public boolean causeFallDamage(double fallDistance, float multiplier, DamageSource source) {
+    return false;
+  }
+
+  @Override
+  public boolean isInvulnerableTo(ServerLevel level, DamageSource source) {
+    if (source.is(DamageTypeTags.BYPASSES_INVULNERABILITY)) {
+      return super.isInvulnerableTo(level, source);
+    }
+    if (this.isOwner(source.getEntity())) {
+      return true;
+    }
+    return !(source.getEntity() instanceof LivingEntity)
+        || super.isInvulnerableTo(level, source);
+  }
+//?} else {
+/*  @Override
   public boolean causeFallDamage(float fallDistance, float multiplier, DamageSource source) {
     return false;
   }
@@ -125,6 +171,7 @@ public class PhaseGhost extends FlyingMob {
     }
     return !(source.getEntity() instanceof LivingEntity) || super.isInvulnerableTo(source);
   }
+*///?}
 
   @Override
   protected int decreaseAirSupply(int airSupply) {
@@ -136,9 +183,14 @@ public class PhaseGhost extends FlyingMob {
     return false;
   }
 
+//? if >=26.4.1 {
+/*  @Override
+  protected void checkFallDamage(boolean onGround, BlockState state, BlockPos pos) {}
+*///?} else {
   @Override
   protected void checkFallDamage(
       double heightDifference, boolean onGround, BlockState state, BlockPos pos) {}
+//?}
 
   @Override
   protected SoundEvent getAmbientSound() {
@@ -166,8 +218,8 @@ public class PhaseGhost extends FlyingMob {
   }
 
   @Override
-  public boolean checkSpawnRules(LevelAccessor level, MobSpawnType spawnType) {
-    if (spawnType != MobSpawnType.NATURAL) {
+  public boolean checkSpawnRules(LevelAccessor level, EntitySpawnReason spawnType) {
+    if (spawnType != EntitySpawnReason.NATURAL) {
       return super.checkSpawnRules(level, spawnType);
     }
     if (!PhaseGhostFeature.INSTANCE.enabled()) {
@@ -179,12 +231,20 @@ public class PhaseGhost extends FlyingMob {
     ServerLevel world = serverLevel.getLevel();
     boolean haunted =
         PhaseGhostFeature.settings().hauntedStructures
-            && world
-                .structureManager()
-                .getStructureWithPieceAt(this.blockPosition(), MischiefTags.HAUNTED)
-                .isValid();
+            && Compat.structureValid(
+                world
+                    .structureManager()
+                    .getStructureWithPieceAt(this.blockPosition(), MischiefTags.HAUNTED));
+    // Dark sky, so thunderstorms count as well as night.
+//? if >=1.21.11 {
+    boolean dark = world.isDarkOutside();
+//?} else {
+/*    boolean dark = world.isNight();
+*///?}
     return SpawnRule.allowed(
-            world.isNight(), haunted, level.getMaxLocalRawBrightness(this.blockPosition()))
+            dark,
+            haunted,
+            level.getMaxLocalRawBrightness(this.blockPosition()))
         && super.checkSpawnRules(level, spawnType);
   }
 
@@ -293,7 +353,7 @@ public class PhaseGhost extends FlyingMob {
             0.3,
             0.02);
       }
-      return InteractionResult.sidedSuccess(this.level().isClientSide);
+      return InteractionCompat.sidedSuccess(this.level().isClientSide());
     }
     return super.mobInteract(player, hand);
   }
@@ -306,10 +366,11 @@ public class PhaseGhost extends FlyingMob {
     this.treatsFed++;
     if (this.treatsFed >= needed) {
       this.befriend(player);
-      player.displayClientMessage(
-          Component.translatable("message.overworldodds.ghosts.befriended"), true);
+      Compat.sendMessage(
+          player, Component.translatable("message.overworldodds.ghosts.befriended"), true);
     } else {
-      player.displayClientMessage(
+      Compat.sendMessage(
+          player,
           Component.translatable("message.overworldodds.ghosts.treats", this.treatsFed, needed),
           true);
     }
@@ -352,7 +413,8 @@ public class PhaseGhost extends FlyingMob {
             candidate ->
                 candidate instanceof Enemy
                     && candidate.isAlive()
-                    && !candidate.getType().is(MischiefTags.IGNORED_ENTITIES))) {
+                    && !Compat.entityTypeIs(
+                        candidate.getType(), MischiefTags.IGNORED_ENTITIES))) {
       mob.addEffect(new MobEffectInstance(MobEffects.GLOWING, WARN_GLOW_TICKS, 0, false, false));
       warned++;
     }
@@ -366,7 +428,17 @@ public class PhaseGhost extends FlyingMob {
         || stack.is(Items.AMETHYST_SHARD);
   }
 
+//? if >=1.21.11 {
   @Override
+  public boolean hurtServer(ServerLevel level, DamageSource source, float amount) {
+    boolean wasHurt = super.hurtServer(level, source, amount);
+    if (wasHurt && this.isAlive()) {
+      this.setEmotion(GhostEmotion.GRUMPY, HURT_MOOD_TICKS);
+    }
+    return wasHurt;
+  }
+//?} else {
+/*  @Override
   public boolean hurt(DamageSource source, float amount) {
     boolean wasHurt = super.hurt(source, amount);
     if (wasHurt && this.level() instanceof ServerLevel && this.isAlive()) {
@@ -374,6 +446,7 @@ public class PhaseGhost extends FlyingMob {
     }
     return wasHurt;
   }
+*///?}
 
   public GhostEmotion getEmotion() {
     return this.emotion;
@@ -428,7 +501,7 @@ public class PhaseGhost extends FlyingMob {
     return candidate != this
         && candidate.isAlive()
         && !(candidate instanceof PhaseGhost)
-        && !candidate.getType().is(MischiefTags.IGNORED_ENTITIES)
+        && !Compat.entityTypeIs(candidate.getType(), MischiefTags.IGNORED_ENTITIES)
         && !(candidate instanceof Player player && player.isSpectator());
   }
 
@@ -436,7 +509,7 @@ public class PhaseGhost extends FlyingMob {
     Settings config = PhaseGhostFeature.settings();
     if (!PhaseGhostFeature.INSTANCE.enabled()
         || !config.pranksEnabled
-        || !level.getGameRules().getBoolean(GameRules.RULE_MOBGRIEFING)) {
+        || !InteractionCompat.mobGriefing(level)) {
       return false;
     }
     int radius = config.prankRadius;
@@ -447,7 +520,53 @@ public class PhaseGhost extends FlyingMob {
     };
   }
 
+//? if >=1.21.11 {
   @Override
+  public void travel(Vec3 travelVector) {
+    if (this.isLocalInstanceAuthoritative()) {
+      if (this.isInWater()) {
+        this.moveRelative(0.02f, travelVector);
+        this.move(MoverType.SELF, this.getDeltaMovement());
+        this.setDeltaMovement(this.getDeltaMovement().scale(0.8));
+      } else if (this.isInLava()) {
+        this.moveRelative(0.02f, travelVector);
+        this.move(MoverType.SELF, this.getDeltaMovement());
+        this.setDeltaMovement(this.getDeltaMovement().scale(0.5));
+      } else {
+        float friction = 0.91f;
+        float speed = 0.02f;
+        this.moveRelative(speed, travelVector);
+        this.move(MoverType.SELF, this.getDeltaMovement());
+        this.setDeltaMovement(this.getDeltaMovement().scale(friction));
+      }
+    }
+    this.calculateEntityAnimation(false);
+  }
+
+  @Override
+  public void addAdditionalSaveData(ValueOutput output) {
+    super.addAdditionalSaveData(output);
+    output.putString("Emotion", this.emotion.id());
+    output.putInt("EmotionTicks", this.emotionTicks);
+    output.putInt("TreatsFed", this.treatsFed);
+    if (this.owner != null) {
+      output.putString("Owner", this.owner.toString());
+    }
+  }
+
+  @Override
+  public void readAdditionalSaveData(ValueInput input) {
+    super.readAdditionalSaveData(input);
+    this.emotion = input.getString("Emotion").map(GhostEmotion::byId).orElse(this.emotion);
+    this.treatsFed = input.getIntOr("TreatsFed", 0);
+    this.owner = input.getString("Owner").map(java.util.UUID::fromString).orElse(null);
+    this.emotionTicks = input.getIntOr("EmotionTicks", this.emotionTicks);
+    if (this.emotionTicks <= 0) {
+      this.chooseNextEmotion();
+    }
+  }
+//?} else {
+/*  @Override
   public void addAdditionalSaveData(CompoundTag tag) {
     super.addAdditionalSaveData(tag);
     tag.putString("Emotion", this.emotion.id());
@@ -473,4 +592,5 @@ public class PhaseGhost extends FlyingMob {
       this.chooseNextEmotion();
     }
   }
+*///?}
 }

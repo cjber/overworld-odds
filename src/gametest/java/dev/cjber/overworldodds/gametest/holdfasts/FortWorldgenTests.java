@@ -2,19 +2,19 @@ package dev.cjber.overworldodds.gametest.holdfasts;
 
 import dev.cjber.overworldodds.Feature;
 import dev.cjber.overworldodds.Features;
+import dev.cjber.overworldodds.compat.Compat;
 import dev.cjber.overworldodds.compat.Ids;
 import dev.cjber.overworldodds.gametest.FeatureSwitch;
 import dev.cjber.overworldodds.gametest.TestCompat;
 import dev.cjber.overworldodds.holdfasts.HoldfastsFeature;
 import java.util.List;
 import java.util.Map;
-import net.fabricmc.fabric.api.gametest.v1.FabricGameTest;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.RegistryAccess;
 import net.minecraft.core.registries.Registries;
-import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -26,7 +26,6 @@ import net.minecraft.world.level.chunk.ChunkGenerator;
 import net.minecraft.world.level.levelgen.NoiseBasedChunkGenerator;
 import net.minecraft.world.level.levelgen.NoiseGeneratorSettings;
 import net.minecraft.world.level.levelgen.RandomState;
-import net.minecraft.world.level.levelgen.structure.Structure;
 import net.minecraft.world.level.levelgen.structure.StructureStart;
 import net.minecraft.world.level.levelgen.structure.placement.RandomSpreadStructurePlacement;
 import net.minecraft.world.level.storage.loot.LootParams;
@@ -63,15 +62,15 @@ public final class FortWorldgenTests {
   private static final List<Item> ARMS =
       List.of(Items.BOW, Items.CROSSBOW, Items.SHIELD, Items.IRON_SWORD);
 
-  private static ResourceLocation id(String path) {
+  private static Identifier id(String path) {
     return Ids.of("overworldodds", "holdfasts/" + path);
   }
 
   /** The forts spawn on the spacing grid the structure set declares. */
-  @GameTest(template = FabricGameTest.EMPTY_STRUCTURE)
   public void fortsUseTheDeclaredSpacing(GameTestHelper test) {
     var set =
-        test.getLevel().registryAccess().registryOrThrow(Registries.STRUCTURE_SET).get(id("forts"));
+        TestCompat.get(
+            test.getLevel().registryAccess().lookupOrThrow(Registries.STRUCTURE_SET), id("forts"));
     test.assertTrue(set != null, "overworldodds:holdfasts/forts is not registered");
     test.assertTrue(
         set.structures().size() == FortTemplateTests.FORTS.size(),
@@ -87,12 +86,10 @@ public final class FortWorldgenTests {
     test.succeed();
   }
 
-  @GameTest(template = FabricGameTest.EMPTY_STRUCTURE)
   public void hillFortGeneratesNearSpawnOnFixedSeed(GameTestHelper test) {
     assertFortGenerates(test, "hill_fort");
   }
 
-  @GameTest(template = FabricGameTest.EMPTY_STRUCTURE)
   public void plainsFortGeneratesNearSpawnOnFixedSeed(GameTestHelper test) {
     assertFortGenerates(test, "plains_fort");
   }
@@ -107,42 +104,44 @@ public final class FortWorldgenTests {
   private static void assertFortGenerates(GameTestHelper test, String fort) {
     ServerLevel world = test.getLevel();
     RegistryAccess registries = world.registryAccess();
-    Structure structure = registries.registryOrThrow(Registries.STRUCTURE).get(id(fort));
-    test.assertTrue(structure != null, "overworldodds:holdfasts/" + fort + " is not registered");
+    var structureHolder =
+        TestCompat.holder(
+            registries.lookupOrThrow(Registries.STRUCTURE),
+            ResourceKey.create(Registries.STRUCTURE, id(fort)));
+    test.assertTrue(
+        structureHolder != null, "overworldodds:holdfasts/" + fort + " is not registered");
     var settings =
-        registries
-            .registryOrThrow(Registries.NOISE_SETTINGS)
-            .getHolderOrThrow(NoiseGeneratorSettings.OVERWORLD);
+        TestCompat.holder(
+            registries.lookupOrThrow(Registries.NOISE_SETTINGS), NoiseGeneratorSettings.OVERWORLD);
     var biomes =
         MultiNoiseBiomeSource.createFromPreset(
-            registries
-                .registryOrThrow(Registries.MULTI_NOISE_BIOME_SOURCE_PARAMETER_LIST)
-                .getHolderOrThrow(MultiNoiseBiomeSourceParameterLists.OVERWORLD));
+            TestCompat.holder(
+                registries.lookupOrThrow(Registries.MULTI_NOISE_BIOME_SOURCE_PARAMETER_LIST),
+                MultiNoiseBiomeSourceParameterLists.OVERWORLD));
     ChunkGenerator generator = new NoiseBasedChunkGenerator(biomes, settings);
-    RandomState noise =
-        RandomState.create(
-            settings.value(), registries.lookupOrThrow(Registries.NOISE), FIXED_SEED);
+    RandomState noise = TestCompat.randomState(registries, settings.value(), FIXED_SEED);
     var spread =
         (RandomSpreadStructurePlacement)
-            registries.registryOrThrow(Registries.STRUCTURE_SET).get(id("forts")).placement();
+            TestCompat.get(registries.lookupOrThrow(Registries.STRUCTURE_SET), id("forts"))
+                .placement();
     boolean found = false;
     for (int cellX = -SEARCH_CELLS; cellX <= SEARCH_CELLS; cellX++) {
       for (int cellZ = -SEARCH_CELLS; cellZ <= SEARCH_CELLS; cellZ++) {
         ChunkPos chunk =
             spread.getPotentialStructureChunk(FIXED_SEED, cellX * SPACING, cellZ * SPACING);
         StructureStart start =
-            structure.generate(
-                registries,
+            TestCompat.generateStructure(
+                world,
+                structureHolder,
                 generator,
                 biomes,
                 noise,
-                world.getStructureManager(),
+                TestCompat.structureTemplates(world),
                 FIXED_SEED,
                 chunk,
                 0,
-                world,
-                structure.biomes()::contains);
-        found |= start.isValid();
+                structureHolder.value().biomes()::contains);
+        found |= Compat.structureValid(start);
       }
     }
     test.assertTrue(
@@ -157,7 +156,6 @@ public final class FortWorldgenTests {
   }
 
   /** The cache always holds arrows, a few supplies and at most one weapon or shield. */
-  @GameTest(template = FabricGameTest.EMPTY_STRUCTURE)
   public void fortCacheHoldsModestSupplies(GameTestHelper test) {
     ServerLevel world = test.getLevel();
     LootTable table = TestCompat.lootTable(world.getServer(), id("chests/fort_cache"));
@@ -197,7 +195,6 @@ public final class FortWorldgenTests {
   /**
    * The structure set loads only while the feature is on, so a switched-off feature adds no forts.
    */
-  @GameTest(template = FabricGameTest.EMPTY_STRUCTURE)
   public void fortsLoadOnlyWhileSwitchedOn(GameTestHelper test) {
     Feature<?> feature =
         Features.ALL.stream()

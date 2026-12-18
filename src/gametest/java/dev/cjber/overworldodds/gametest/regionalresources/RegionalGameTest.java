@@ -1,5 +1,8 @@
 package dev.cjber.overworldodds.gametest.regionalresources;
 
+import net.minecraft.core.registries.BuiltInRegistries;
+import dev.cjber.overworldodds.compat.Compat;
+import dev.cjber.overworldodds.gametest.TestCompat;
 import com.google.gson.JsonObject;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import dev.cjber.overworldodds.OverworldOdds;
@@ -17,11 +20,9 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
-import net.fabricmc.fabric.api.gametest.v1.FabricGameTest;
-import net.fabricmc.loader.api.FabricLoader;
+import dev.cjber.overworldodds.platform.Platform;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.Registries;
-import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerLevel;
@@ -37,10 +38,9 @@ import net.minecraft.world.level.block.SweetBerryBushBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.levelgen.placement.PlacedFeature;
 
-public final class RegionalGameTest implements FabricGameTest {
+public final class RegionalGameTest {
   private static final RegionalResourcesFeature FEATURE = RegionalResourcesFeature.INSTANCE;
 
-  @GameTest(template = FabricGameTest.EMPTY_STRUCTURE, timeoutTicks = 600)
   public void regionalOreAndCropSpawning(GameTestHelper helper) {
     ServerLevel level = helper.getLevel();
     Settings previous = FEATURE.config();
@@ -70,7 +70,6 @@ public final class RegionalGameTest implements FabricGameTest {
     helper.succeed();
   }
 
-  @GameTest(template = FabricGameTest.EMPTY_STRUCTURE, timeoutTicks = 600)
   public void netherRegionsAndCompass(GameTestHelper helper) {
     ServerLevel level = helper.getLevel();
     Settings previous = FEATURE.config();
@@ -90,7 +89,6 @@ public final class RegionalGameTest implements FabricGameTest {
     helper.succeed();
   }
 
-  @GameTest(template = FabricGameTest.EMPTY_STRUCTURE, timeoutTicks = 600)
   public void switchedOffLeavesTheWorldAlone(GameTestHelper helper) {
     ServerLevel level = helper.getLevel();
     Settings previous = FEATURE.config();
@@ -139,21 +137,12 @@ public final class RegionalGameTest implements FabricGameTest {
   }
 
   private static boolean commandRefused(ServerLevel level, String command) {
-    try {
-      level
-          .getServer()
-          .getCommands()
-          .getDispatcher()
-          .execute(command, level.getServer().createCommandSourceStack());
-      return false;
-    } catch (CommandSyntaxException error) {
-      return true;
-    }
+    return !TestCompat.runCommand(level.getServer().createCommandSourceStack(), command).success();
   }
 
   @SuppressWarnings("removal") // the only server-side mock player in this GameTest API
   private static ServerPlayer mockPlayer(GameTestHelper helper) {
-    return helper.makeMockServerPlayerInLevel();
+    return TestCompat.mockServerPlayer(helper);
   }
 
   private static ResourceConfig netherOre(String id, String block, int clusterSize) {
@@ -175,7 +164,7 @@ public final class RegionalGameTest implements FabricGameTest {
     config.normalize();
     FEATURE.setConfig(config);
     ChunkPos chunk = new ChunkPos(base, base);
-    nether.getChunk(chunk.x, chunk.z);
+    nether.getChunk(Compat.chunkX(chunk), Compat.chunkZ(chunk));
     for (int x = 0; x < 16; x++) {
       for (int z = 0; z < 16; z++) {
         for (int y = 40; y <= 42; y++) {
@@ -319,31 +308,43 @@ public final class RegionalGameTest implements FabricGameTest {
   }
 
   private static void checkWorldgenRegistered(ServerLevel level) {
-    var registry = level.registryAccess().registryOrThrow(Registries.PLACED_FEATURE);
-    PlacedFeature regionalOre = registry.get(RegionalResourcesFeature.REGIONAL_ORE_KEY);
-    PlacedFeature regionalCrop = registry.get(RegionalResourcesFeature.REGIONAL_CROP_KEY);
+    var registry = level.registryAccess().lookupOrThrow(Registries.PLACED_FEATURE);
+    PlacedFeature regionalOre = TestCompat.get(registry, RegionalResourcesFeature.REGIONAL_ORE_KEY);
+    PlacedFeature regionalCrop = TestCompat.get(registry, RegionalResourcesFeature.REGIONAL_CROP_KEY);
     require(regionalOre != null, "regional ore placed feature is registered");
     require(regionalCrop != null, "regional crop placed feature is registered");
-    var configured =
+//? if >=26.4.1 {
+/*    require(
+        BuiltInRegistries.FEATURE_TYPE.containsKey(OverworldOdds.id("regional_ore")),
+        "regional ore feature type is registered");
+    require(
         level
             .registryAccess()
-            .registryOrThrow(Registries.CONFIGURED_FEATURE)
-            .get(
-                ResourceKey.create(
-                    Registries.CONFIGURED_FEATURE, OverworldOdds.id("regional_ore")));
+            .lookupOrThrow(Registries.FEATURE)
+            .containsKey(OverworldOdds.id("regional_ore")),
+        "regional ore feature is registered");
+*///?} else {
+    var configured =
+        TestCompat.get(
+            level.registryAccess().lookupOrThrow(Registries.CONFIGURED_FEATURE),
+            ResourceKey.create(
+                Registries.CONFIGURED_FEATURE, OverworldOdds.id("regional_ore")));
     require(configured != null, "regional ore configured feature is registered");
+//?}
     var biome = level.getBiome(new BlockPos(0, 64, 0));
     var settings = biome.value().getGenerationSettings();
     require(settings.hasFeature(regionalOre), "plains biome has the regional ore feature");
     require(settings.hasFeature(regionalCrop), "plains biome has the regional crop feature");
     PlacedFeature vanillaIron =
-        registry.get(
+        TestCompat.get(
+            registry,
             ResourceKey.create(Registries.PLACED_FEATURE, Ids.of("minecraft", "ore_iron_small")));
     require(
         vanillaIron == null || !settings.hasFeature(vanillaIron),
         "default config removes vanilla ore_iron_small from plains");
     PlacedFeature vanillaPumpkin =
-        registry.get(
+        TestCompat.get(
+            registry,
             ResourceKey.create(Registries.PLACED_FEATURE, Ids.of("minecraft", "patch_pumpkin")));
     require(
         vanillaPumpkin == null || !settings.hasFeature(vanillaPumpkin),
@@ -434,7 +435,7 @@ public final class RegionalGameTest implements FabricGameTest {
     config.normalize();
     FEATURE.setConfig(config);
     ChunkPos chunk = new ChunkPos(base, base);
-    level.getChunk(chunk.x, chunk.z);
+    level.getChunk(Compat.chunkX(chunk), Compat.chunkZ(chunk));
     placeFeature(level, RegionalResourcesFeature.REGIONAL_CROP_KEY, chunk);
     int count = countInChunk(level, chunk, Blocks.PUMPKIN);
     require(count > 0 && count <= 8, "crop patch places between 1 and 8 pumpkins, found " + count);
@@ -442,7 +443,7 @@ public final class RegionalGameTest implements FabricGameTest {
     require(found != null, "pumpkin patch is present");
     BlockState ground = level.getBlockState(found.below());
     require(
-        ground.is(BlockTags.DIRT) || ground.is(Blocks.FARMLAND),
+        Compat.isSoil(ground) || ground.is(Blocks.FARMLAND),
         "pumpkins sit on dirt or farmland");
   }
 
@@ -457,7 +458,7 @@ public final class RegionalGameTest implements FabricGameTest {
     config.normalize();
     FEATURE.setConfig(config);
     ChunkPos chunk = new ChunkPos(base, base);
-    level.getChunk(chunk.x, chunk.z);
+    level.getChunk(Compat.chunkX(chunk), Compat.chunkZ(chunk));
     fillChunk(level, chunk, Blocks.DEEPSLATE.defaultBlockState());
     placeFeature(level, RegionalResourcesFeature.REGIONAL_ORE_KEY, chunk);
     int deepslatePlaced = countInChunk(level, chunk, Blocks.DIAMOND_BLOCK);
@@ -539,7 +540,7 @@ public final class RegionalGameTest implements FabricGameTest {
     config.normalize();
     FEATURE.setConfig(config);
     ChunkPos chunk = new ChunkPos(base, base);
-    level.getChunk(chunk.x, chunk.z);
+    level.getChunk(Compat.chunkX(chunk), Compat.chunkZ(chunk));
     placeFeature(level, RegionalResourcesFeature.REGIONAL_CROP_KEY, chunk);
     int count = countInChunk(level, chunk, Blocks.SWEET_BERRY_BUSH);
     require(
@@ -551,7 +552,7 @@ public final class RegionalGameTest implements FabricGameTest {
         state.getValue(SweetBerryBushBlock.AGE) == 3, "sweet berry bushes are placed fully grown");
     BlockState ground = level.getBlockState(found.below());
     require(
-        ground.is(BlockTags.DIRT) || ground.is(Blocks.FARMLAND),
+        Compat.isSoil(ground) || ground.is(Blocks.FARMLAND),
         "sweet berry bushes sit on dirt or farmland");
   }
 
@@ -591,19 +592,15 @@ public final class RegionalGameTest implements FabricGameTest {
   }
 
   private static int runCommand(ServerLevel level, String command) {
-    try {
-      return level
-          .getServer()
-          .getCommands()
-          .getDispatcher()
-          .execute(command, level.getServer().createCommandSourceStack());
-    } catch (CommandSyntaxException error) {
-      throw new AssertionError(error);
+    var result = TestCompat.runCommand(level.getServer().createCommandSourceStack(), command);
+    if (!result.success()) {
+      throw new AssertionError("command failed: " + command);
     }
+    return result.value();
   }
 
   private static void checkReload(ServerLevel level) {
-    Path path = FabricLoader.getInstance().getConfigDir().resolve(ConfigFile.FILE_NAME);
+    Path path = Platform.get().configDir().resolve(ConfigFile.FILE_NAME);
     Settings previous = FEATURE.config();
     String original = null;
     try {
@@ -658,30 +655,30 @@ public final class RegionalGameTest implements FabricGameTest {
     require(
         expectedBlocks == expectedCount,
         "chunk "
-            + chunk.x
+            + Compat.chunkX(chunk)
             + ","
-            + chunk.z
+            + Compat.chunkZ(chunk)
             + " places "
             + expectedCount
             + " of expected block, found "
             + expectedBlocks);
     require(
         forbiddenBlocks == 0,
-        "chunk " + chunk.x + "," + chunk.z + " has no other resource, found " + forbiddenBlocks);
+        "chunk " + Compat.chunkX(chunk) + "," + Compat.chunkZ(chunk) + " has no other resource, found " + forbiddenBlocks);
   }
 
   private static void placeFeature(
       ServerLevel level, ResourceKey<PlacedFeature> key, ChunkPos chunk) {
     require(
         tryPlaceFeature(level, key, chunk),
-        "placed feature " + key.location() + " placed blocks in " + chunk);
+        "placed feature " + key.identifier() + " placed blocks in " + chunk);
   }
 
   private static boolean tryPlaceFeature(
       ServerLevel level, ResourceKey<PlacedFeature> key, ChunkPos chunk) {
     PlacedFeature feature =
-        level.registryAccess().registryOrThrow(Registries.PLACED_FEATURE).get(key);
-    require(feature != null, "placed feature " + key.location() + " is registered");
+        TestCompat.get(level.registryAccess().lookupOrThrow(Registries.PLACED_FEATURE), key);
+    require(feature != null, "placed feature " + key.identifier() + " is registered");
     BlockPos origin = new BlockPos(chunk.getMinBlockX(), 0, chunk.getMinBlockZ());
     return feature.place(
         level, level.getChunkSource().getGenerator(), RandomSource.create(1L), origin);
@@ -706,7 +703,7 @@ public final class RegionalGameTest implements FabricGameTest {
   }
 
   private static void fillChunk(ServerLevel level, ChunkPos chunk, BlockState state) {
-    level.getChunk(chunk.x, chunk.z);
+    level.getChunk(Compat.chunkX(chunk), Compat.chunkZ(chunk));
     for (int x = 0; x < 16; x++) {
       for (int z = 0; z < 16; z++) {
         for (int y = -63; y <= -61; y++) {

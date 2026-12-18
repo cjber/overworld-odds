@@ -1,0 +1,28 @@
+{
+  "schemaVersion": 1,
+  "id": "overworldodds_test",
+  "version": "1.0.0",
+  "name": "Overworld Odds Game Tests",
+  "environment": "*",
+  "entrypoints": {
+    "fabric-gametest": [
+      "dev.cjber.overworldodds.gametest.fabric.ConfigGameTest",
+      "dev.cjber.overworldodds.gametest.fabric.GhostsGameTest",
+      "dev.cjber.overworldodds.gametest.fabric.ZombieGolemsGameTest",
+      "dev.cjber.overworldodds.gametest.fabric.MythicVillagesGameTest",
+      "dev.cjber.overworldodds.gametest.fabric.RelicGameTest",
+      "dev.cjber.overworldodds.gametest.fabric.VillageWorldgenTests",
+      "dev.cjber.overworldodds.gametest.fabric.RegionalGameTest",
+      "dev.cjber.overworldodds.gametest.fabric.RetrogenGameTest",
+      "dev.cjber.overworldodds.gametest.fabric.FortTemplateTests",
+      "dev.cjber.overworldodds.gametest.fabric.FortWorldgenTests"
+    ]
+  },
+  "mixins": ["overworldodds-test.mixins.json"],
+  "depends": {
+    "overworldodds": "*",
+    "fabricloader": "*",
+    "minecraft": "*",
+    "fabric-api": "*"
+  }
+}

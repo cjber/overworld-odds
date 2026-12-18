@@ -1,0 +1,32 @@
+{
+  "fabric:load_conditions": [
+    {
+      "condition": "overworldodds:feature_enabled",
+      "feature": "mythic_villages"
+    }
+  ],
+  "neoforge:conditions": [
+    {
+      "type": "overworldodds:feature_enabled",
+      "feature": "mythic_villages"
+    }
+  ],
+  "forge:conditions": [
+    {
+      "type": "overworldodds:feature_enabled",
+      "feature": "mythic_villages"
+    }
+  ],
+  "conditions": [
+    {
+      "type": "overworldodds:feature_enabled",
+      "feature": "mythic_villages"
+    }
+  ],
+  "amount": 2,
+  "random_sequence": "overworldodds:trade_set/mythic_villages/norse_level_1",
+  "trades": [
+    "overworldodds:mythic_villages/norse/currency_to_emerald",
+    "overworldodds:mythic_villages/norse/weapon_for_emerald"
+  ]
+}

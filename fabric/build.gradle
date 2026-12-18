@@ -1,0 +1,195 @@
+plugins {
+    id 'dev.architectury.loom' apply false
+    id 'dev.architectury.loom-no-remap' apply false
+    id 'architectury-plugin' apply false
+    id 'com.gradleup.shadow' apply false
+}
+
+def minecraftVersion = stonecutter.current.version
+apply plugin: minecraftVersion == '26.4.1' ? 'dev.architectury.loom-no-remap' : 'dev.architectury.loom'
+apply plugin: 'architectury-plugin'
+apply plugin: 'com.gradleup.shadow'
+def versionProps = new Properties()
+rootProject.file("versions/${minecraftVersion}/gradle.properties").withInputStream { versionProps.load(it) }
+
+group = 'dev.cjber.overworldodds.fabric'
+version = "${rootProject.mod_version}+${minecraftVersion}"
+base {
+    archivesName = 'overworld-odds-fabric'
+}
+
+architectury {
+    fabric()
+}
+
+configurations {
+    common
+    shadowCommon
+    compileClasspath.extendsFrom common
+    runtimeClasspath.extendsFrom common
+    developmentFabric.extendsFrom common
+}
+
+dependencies {
+    minecraft "com.mojang:minecraft:${versionProps.minecraft_version}"
+    if (versionProps.getProperty('mappings', 'mojmap') != 'none') {
+        mappings loom.officialMojangMappings()
+    }
+    if (minecraftVersion == '26.4.1') {
+        implementation "net.fabricmc:fabric-loader:${rootProject.fabric_loader_version}"
+        implementation "net.fabricmc.fabric-api:fabric-api:${versionProps.fabric_api_version}"
+    } else {
+        modImplementation "net.fabricmc:fabric-loader:${rootProject.fabric_loader_version}"
+        modImplementation "net.fabricmc.fabric-api:fabric-api:${versionProps.fabric_api_version}"
+    }
+    testImplementation 'org.junit.jupiter:junit-jupiter:6.1.3'
+    testRuntimeOnly 'org.junit.platform:junit-platform-launcher:6.1.3'
+
+    if (minecraftVersion == '26.4.1') {
+        common(project(path: ":${minecraftVersion}")) { transitive = false }
+        shadowCommon(project(path: ":${minecraftVersion}")) { transitive = false }
+    } else {
+        common(project(path: ":${minecraftVersion}", configuration: 'namedElements')) { transitive = false }
+        shadowCommon(project(path: ":${minecraftVersion}", configuration: 'transformProductionFabric')) { transitive = false }
+    }
+}
+
+if (versionProps.getProperty('legacy_data') == 'true') {
+    apply from: rootProject.file('gradle/legacy_data.gradle')
+}
+
+if (versionProps.getProperty('capture') == 'true') {
+    sourceSets {
+        capture {
+            compileClasspath += sourceSets.main.output + configurations.compileClasspath
+            runtimeClasspath += output + sourceSets.main.output + compileClasspath + configurations.runtimeClasspath
+        }
+    }
+    loom {
+        mods {
+            overworldodds_capture {
+                sourceSet sourceSets.capture
+            }
+        }
+        runs {
+            captureClient {
+                client()
+                name 'Overworld Odds Capture Client'
+                source sourceSets.capture
+                runDir rootProject.file('run').absolutePath
+                programArgs '--username', 'Ember'
+            }
+        }
+    }
+}
+
+def commonProject = rootProject.project(":${minecraftVersion}")
+def commonGametest = stonecutter.current.isActive
+    ? rootProject.file('src/gametest')
+    : commonProject.layout.buildDirectory.dir('generated/stonecutter/gametest').get().asFile
+sourceSets {
+    gametest {
+        java.srcDir new File(commonGametest, 'java')
+        resources.srcDir new File(commonGametest, 'resources')
+        compileClasspath += sourceSets.main.output + configurations.compileClasspath
+        runtimeClasspath += output + sourceSets.main.output + compileClasspath + configurations.runtimeClasspath
+    }
+}
+if (!stonecutter.current.isActive) {
+    tasks.named('compileGametestJava') {
+        dependsOn commonProject.tasks.named('stonecutterGenerateGametest')
+    }
+    tasks.named('processGametestResources') {
+        dependsOn commonProject.tasks.named('stonecutterGenerateGametest')
+    }
+}
+
+
+loom {
+    mods {
+        overworldodds {
+            sourceSet sourceSets.main
+        }
+        overworldodds_gametest {
+            sourceSet sourceSets.gametest
+        }
+    }
+    runs {
+        gameTest {
+            server()
+            name 'Overworld Odds Game Test Server'
+            source sourceSets.gametest
+            runDir layout.buildDirectory.dir('run/gametest').get().asFile.absolutePath
+            property 'fabric-api.gametest', ''
+            property 'fabric-api.gametest.report-file',
+                layout.buildDirectory.file('reports/gametest.xml').get().asFile.absolutePath
+        }
+    }
+}
+
+tasks.withType(JavaExec).configureEach {
+    if (name == 'runGameTest') {
+        if (rootProject.hasProperty('gametestFilter')) {
+            systemProperty 'fabric-api.gametest.filter', rootProject.property('gametestFilter')
+        }
+        doFirst {
+            def runDir = layout.buildDirectory.dir('run/gametest').get().asFile
+            def eula = new File(runDir, 'eula.txt')
+            eula.parentFile.mkdirs()
+            eula.text = 'eula=true\n'
+            def config = new File(runDir, 'config/overworldodds.json')
+            config.parentFile.mkdirs()
+            config.text = '{"regional_resources": {"enabled": true}}\n'
+            delete new File(runDir, 'world')
+        }
+    }
+}
+
+processResources {
+    dependsOn commonProject.tasks.named('processResources')
+    from commonProject.layout.buildDirectory.dir('resources/main')
+    duplicatesStrategy = DuplicatesStrategy.EXCLUDE
+    from(rootProject.file('media/icon-400.png')) {
+        into 'assets/overworldodds'
+        rename { 'icon.png' }
+    }
+    inputs.property 'version', project.version
+    inputs.property 'minecraft_version', versionProps.minecraft_version
+    inputs.property 'java_version', versionProps.java_version
+    filesMatching('fabric.mod.json') {
+        expand version: project.version,
+            minecraft_version: versionProps.minecraft_version,
+            java_version: versionProps.java_version
+    }
+}
+
+tasks.withType(JavaCompile).configureEach {
+    options.release = Integer.parseInt(versionProps.java_version)
+    options.compilerArgs += ['-Xlint:all,-classfile,-processing', '-Werror', '-Xmaxerrs', '300']
+}
+
+test {
+    useJUnitPlatform()
+}
+
+tasks.named('jar') {
+    archiveClassifier = 'dev'
+    from(rootProject.file('LICENSE')) { rename { 'LICENSE_overworld-odds' } }
+}
+
+tasks.named('shadowJar') {
+    duplicatesStrategy = DuplicatesStrategy.EXCLUDE
+    configurations = [project.configurations.shadowCommon]
+    archiveClassifier = tasks.names.contains('remapJar') ? 'dev-shadow' : ''
+    exclude 'architectury.common.json'
+}
+
+if (tasks.names.contains('remapJar')) {
+    tasks.named('remapJar') {
+        input = tasks.named('shadowJar').flatMap { it.archiveFile }
+        archiveClassifier = null
+        dependsOn tasks.named('shadowJar')
+    }
+}
+
+apply from: rootProject.file('gradle/modern.gradle')

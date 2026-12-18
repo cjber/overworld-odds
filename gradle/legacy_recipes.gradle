@@ -1,0 +1,63 @@
+// Converts the shared 1.21.11 resources to the 1.21.1 recipe ingredient and chain block formats.
+import groovy.json.JsonOutput
+import groovy.json.JsonSlurper
+
+def oldIngredient = { value ->
+    if (value instanceof CharSequence) {
+        def text = value.toString()
+        return text.startsWith('#') ? [tag: text.substring(1)] : [item: text]
+    }
+    return value
+}
+
+def convertRecipe
+convertRecipe = { node, String parentKey = '' ->
+    if (node instanceof Map) {
+        if (parentKey == 'key') {
+            node.replaceAll { k, v -> oldIngredient(v) }
+        }
+        node.each { k, v -> convertRecipe(v, k.toString()) }
+    } else if (node instanceof List) {
+        if (parentKey == 'ingredients') {
+            node.replaceAll { oldIngredient(it) }
+        } else {
+            node.each { convertRecipe(it) }
+        }
+    }
+}
+
+def encodeString = { String name -> new String([0, name.length()] as byte[], 'ISO-8859-1') + name }
+
+def converted = tasks.register('legacyResources', Sync) {
+    from(rootProject.file('src/main/resources')) {
+        include 'data/**/recipe/**/*.json'
+        include 'data/**/structure/**/*.nbt'
+    }
+    into layout.buildDirectory.dir('legacy-resources')
+    doLast {
+        def slurper = new JsonSlurper()
+        destinationDir.eachFileRecurse { f ->
+            if (f.name.endsWith('.json')) {
+                def json = slurper.parse(f)
+                convertRecipe(json)
+                f.text = JsonOutput.prettyPrint(JsonOutput.toJson(json)) + '\n'
+            } else if (f.name.endsWith('.nbt')) {
+                def bytes = new java.util.zip.GZIPInputStream(f.newInputStream()).bytes
+                def text = new String(bytes, 'ISO-8859-1')
+                def changed = text.replace(encodeString('minecraft:iron_chain'), encodeString('minecraft:chain'))
+                if (changed != text) {
+                    f.withOutputStream { out ->
+                        new java.util.zip.GZIPOutputStream(out).withCloseable { it.write(changed.getBytes('ISO-8859-1')) }
+                    }
+                }
+            }
+        }
+    }
+}
+
+sourceSets.main.resources.exclude 'data/*/recipe/**'
+sourceSets.main.resources.exclude 'data/*/structure/**/*.nbt'
+
+processResources {
+    from(converted)
+}

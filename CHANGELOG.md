@@ -6,7 +6,7 @@ All notable changes to this project are documented here, in [Keep a Changelog](h
 
 ### Added
 
-- Minecraft 1.20.1 support: a second jar for 1.20.1 on Fabric, built from the same source as the 1.21.1 jar. On 1.20.1 there are no trial chambers to haunt, and the street that leads to a village market has no houses beside it.
+- Forge and NeoForge support, and more Minecraft versions: Fabric and Forge on 1.20.1, and Fabric and NeoForge on 1.21.1, 1.21.11 and 26.4.1, every jar built from the same source. On 1.20.1 there are no trial chambers to haunt, and the street that leads to a village market has no houses beside it.
 - Config file `config/overworldodds.json` with an on/off switch and settings for every feature.
 - Ghosts: a floating ghost mob that drifts through blocks, changes mood, plays harmless pranks, haunts dark structures and can be befriended with treats.
 - Zombie Golems: zombie villager groups raise hostile Zombie Golems, which can be cured and drop an Infected Core that cuts hostile spawns around its carrier.

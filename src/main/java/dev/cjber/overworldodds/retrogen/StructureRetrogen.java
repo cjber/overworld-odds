@@ -1,5 +1,6 @@
 package dev.cjber.overworldodds.retrogen;
 
+import dev.cjber.overworldodds.compat.Compat;
 import it.unimi.dsi.fastutil.longs.LongIterator;
 import java.util.ArrayList;
 import java.util.HashSet;
@@ -14,12 +15,13 @@ import net.minecraft.core.RegistryAccess;
 import net.minecraft.core.SectionPos;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerChunkCache;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.StructureManager;
 import net.minecraft.world.level.biome.Biome;
+import net.minecraft.world.level.biome.Climate;
 import net.minecraft.world.level.chunk.ChunkAccess;
 import net.minecraft.world.level.chunk.ChunkGenerator;
 import net.minecraft.world.level.chunk.ChunkGeneratorStructureState;
@@ -69,7 +71,7 @@ public final class StructureRetrogen {
    */
   public static Result run(
       ServerLevel level,
-      @Nullable ResourceLocation target,
+      @Nullable Identifier target,
       int radius,
       BlockPos center,
       boolean preview,
@@ -79,22 +81,31 @@ public final class StructureRetrogen {
     ChunkGeneratorStructureState structureState = chunkSource.getGeneratorState();
     RandomState randomState = chunkSource.randomState();
     StructureManager structureManager = level.structureManager();
+//? if >=26.4.1 {
+/*    StructureTemplateManager templates = level.getStructureTemplateManager();
+    Climate.Sampler climateSampler =
+        randomState.createClimateSampler(
+            net.minecraft.world.level.levelgen.densityfunction.SamplerContext.builder()
+                .enableCaches()
+                .build());
+*///?} else {
     StructureTemplateManager templates = level.getStructureManager();
+//?}
     RegistryAccess registries = level.registryAccess();
-    Registry<Structure> structureRegistry = registries.registryOrThrow(Registries.STRUCTURE);
+    Registry<Structure> structureRegistry = registries.lookupOrThrow(Registries.STRUCTURE);
     PlacedStructures placed = PlacedStructures.get(level);
     int maxPlacements = settings.placementLimit();
 
     List<SetCandidate> candidates = new ArrayList<>();
     boolean matchedTarget = false;
-    for (StructureSet set : registries.registryOrThrow(Registries.STRUCTURE_SET)) {
+    for (StructureSet set : registries.lookupOrThrow(Registries.STRUCTURE_SET)) {
       List<StructureSet.StructureSelectionEntry> entries = new ArrayList<>();
       Set<Structure> setStructures = new HashSet<>();
       for (StructureSet.StructureSelectionEntry entry : set.structures()) {
         setStructures.add(entry.structure().value());
         ResourceKey<Structure> key = entry.structure().unwrapKey().orElse(null);
         if (key == null) continue;
-        ResourceLocation structureId = key.location();
+        Identifier structureId = key.identifier();
         if (settings.isDisabled(structureId.toString())) continue;
         if (target == null) {
           entries.add(entry);
@@ -119,14 +130,14 @@ public final class StructureRetrogen {
     int overlaps = 0;
     boolean limitReached = false;
     List<String> placedNames = new ArrayList<>();
-    ChunkPos centerChunk = new ChunkPos(center);
+    ChunkPos centerChunk = Compat.chunkPos(center);
 
     scan:
     for (int dx = -radius; dx <= radius; dx++) {
       for (int dz = -radius; dz <= radius; dz++) {
         if (dx * dx + dz * dz > radius * radius) continue;
-        int chunkX = centerChunk.x + dx;
-        int chunkZ = centerChunk.z + dz;
+        int chunkX = Compat.chunkX(centerChunk) + dx;
+        int chunkZ = Compat.chunkZ(centerChunk) + dz;
         ChunkAccess chunk = chunkSource.getChunk(chunkX, chunkZ, ChunkStatus.FULL, false);
         if (chunk == null) {
           unloadedChunks++;
@@ -139,7 +150,7 @@ public final class StructureRetrogen {
           boolean hasExisting = false;
           for (Structure setStructure : candidate.setStructures()) {
             StructureStart existing = chunk.getStartForStructure(setStructure);
-            if (existing != null && existing.isValid()) {
+            if (existing != null && Compat.structureValid(existing)) {
               hasExisting = true;
               break;
             }
@@ -174,7 +185,7 @@ public final class StructureRetrogen {
               continue;
             }
 
-            ResourceLocation structureId = structureKey.location();
+            Identifier structureId = structureKey.identifier();
             String recordKey = PlacedStructures.key(level, structureId, chunkX, chunkZ);
             if (placed.contains(recordKey)) {
               alreadyRecorded++;
@@ -182,7 +193,38 @@ public final class StructureRetrogen {
             }
 
             Predicate<Holder<Biome>> biomePredicate = structure.biomes()::contains;
+//? if >=26.4.1 {
+/*            StructureStart start =
+                structure.generate(
+                    structureEntry,
+                    level.dimension(),
+                    registries,
+                    generator,
+                    generator.getBiomeSource(),
+                    climateSampler,
+                    randomState,
+                    templates,
+                    structureState.getLevelSeed(),
+                    chunkPos,
+                    level,
+                    biomePredicate);
+*///?} else if >=1.21.11 {
             StructureStart start =
+                structure.generate(
+                    structureEntry,
+                    level.dimension(),
+                    registries,
+                    generator,
+                    generator.getBiomeSource(),
+                    randomState,
+                    templates,
+                    structureState.getLevelSeed(),
+                    chunkPos,
+                    0,
+                    level,
+                    biomePredicate);
+//?} else {
+/*            StructureStart start =
                 structure.generate(
                     registries,
                     generator,
@@ -194,7 +236,8 @@ public final class StructureRetrogen {
                     0,
                     level,
                     biomePredicate);
-            if (!start.isValid()) {
+*///?}
+            if (!Compat.structureValid(start)) {
               remaining.remove(index);
               continue;
             }
@@ -213,7 +256,7 @@ public final class StructureRetrogen {
             boolean allLoaded = true;
             for (ChunkPos coveredPos : positions) {
               ChunkAccess covered =
-                  chunkSource.getChunk(coveredPos.x, coveredPos.z, ChunkStatus.FULL, false);
+                  chunkSource.getChunk(Compat.chunkX(coveredPos), Compat.chunkZ(coveredPos), ChunkStatus.FULL, false);
               if (covered == null) {
                 allLoaded = false;
                 break;
@@ -230,11 +273,16 @@ public final class StructureRetrogen {
             }
 
             if (!preview) {
+//? if >=26.4.1 {
+/*              structureManager.setStartForStructure(structure, start, chunk);
+*///?} else {
               structureManager.setStartForStructure(sectionPos, structure, start, chunk);
+//?}
               for (int i = 0; i < positions.size(); i++) {
                 ChunkPos coveredPos = positions.get(i);
-                if (Math.abs(coveredPos.x - chunkX) <= 8 && Math.abs(coveredPos.z - chunkZ) <= 8) {
-                  coveredChunks.get(i).addReferenceForStructure(structure, chunkPos.toLong());
+                if (Math.abs(Compat.chunkX(coveredPos) - chunkX) <= 8
+                    && Math.abs(Compat.chunkZ(coveredPos) - chunkZ) <= 8) {
+                  coveredChunks.get(i).addReferenceForStructure(structure, Compat.packChunkPos(chunkPos));
                 }
               }
 
@@ -249,10 +297,10 @@ public final class StructureRetrogen {
                 BoundingBox chunkBox =
                     new BoundingBox(
                         coveredPos.getMinBlockX(),
-                        level.getMinBuildHeight() + 1,
+                        level.getMinY() + 1,
                         coveredPos.getMinBlockZ(),
                         coveredPos.getMaxBlockX(),
-                        level.getMaxBuildHeight() - 1,
+                        level.getMaxY() - 1,
                         coveredPos.getMaxBlockZ());
                 start.placeInChunk(
                     level, structureManager, generator, placeRandom, chunkBox, coveredPos);
@@ -287,19 +335,21 @@ public final class StructureRetrogen {
       ServerChunkCache chunkSource, List<ChunkAccess> coveredChunks, BoundingBox box) {
     for (ChunkAccess covered : coveredChunks) {
       for (StructureStart existing : covered.getAllStarts().values()) {
-        if (existing.isValid() && existing.getBoundingBox().intersects(box)) return true;
+        if (Compat.structureValid(existing) && existing.getBoundingBox().intersects(box)) return true;
       }
       for (Map.Entry<Structure, it.unimi.dsi.fastutil.longs.LongSet> reference :
           covered.getAllReferences().entrySet()) {
         LongIterator iterator = reference.getValue().longIterator();
         while (iterator.hasNext()) {
-          ChunkPos origin = new ChunkPos(iterator.nextLong());
+          ChunkPos origin = Compat.chunkPos(iterator.nextLong());
           if (origin.equals(covered.getPos())) continue;
           ChunkAccess originChunk =
-              chunkSource.getChunk(origin.x, origin.z, ChunkStatus.FULL, false);
+              chunkSource.getChunk(Compat.chunkX(origin), Compat.chunkZ(origin), ChunkStatus.FULL, false);
           if (originChunk == null) continue;
           StructureStart existing = originChunk.getStartForStructure(reference.getKey());
-          if (existing != null && existing.isValid() && existing.getBoundingBox().intersects(box)) {
+          if (existing != null
+              && Compat.structureValid(existing)
+              && existing.getBoundingBox().intersects(box)) {
             return true;
           }
         }

@@ -5,6 +5,24 @@
       "feature": "zombie_golems"
     }
   ],
+  "neoforge:conditions": [
+    {
+      "type": "overworldodds:feature_enabled",
+      "feature": "zombie_golems"
+    }
+  ],
+  "forge:conditions": [
+    {
+      "type": "overworldodds:feature_enabled",
+      "feature": "zombie_golems"
+    }
+  ],
+  "conditions": [
+    {
+      "type": "overworldodds:feature_enabled",
+      "feature": "zombie_golems"
+    }
+  ],
   "criteria": {
     "kill_golem": {
       "conditions": {

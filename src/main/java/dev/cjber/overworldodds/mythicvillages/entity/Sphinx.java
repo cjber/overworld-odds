@@ -10,6 +10,7 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.monster.Monster;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.Level;
 
 /** The Egyptian guardian: its touch saps the strength of those who fail its riddle. */
@@ -32,7 +33,17 @@ public class Sphinx extends AbstractMythicCreature {
     return Culture.EGYPTIAN;
   }
 
+//? if >=1.21.11 {
   @Override
+  public boolean doHurtTarget(ServerLevel level, Entity target) {
+    boolean hit = super.doHurtTarget(level, target);
+    if (hit && target instanceof LivingEntity living) {
+      living.addEffect(new MobEffectInstance(MobEffects.WEAKNESS, 100, 0), this);
+    }
+    return hit;
+  }
+//?} else {
+/*  @Override
   public boolean doHurtTarget(Entity target) {
     boolean hit = super.doHurtTarget(target);
     if (hit && target instanceof LivingEntity living) {
@@ -40,4 +51,5 @@ public class Sphinx extends AbstractMythicCreature {
     }
     return hit;
   }
+*///?}
 }

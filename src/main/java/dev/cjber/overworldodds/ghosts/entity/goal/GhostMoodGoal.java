@@ -1,5 +1,6 @@
 package dev.cjber.overworldodds.ghosts.entity.goal;
 
+import dev.cjber.overworldodds.compat.Compat;
 import dev.cjber.overworldodds.ghosts.PhaseGhostFeature;
 import dev.cjber.overworldodds.ghosts.entity.PhaseGhost;
 import net.minecraft.core.BlockPos;
@@ -139,7 +140,7 @@ public class GhostMoodGoal extends Goal {
   private void tickShy(ServerLevel level, LivingEntity target) {
     if (target != null && this.ghost.distanceToSqr(target) < 144.0) {
       BlockPos ghostPos = this.ghost.blockPosition();
-      if (level.getBlockState(ghostPos).isSolidRender(level, ghostPos)) {
+      if (Compat.solidRender(level.getBlockState(ghostPos), level, ghostPos)) {
         this.ghost
             .getMoveControl()
             .setWantedPosition(this.ghost.getX(), this.ghost.getY(), this.ghost.getZ(), 0.0);
@@ -148,7 +149,7 @@ public class GhostMoodGoal extends Goal {
       }
       if (this.hideSpot == null
           || this.hideSpotCooldown == 0
-          || !level.getBlockState(this.hideSpot).isSolidRender(level, this.hideSpot)) {
+          || !Compat.solidRender(level.getBlockState(this.hideSpot), level, this.hideSpot)) {
         this.hideSpot = this.findHideSpot(level, ghostPos, target.blockPosition());
         this.hideSpotCooldown = 20;
       }
@@ -178,7 +179,7 @@ public class GhostMoodGoal extends Goal {
     double bestScore = Double.MAX_VALUE;
     for (BlockPos pos : BlockPos.betweenClosed(from.offset(-5, -3, -5), from.offset(5, 3, 5))) {
       BlockState state = level.getBlockState(pos);
-      if (!state.isSolidRender(level, pos)) {
+      if (!Compat.solidRender(state, level, pos)) {
         continue;
       }
       Vec3 offset = Vec3.atCenterOf(pos).subtract(Vec3.atCenterOf(from));
@@ -250,8 +251,8 @@ public class GhostMoodGoal extends Goal {
       double dx = random.nextDouble() * 16.0 - 8.0;
       double dy = random.nextDouble() * 4.0 - 2.0;
       double dz = random.nextDouble() * 16.0 - 8.0;
-      double minY = this.ghost.level().getMinBuildHeight() + 2.0;
-      double maxY = this.ghost.level().getMaxBuildHeight() - 3.0;
+      double minY = this.ghost.level().getMinY() + 2.0;
+      double maxY = this.ghost.level().getMaxY() - 3.0;
       double targetY = Mth.clamp(this.ghost.getY() + dy, minY, maxY);
       this.wanderTarget = new Vec3(this.ghost.getX() + dx, targetY, this.ghost.getZ() + dz);
     }

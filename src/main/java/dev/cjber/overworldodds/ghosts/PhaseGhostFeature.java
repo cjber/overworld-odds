@@ -6,7 +6,7 @@ import dev.cjber.overworldodds.ghosts.entity.ModEntities;
 import dev.cjber.overworldodds.ghosts.entity.PhaseGhost;
 import dev.cjber.overworldodds.ghosts.item.ModItems;
 import dev.cjber.overworldodds.ghosts.world.ModSpawns;
-import net.fabricmc.fabric.api.object.builder.v1.entity.FabricDefaultAttributeRegistry;
+import dev.cjber.overworldodds.platform.Platform;
 
 /**
  * The Ghost mob: drifts through blocks, plays harmless pranks by mood and can be befriended. The
@@ -42,7 +42,7 @@ public final class PhaseGhostFeature extends Feature<Settings> {
   public void register() {
     ModEntities.register();
     ModItems.register();
-    FabricDefaultAttributeRegistry.register(ModEntities.GHOST, PhaseGhost.createAttributes());
+    Platform.get().registerAttributes(() -> ModEntities.GHOST, PhaseGhost::createAttributes);
   }
 
   @Override

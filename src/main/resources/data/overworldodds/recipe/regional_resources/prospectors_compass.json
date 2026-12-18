@@ -5,6 +5,24 @@
       "feature": "regional_resources"
     }
   ],
+  "neoforge:conditions": [
+    {
+      "type": "overworldodds:feature_enabled",
+      "feature": "regional_resources"
+    }
+  ],
+  "forge:conditions": [
+    {
+      "type": "overworldodds:feature_enabled",
+      "feature": "regional_resources"
+    }
+  ],
+  "conditions": [
+    {
+      "type": "overworldodds:feature_enabled",
+      "feature": "regional_resources"
+    }
+  ],
   "type": "minecraft:crafting_shaped",
   "category": "equipment",
   "pattern": [
@@ -13,12 +31,8 @@
     " C "
   ],
   "key": {
-    "C": {
-      "item": "minecraft:copper_ingot"
-    },
-    "K": {
-      "item": "minecraft:compass"
-    }
+    "C": "minecraft:copper_ingot",
+    "K": "minecraft:compass"
   },
   "result": {
     "id": "overworldodds:prospectors_compass",

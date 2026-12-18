@@ -1,5 +1,7 @@
 package dev.cjber.overworldodds.regionalresources.item;
 
+import dev.cjber.overworldodds.compat.Compat;
+import dev.cjber.overworldodds.compat.InteractionCompat;
 import dev.cjber.overworldodds.regionalresources.RegionalResourcesFeature;
 import dev.cjber.overworldodds.regionalresources.ResourceConfig;
 import dev.cjber.overworldodds.regionalresources.world.RegionSearch;
@@ -15,20 +17,31 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
-import net.minecraft.world.InteractionResultHolder;
+//? if >=1.21.11 {
+import net.minecraft.world.InteractionResult;
+//?} else {
+/*import net.minecraft.world.InteractionResultHolder;
+*///?}
 import net.minecraft.world.entity.Entity;
-import net.minecraft.world.entity.player.Inventory;
+//? if >=1.21.11 {
+import net.minecraft.world.entity.EquipmentSlot;
+//?} else {
+/*import net.minecraft.world.entity.player.Inventory;
+*///?}
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.TooltipFlag;
+//? if >=1.21.11 {
+import net.minecraft.world.item.component.TooltipDisplay;
+import java.util.function.Consumer;
+//?}
 //? if >=1.21 {
 import net.minecraft.world.item.component.CustomData;
 //?} else {
 /*
 *///?}
 import net.minecraft.world.level.Level;
-import org.joml.Vector3f;
 
 /**
  * Finds the nearest region locked to a chosen resource. Sneak and use to pick the resource, use to
@@ -41,7 +54,7 @@ public final class ProspectorsCompassItem extends Item {
   private static final int BORDER_REACH = 24;
   private static final int BORDER_HALF_LENGTH = 16;
   private static final DustParticleOptions BORDER_PARTICLE =
-      new DustParticleOptions(new Vector3f(0.95f, 0.7f, 0.2f), 1.2f);
+      Compat.dust(0.95f, 0.7f, 0.2f, 1.2f);
 
   public ProspectorsCompassItem(Properties properties) {
     super(properties);
@@ -49,10 +62,13 @@ public final class ProspectorsCompassItem extends Item {
 
   /** The resource id the compass is tuned to, or an empty string. */
   public static String target(ItemStack stack) {
-//? if >=1.21 {
+//? if >=1.21.11 {
     CustomData data = stack.get(DataComponents.CUSTOM_DATA);
+    return data == null ? "" : data.copyTag().getString(TARGET_KEY).orElse("");
+//?} else if >=1.21 {
+/*    CustomData data = stack.get(DataComponents.CUSTOM_DATA);
     return data == null ? "" : data.copyTag().getString(TARGET_KEY);
-//?} else {
+*///?} else {
 /*    return stack.hasTag() ? stack.getTag().getString(TARGET_KEY) : "";
 *///?}
   }
@@ -79,16 +95,33 @@ public final class ProspectorsCompassItem extends Item {
     return available.get((current + 1) % available.size());
   }
 
+//? if >=1.21.11 {
   @Override
+  public InteractionResult use(Level level, Player player, InteractionHand hand) {
+    activate(level, player, hand);
+    return InteractionCompat.sidedSuccess(level.isClientSide());
+  }
+//?} else {
+/*  @Override
   public InteractionResultHolder<ItemStack> use(Level level, Player player, InteractionHand hand) {
+    ItemStack stack = player.getItemInHand(hand);
+    activate(level, player, hand);
+    return InteractionResultHolder.sidedSuccess(stack, level.isClientSide());
+  }
+*///?}
+
+  private void activate(Level level, Player player, InteractionHand hand) {
     ItemStack stack = player.getItemInHand(hand);
     if (RegionalResourcesFeature.INSTANCE.enabled()
         && level instanceof ServerLevel serverLevel
         && player instanceof ServerPlayer serverPlayer) {
       prospect(serverLevel, serverPlayer, stack);
-      serverPlayer.getCooldowns().addCooldown(this, COOLDOWN_TICKS);
+//? if >=1.21.11 {
+      serverPlayer.getCooldowns().addCooldown(stack, COOLDOWN_TICKS);
+//?} else {
+/*      serverPlayer.getCooldowns().addCooldown(this, COOLDOWN_TICKS);
+*///?}
     }
-    return InteractionResultHolder.sidedSuccess(stack, level.isClientSide);
   }
 
   private static void prospect(ServerLevel level, ServerPlayer player, ItemStack stack) {
@@ -147,10 +180,25 @@ public final class ProspectorsCompassItem extends Item {
   }
 
   private static void message(ServerPlayer player, Component text) {
-    player.displayClientMessage(text, true);
+    Compat.sendMessage(player, text, true);
   }
 
+//? if >=1.21.11 {
   @Override
+  public void inventoryTick(
+      ItemStack stack, ServerLevel level, Entity entity, EquipmentSlot slot) {
+    if (!(entity instanceof ServerPlayer player)
+        || !RegionalResourcesFeature.INSTANCE.enabled()
+        || (slot != EquipmentSlot.OFFHAND
+            && !(slot == EquipmentSlot.MAINHAND && player.getMainHandItem() == stack))) {
+      return;
+    }
+    if (level.getGameTime() % BORDER_PERIOD_TICKS == 0) {
+      drawBorders(level, player, RegionalResourcesFeature.INSTANCE.config().regionChunks);
+    }
+  }
+//?} else {
+/*  @Override
   public void inventoryTick(
       ItemStack stack, Level level, Entity entity, int slotId, boolean isSelected) {
     if (RegionalResourcesFeature.INSTANCE.enabled()
@@ -161,6 +209,7 @@ public final class ProspectorsCompassItem extends Item {
       drawBorders(serverLevel, player, RegionalResourcesFeature.INSTANCE.config().regionChunks);
     }
   }
+*///?}
 
   /** Dust along the edges of the player's region that are within reach. */
   private static void drawBorders(ServerLevel level, ServerPlayer player, int regionChunks) {
@@ -191,22 +240,45 @@ public final class ProspectorsCompassItem extends Item {
 
   private static void borderColumn(ServerLevel level, ServerPlayer player, double x, double z) {
     for (int dy = -2; dy <= 4; dy += 2) {
+//? if >=1.21.11 {
       level.sendParticles(
+          player, BORDER_PARTICLE, false, true, x, player.getY() + dy, z, 1, 0.0, 0.0, 0.0, 0.0);
+//?} else {
+/*      level.sendParticles(
           player, BORDER_PARTICLE, false, x, player.getY() + dy, z, 1, 0.0, 0.0, 0.0, 0.0);
+*///?}
     }
   }
 
-  @Override
-  public void appendHoverText(
-//? if >=1.21 {
-      ItemStack stack, TooltipContext context, List<Component> tooltip, TooltipFlag flag) {
-//?} else {
-/*      ItemStack stack, Level level, List<Component> tooltip, TooltipFlag flag) {
-*///?}
+  private static Component tooltipText(ItemStack stack) {
     String id = target(stack);
-    tooltip.add(
-        id.isEmpty()
-            ? Component.translatable("item.overworldodds.prospectors_compass.untuned")
-            : Component.translatable("item.overworldodds.prospectors_compass.tooltip", id));
+    return id.isEmpty()
+        ? Component.translatable("item.overworldodds.prospectors_compass.untuned")
+        : Component.translatable("item.overworldodds.prospectors_compass.tooltip", id);
   }
+
+//? if >=1.21.11 {
+  @Override
+  @SuppressWarnings("deprecation")
+  public void appendHoverText(
+      ItemStack stack,
+      TooltipContext context,
+      TooltipDisplay display,
+      Consumer<Component> tooltip,
+      TooltipFlag flag) {
+    tooltip.accept(tooltipText(stack));
+  }
+//?} else if >=1.21 {
+/*  @Override
+  public void appendHoverText(
+      ItemStack stack, TooltipContext context, List<Component> tooltip, TooltipFlag flag) {
+    tooltip.add(tooltipText(stack));
+  }
+*///?} else {
+/*  @Override
+  public void appendHoverText(
+      ItemStack stack, Level level, List<Component> tooltip, TooltipFlag flag) {
+    tooltip.add(tooltipText(stack));
+  }
+*///?}
 }

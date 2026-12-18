@@ -373,7 +373,7 @@ class Piece:
                 if above > top:
                     raise ValueError(f"hanging lantern at {x},{y},{z} has nothing above it")
                 for chain in range(y + 1, above):
-                    self.set(x, chain, z, "chain[axis=y]")
+                    self.set(x, chain, z, "iron_chain[axis=y]")
 
     def _check(self):
         """Fails on the mistakes that are easy to make and hard to see in a picture."""

@@ -1,5 +1,7 @@
 package dev.cjber.overworldodds.mythicvillages.item;
 
+import dev.cjber.overworldodds.compat.Compat;
+import dev.cjber.overworldodds.compat.InteractionCompat;
 import dev.cjber.overworldodds.mythicvillages.MythicVillagesFeature;
 import dev.cjber.overworldodds.mythicvillages.culture.Culture;
 import java.util.List;
@@ -9,7 +11,11 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.InteractionHand;
-import net.minecraft.world.InteractionResultHolder;
+//? if >=1.21.11 {
+import net.minecraft.world.InteractionResult;
+//?} else {
+/*import net.minecraft.world.InteractionResultHolder;
+*///?}
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
@@ -18,6 +24,10 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.TooltipFlag;
+//? if >=1.21.11 {
+import net.minecraft.world.item.component.TooltipDisplay;
+import java.util.function.Consumer;
+//?}
 import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.AABB;
@@ -44,11 +54,41 @@ public final class RelicItem extends Item {
     return culture;
   }
 
+  private enum Outcome {
+    PASS,
+    FAIL,
+    SUCCESS
+  }
+
+//? if >=1.21.11 {
   @Override
+  public InteractionResult use(Level level, Player player, InteractionHand hand) {
+    return switch (useRelic(level, player, hand)) {
+      case PASS -> InteractionResult.PASS;
+      case FAIL -> InteractionResult.FAIL;
+      case SUCCESS -> InteractionCompat.sidedSuccess(level.isClientSide());
+    };
+  }
+//?} else {
+/*  @Override
   public InteractionResultHolder<ItemStack> use(Level level, Player player, InteractionHand hand) {
     ItemStack stack = player.getItemInHand(hand);
-    if (!MythicVillagesFeature.INSTANCE.enabled() || player.getCooldowns().isOnCooldown(this)) {
-      return InteractionResultHolder.pass(stack);
+    return switch (useRelic(level, player, hand)) {
+      case PASS -> InteractionResultHolder.pass(stack);
+      case FAIL -> InteractionResultHolder.fail(stack);
+      case SUCCESS -> InteractionResultHolder.sidedSuccess(stack, level.isClientSide());
+    };
+  }
+*///?}
+
+  private Outcome useRelic(Level level, Player player, InteractionHand hand) {
+    ItemStack stack = player.getItemInHand(hand);
+//? if >=1.21.11 {
+    if (!MythicVillagesFeature.INSTANCE.enabled() || player.getCooldowns().isOnCooldown(stack)) {
+//?} else {
+/*    if (!MythicVillagesFeature.INSTANCE.enabled() || player.getCooldowns().isOnCooldown(this)) {
+*///?}
+      return Outcome.PASS;
     }
     if (level instanceof ServerLevel server) {
       boolean used =
@@ -59,18 +99,24 @@ public final class RelicItem extends Item {
             case JAPANESE -> blink(server, player);
           };
       if (!used) {
-        return InteractionResultHolder.fail(stack);
+        return Outcome.FAIL;
       }
-      player
+//? if >=1.21.11 {
+      player.getCooldowns().addCooldown(stack, MythicVillagesFeature.settings().relicCooldownTicks());
+//?} else {
+/*      player
           .getCooldowns()
           .addCooldown(this, MythicVillagesFeature.settings().relicCooldownTicks());
-//? if >=1.21 {
-      stack.hurtAndBreak(1, player, LivingEntity.getSlotForHand(hand));
-//?} else {
+*///?}
+//? if >=1.21.11 {
+      stack.hurtAndBreak(1, player, hand);
+//?} else if >=1.21 {
+/*      stack.hurtAndBreak(1, player, LivingEntity.getSlotForHand(hand));
+*///?} else {
 /*      stack.hurtAndBreak(1, player, broken -> broken.broadcastBreakEvent(hand));
 *///?}
     }
-    return InteractionResultHolder.sidedSuccess(stack, level.isClientSide());
+    return Outcome.SUCCESS;
   }
 
   /** Dashes along the horizontal look direction, hurting and knocking back mobs on the way. */
@@ -87,8 +133,8 @@ public final class RelicItem extends Item {
     DamageSource source = level.damageSources().playerAttack(player);
     for (LivingEntity target :
         level.getEntitiesOfClass(LivingEntity.class, path, e -> e != player && e.isAlive())) {
-      target.hurt(source, CHARGE_DAMAGE);
-      target.knockback(1.2, -dir.x, -dir.z);
+      Compat.hurt(level, target, source, CHARGE_DAMAGE);
+      Compat.knockback(target, 1.2, -dir.x, -dir.z, source, CHARGE_DAMAGE);
     }
     player.setDeltaMovement(dir.x * 1.8, 0.25, dir.z * 1.8);
     player.hurtMarked = true;
@@ -101,15 +147,24 @@ public final class RelicItem extends Item {
 
   /** Strength and Speed for a while, paid for in food. */
   private static boolean fury(Player player) {
-    player.addEffect(new MobEffectInstance(MobEffects.DAMAGE_BOOST, EFFECT_TICKS, 0));
-    player.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SPEED, EFFECT_TICKS, 0));
+    player.addEffect(new MobEffectInstance(MobEffects.STRENGTH, EFFECT_TICKS, 0));
+    player.addEffect(new MobEffectInstance(MobEffects.SPEED, EFFECT_TICKS, 0));
     player
         .getFoodData()
         .setFoodLevel(Math.max(0, player.getFoodData().getFoodLevel() - FURY_FOOD_COST));
     player
         .level()
         .playSound(
-            null, player.blockPosition(), SoundEvents.WOLF_GROWL, SoundSource.PLAYERS, 1.0f, 0.7f);
+            null,
+            player.blockPosition(),
+//? if >=1.21.11 {
+            SoundEvents.RAVAGER_AMBIENT,
+//?} else {
+/*            SoundEvents.WOLF_GROWL,
+*///?}
+            SoundSource.PLAYERS,
+            1.0f,
+            0.7f);
     return true;
   }
 
@@ -185,15 +240,33 @@ public final class RelicItem extends Item {
     return false;
   }
 
-  @Override
-  public void appendHoverText(
-//? if >=1.21 {
-      ItemStack stack, TooltipContext context, List<Component> tooltip, TooltipFlag flag) {
-//?} else {
-/*      ItemStack stack, Level level, List<Component> tooltip, TooltipFlag flag) {
-*///?}
-    tooltip.add(
-        Component.translatable("item.overworldodds." + culture.relicItem() + ".tooltip")
-            .withStyle(net.minecraft.ChatFormatting.GRAY));
+  private Component tooltipText() {
+    return Component.translatable("item.overworldodds." + culture.relicItem() + ".tooltip")
+        .withStyle(net.minecraft.ChatFormatting.GRAY);
   }
+
+//? if >=1.21.11 {
+  @Override
+  @SuppressWarnings("deprecation")
+  public void appendHoverText(
+      ItemStack stack,
+      TooltipContext context,
+      TooltipDisplay display,
+      Consumer<Component> tooltip,
+      TooltipFlag flag) {
+    tooltip.accept(tooltipText());
+  }
+//?} else if >=1.21 {
+/*  @Override
+  public void appendHoverText(
+      ItemStack stack, TooltipContext context, List<Component> tooltip, TooltipFlag flag) {
+    tooltip.add(tooltipText());
+  }
+*///?} else {
+/*  @Override
+  public void appendHoverText(
+      ItemStack stack, Level level, List<Component> tooltip, TooltipFlag flag) {
+    tooltip.add(tooltipText());
+  }
+*///?}
 }

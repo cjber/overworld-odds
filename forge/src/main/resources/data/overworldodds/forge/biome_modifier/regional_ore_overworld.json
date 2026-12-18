@@ -1,0 +1,9 @@
+{
+  "type": "overworldodds:config",
+  "biomes": "#minecraft:is_overworld",
+  "goal": "features",
+  "features": [
+    "overworldodds:regional_ore"
+  ],
+  "step": "underground_ores"
+}

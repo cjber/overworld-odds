@@ -5,6 +5,24 @@
       "feature": "mythic_villages"
     }
   ],
+  "neoforge:conditions": [
+    {
+      "type": "overworldodds:feature_enabled",
+      "feature": "mythic_villages"
+    }
+  ],
+  "forge:conditions": [
+    {
+      "type": "overworldodds:feature_enabled",
+      "feature": "mythic_villages"
+    }
+  ],
+  "conditions": [
+    {
+      "type": "overworldodds:feature_enabled",
+      "feature": "mythic_villages"
+    }
+  ],
   "type": "minecraft:crafting_shaped",
   "category": "equipment",
   "pattern": [
@@ -13,15 +31,9 @@
     " G "
   ],
   "key": {
-    "C": {
-      "item": "overworldodds:koban"
-    },
-    "T": {
-      "item": "overworldodds:kitsune_tail"
-    },
-    "G": {
-      "item": "minecraft:gold_ingot"
-    }
+    "C": "overworldodds:koban",
+    "T": "overworldodds:kitsune_tail",
+    "G": "minecraft:gold_ingot"
   },
   "result": {
     "count": 1,

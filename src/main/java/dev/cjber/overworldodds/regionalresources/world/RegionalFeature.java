@@ -1,6 +1,8 @@
 package dev.cjber.overworldodds.regionalresources.world;
 
+import com.mojang.serialization.MapCodec;
 import dev.cjber.overworldodds.OverworldOdds;
+import dev.cjber.overworldodds.compat.Compat;
 import dev.cjber.overworldodds.regionalresources.RegionalResourcesFeature;
 import dev.cjber.overworldodds.regionalresources.ResourceConfig;
 import dev.cjber.overworldodds.regionalresources.Settings;
@@ -12,7 +14,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.tags.TagKey;
 import net.minecraft.util.RandomSource;
@@ -21,17 +23,28 @@ import net.minecraft.world.level.WorldGenLevel;
 import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
+//? if >=26.4.1 {
+/*import net.minecraft.world.level.block.FarmlandBlock;
+*///?} else {
 import net.minecraft.world.level.block.FarmBlock;
+//?}
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.IntegerProperty;
 import net.minecraft.world.level.block.state.properties.Property;
+import net.minecraft.world.level.chunk.ChunkGenerator;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.level.levelgen.feature.Feature;
+//? if <26.4.1 {
 import net.minecraft.world.level.levelgen.feature.FeaturePlaceContext;
 import net.minecraft.world.level.levelgen.feature.configurations.NoneFeatureConfiguration;
+//?}
 
 /** Places the one resource locked to the current chunk's region. */
+//? if >=26.4.1 {
+/*public final class RegionalFeature implements Feature {
+*///?} else {
 public final class RegionalFeature extends Feature<NoneFeatureConfiguration> {
+//?}
   public enum Kind {
     ORE,
     CROP
@@ -41,6 +54,23 @@ public final class RegionalFeature extends Feature<NoneFeatureConfiguration> {
 
   private final Kind kind;
 
+//? if >=26.4.1 {
+/*  public RegionalFeature(Kind kind) {
+    this.kind = kind;
+  }
+
+  @Override
+  public MapCodec<? extends Feature> codec() {
+    return MapCodec.unit(this);
+  }
+
+  @Override
+  public boolean place(
+      WorldGenLevel level, ChunkGenerator generator, RandomSource random, BlockPos origin) {
+    return RegionalResourcesFeature.INSTANCE.enabled()
+        && placeChunk(level, ChunkPos.containing(origin));
+  }
+*///?} else {
   public RegionalFeature(Kind kind) {
     super(NoneFeatureConfiguration.CODEC);
     this.kind = kind;
@@ -49,8 +79,9 @@ public final class RegionalFeature extends Feature<NoneFeatureConfiguration> {
   @Override
   public boolean place(FeaturePlaceContext<NoneFeatureConfiguration> context) {
     return RegionalResourcesFeature.INSTANCE.enabled()
-        && placeChunk(context.level(), new ChunkPos(context.origin()));
+        && placeChunk(context.level(), Compat.chunkPos(context.origin()));
   }
+//?}
 
   private boolean placeChunk(WorldGenLevel level, ChunkPos chunk) {
     Settings config = RegionalResourcesFeature.INSTANCE.config();
@@ -110,8 +141,8 @@ public final class RegionalFeature extends Feature<NoneFeatureConfiguration> {
     int maxX = chunk.getMaxBlockX();
     int minZ = chunk.getMinBlockZ();
     int maxZ = chunk.getMaxBlockZ();
-    int minY = Math.max(resource.minY, level.getMinBuildHeight());
-    int maxY = Math.min(resource.maxY, level.getMinBuildHeight() + level.getHeight() - 1);
+    int minY = Math.max(resource.minY, level.getMinY());
+    int maxY = Math.min(resource.maxY, level.getMinY() + level.getHeight() - 1);
     if (minY > maxY) {
       return false;
     }
@@ -120,7 +151,7 @@ public final class RegionalFeature extends Feature<NoneFeatureConfiguration> {
       RandomSource random =
           RandomSource.create(
               RegionMath.randomSeed(
-                  level.getSeed(), salt, chunk.x, chunk.z, resource.id, "ore-" + cluster));
+                  level.getSeed(), salt, Compat.chunkX(chunk), Compat.chunkZ(chunk), resource.id, "ore-" + cluster));
       int radius = Math.max(1, (int) Math.ceil(Math.cbrt(resource.clusterSize)));
       int radiusY = Math.max(1, (radius + 1) / 2);
       int horizontalMargin = Math.min(radius, 7);
@@ -187,7 +218,7 @@ public final class RegionalFeature extends Feature<NoneFeatureConfiguration> {
       RandomSource random =
           RandomSource.create(
               RegionMath.randomSeed(
-                  level.getSeed(), salt, chunk.x, chunk.z, resource.id, "crop-" + cluster));
+                  level.getSeed(), salt, Compat.chunkX(chunk), Compat.chunkZ(chunk), resource.id, "crop-" + cluster));
       int centerX = minX + random.nextInt(16);
       int centerZ = minZ + random.nextInt(16);
       int radius = Math.max(1, (int) Math.ceil(Math.sqrt(resource.clusterSize)));
@@ -207,7 +238,7 @@ public final class RegionalFeature extends Feature<NoneFeatureConfiguration> {
           continue;
         }
         int y = level.getHeight(Heightmap.Types.WORLD_SURFACE_WG, x, z);
-        if (y <= level.getMinBuildHeight() || y >= level.getMinBuildHeight() + level.getHeight()) {
+        if (y <= level.getMinY() || y >= level.getMinY() + level.getHeight()) {
           continue;
         }
         BlockPos pos = new BlockPos(x, y, z);
@@ -216,7 +247,7 @@ public final class RegionalFeature extends Feature<NoneFeatureConfiguration> {
         }
         BlockPos below = pos.below();
         BlockState ground = level.getBlockState(below);
-        if (!ground.is(BlockTags.DIRT)) {
+        if (!Compat.isSoil(ground)) {
           continue;
         }
         BlockState target = agedCrop;
@@ -264,12 +295,12 @@ public final class RegionalFeature extends Feature<NoneFeatureConfiguration> {
         continue;
       }
       if (filter.startsWith("#")) {
-        ResourceLocation location = ResourceLocation.tryParse(filter.substring(1));
+        Identifier location = Identifier.tryParse(filter.substring(1));
         if (location != null && biome.is(TagKey.create(Registries.BIOME, location))) {
           return true;
         }
       } else {
-        ResourceLocation location = ResourceLocation.tryParse(filter);
+        Identifier location = Identifier.tryParse(filter);
         if (location != null && biome.is(location)) {
           return true;
         }
@@ -282,7 +313,7 @@ public final class RegionalFeature extends Feature<NoneFeatureConfiguration> {
     if (blockId == null || blockId.isBlank()) {
       return null;
     }
-    ResourceLocation location = ResourceLocation.tryParse(blockId.trim());
+    Identifier location = Identifier.tryParse(blockId.trim());
     if (location == null) {
       return null;
     }

@@ -1,5 +1,6 @@
 package dev.cjber.overworldodds.gametest.mythicvillages;
 
+import dev.cjber.overworldodds.compat.Compat;
 import dev.cjber.overworldodds.OverworldOdds;
 import dev.cjber.overworldodds.gametest.FeatureSwitch;
 import dev.cjber.overworldodds.gametest.TestCompat;
@@ -18,15 +19,13 @@ import java.util.EnumSet;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
-import net.fabricmc.fabric.api.gametest.v1.FabricGameTest;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
-import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.effect.MobEffects;
@@ -35,10 +34,10 @@ import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.ai.village.poi.PoiType;
-import net.minecraft.world.entity.animal.IronGolem;
+import net.minecraft.world.entity.animal.golem.IronGolem;
 import net.minecraft.world.entity.item.ItemEntity;
-import net.minecraft.world.entity.npc.Villager;
-import net.minecraft.world.entity.npc.VillagerProfession;
+import net.minecraft.world.entity.npc.villager.Villager;
+import net.minecraft.world.entity.npc.villager.VillagerProfession;
 import net.minecraft.world.flag.FeatureFlags;
 import net.minecraft.world.item.CreativeModeTab;
 import net.minecraft.world.item.Item;
@@ -51,10 +50,10 @@ import net.minecraft.world.level.storage.loot.LootTable;
 import net.minecraft.world.phys.AABB;
 
 /** Server-side game tests for every culture's village, trades, items and mythic creature. */
-public final class MythicVillagesGameTest implements FabricGameTest {
+public final class MythicVillagesGameTest {
   public MythicVillagesGameTest() {}
 
-  @GameTest(template = FabricGameTest.EMPTY_STRUCTURE, batch = "mythic_villages_content")
+  @SuppressWarnings("deprecation")
   public static void allCulturesHaveDistinctRegisteredContent(GameTestHelper helper) {
     ServerLevel level = helper.getLevel();
     Set<Item> currencies = new HashSet<>();
@@ -68,7 +67,7 @@ public final class MythicVillagesGameTest implements FabricGameTest {
       weapons.add(weapon);
       trophies.add(trophy);
       for (Item item : List.of(currency, weapon, trophy, ModItems.spawnEgg(culture))) {
-        ResourceLocation id = BuiltInRegistries.ITEM.getKey(item);
+        Identifier id = BuiltInRegistries.ITEM.getKey(item);
         assertTrue(
             id.getNamespace().equals("overworldodds"),
             culture + " item is not in the mod namespace: " + id);
@@ -85,7 +84,7 @@ public final class MythicVillagesGameTest implements FabricGameTest {
       assertTrue(
           level
               .registryAccess()
-              .registryOrThrow(Registries.POINT_OF_INTEREST_TYPE)
+              .lookupOrThrow(Registries.POINT_OF_INTEREST_TYPE)
               .containsKey(poiKey),
           culture + " stall has no point of interest type");
       VillagerProfession profession = ModProfessions.profession(culture);
@@ -96,7 +95,7 @@ public final class MythicVillagesGameTest implements FabricGameTest {
               .equals(OverworldOdds.id(culture.id())),
           culture + " profession is not registered under its culture id");
 
-      Entity spawned = ModEntities.creature(culture).create(level);
+      Entity spawned = Compat.create(ModEntities.creature(culture), level);
       assertTrue(
           spawned instanceof AbstractMythicCreature creature && creature.culture() == culture,
           culture + " mythic creature has the wrong type");
@@ -119,7 +118,7 @@ public final class MythicVillagesGameTest implements FabricGameTest {
             culture + " creature damage does not use the config multiplier");
       }
       assertTrue(
-          TestCompat.eggType(ModItems.spawnEgg(culture)) == ModEntities.creature(culture),
+          TestCompat.eggMatches(ModItems.spawnEgg(culture), ModEntities.creature(culture)),
           culture + " spawn egg does not spawn its creature");
 
       List<MerchantOffer> noviceOffers = offersAtLevel(level, profession, 1);
@@ -154,12 +153,12 @@ public final class MythicVillagesGameTest implements FabricGameTest {
           1,
           culture + " does not sell its trophy for fourteen emeralds");
 
-      ResourceLocation stallRecipe = MythicVillagesFeature.data(culture.stallId());
-      ResourceLocation weaponRecipe = MythicVillagesFeature.data(culture.weaponItem());
+      Identifier stallRecipe = MythicVillagesFeature.data(culture.stallId());
+      Identifier weaponRecipe = MythicVillagesFeature.data(culture.weaponItem());
       assertRecipe(level, stallRecipe, ModBlocks.stall(culture).asItem());
       assertRecipe(level, weaponRecipe, weapon);
 
-      ResourceLocation lootTable = MythicVillagesFeature.data("chests/" + culture.id());
+      Identifier lootTable = MythicVillagesFeature.data("chests/" + culture.id());
       assertTrue(
           TestCompat.lootTable(level.getServer(), lootTable) != LootTable.EMPTY,
           culture + " chest loot table is not loaded");
@@ -173,7 +172,7 @@ public final class MythicVillagesGameTest implements FabricGameTest {
     assertTrue(trophies.size() == 4, "trophies are not unique per culture");
 
     CreativeModeTab tab =
-        BuiltInRegistries.CREATIVE_MODE_TAB.get(OverworldOdds.id("mythic_villages"));
+        TestCompat.get(BuiltInRegistries.CREATIVE_MODE_TAB, OverworldOdds.id("mythic_villages"));
     assertTrue(tab != null, "creative tab is not registered");
     tab.buildContents(
         new CreativeModeTab.ItemDisplayParameters(
@@ -202,14 +201,13 @@ public final class MythicVillagesGameTest implements FabricGameTest {
     helper.succeed();
   }
 
-  @GameTest(template = FabricGameTest.EMPTY_STRUCTURE, batch = "mythic_villages_traits")
   public static void guardianTraitsMatchTheReadme(GameTestHelper helper) {
     ServerLevel level = helper.getLevel();
     BlockPos pos = helper.absolutePos(new BlockPos(4, 2, 4));
     for (Culture culture : Culture.values()) {
-      AbstractMythicCreature creature = ModEntities.creature(culture).create(level);
+      AbstractMythicCreature creature = Compat.create(ModEntities.creature(culture), level);
       assertTrue(creature != null, "could not create the " + culture + " creature");
-      creature.moveTo(pos.getX(), pos.getY(), pos.getZ());
+      creature.setPos(pos.getX(), pos.getY(), pos.getZ());
       level.addFreshEntity(creature);
       if (culture == Culture.HELLENIC) {
         assertTrue(
@@ -219,7 +217,7 @@ public final class MythicVillagesGameTest implements FabricGameTest {
       if (culture == Culture.NORSE) {
         assertTrue(creature.fireImmune(), "Fenrir should be immune to fire");
         assertTrue(
-            !creature.hurt(level.damageSources().onFire(), 4.0f),
+            !Compat.hurt(level, creature, level.damageSources().onFire(), 4.0f),
             "Fenrir should take no damage from fire");
         assertTrue(
             creature.getAttributeValue(Attributes.MOVEMENT_SPEED) >= 0.35, "Fenrir should be fast");
@@ -232,29 +230,28 @@ public final class MythicVillagesGameTest implements FabricGameTest {
       if (culture == Culture.JAPANESE) {
         assertTrue(creature.fireImmune(), "the Kitsune should be immune to fire");
         assertTrue(
-            !creature.hurt(level.damageSources().onFire(), 4.0f),
+            !Compat.hurt(level, creature, level.damageSources().onFire(), 4.0f),
             "the Kitsune should take no damage from fire");
       }
     }
     helper.succeed();
   }
 
-  @GameTest(template = FabricGameTest.EMPTY_STRUCTURE, batch = "mythic_villages_kitsune")
   public static void kitsuneTeleportsWhenHurt(GameTestHelper helper) {
     ServerLevel level = helper.getLevel();
     BlockPos pos = helper.absolutePos(new BlockPos(4, 2, 4));
     loadChunks(level, pos);
-    Kitsune kitsune = ModEntities.KITSUNE.create(level);
+    Kitsune kitsune = Compat.create(ModEntities.KITSUNE, level);
     assertTrue(kitsune != null, "could not create a Kitsune");
-    kitsune.moveTo(pos.getX() + 0.5, pos.getY(), pos.getZ() + 0.5);
+    kitsune.setPos(pos.getX() + 0.5, pos.getY(), pos.getZ() + 0.5);
     level.addFreshEntity(kitsune);
     boolean moved = false;
     double startX = kitsune.getX();
     double startZ = kitsune.getZ();
     for (int attempt = 0; attempt < 100 && !moved; attempt++) {
       kitsune.setHealth(kitsune.getMaxHealth());
-      kitsune.invulnerableTime = 0;
-      kitsune.hurt(level.damageSources().generic(), 1.0f);
+      TestCompat.resetInvulnerableTime(kitsune);
+      Compat.hurt(level, kitsune, level.damageSources().generic(), 1.0f);
       double dx = kitsune.getX() - startX;
       double dz = kitsune.getZ() - startZ;
       if (dx * dx + dz * dz > 1.0) {
@@ -265,26 +262,24 @@ public final class MythicVillagesGameTest implements FabricGameTest {
     helper.succeed();
   }
 
-  @GameTest(template = FabricGameTest.EMPTY_STRUCTURE, batch = "mythic_villages_sphinx")
   public static void sphinxWeakensItsTarget(GameTestHelper helper) {
     ServerLevel level = helper.getLevel();
     BlockPos pos = helper.absolutePos(new BlockPos(4, 2, 4));
-    var sphinx = ModEntities.SPHINX.create(level);
-    var target = EntityType.ZOMBIE.create(level);
+    var sphinx = Compat.create(ModEntities.SPHINX, level);
+    var target = Compat.create(EntityType.ZOMBIE, level);
     assertTrue(sphinx != null && target != null, "could not create test entities");
-    sphinx.moveTo(pos.getX(), pos.getY(), pos.getZ());
-    target.moveTo(pos.getX() + 1, pos.getY(), pos.getZ());
+    sphinx.setPos(pos.getX(), pos.getY(), pos.getZ());
+    target.setPos(pos.getX() + 1, pos.getY(), pos.getZ());
     target.setNoAi(true);
     level.addFreshEntity(sphinx);
     level.addFreshEntity(target);
-    sphinx.doHurtTarget(target);
+    TestCompat.doHurtTarget(sphinx, level, target);
     assertTrue(
         target.hasEffect(MobEffects.WEAKNESS),
         "the Sphinx's hit did not apply weakness to its target");
     helper.succeed();
   }
 
-  @GameTest(template = FabricGameTest.EMPTY_STRUCTURE, batch = "mythic_villages_drops")
   public static void mythicCreatureDropsItsCultureTrophy(GameTestHelper helper) {
     ServerLevel level = helper.getLevel();
     for (Culture culture : Culture.values()) {
@@ -293,18 +288,17 @@ public final class MythicVillagesGameTest implements FabricGameTest {
     helper.succeed();
   }
 
-  @GameTest(template = FabricGameTest.EMPTY_STRUCTURE, batch = "mythic_villages_coins")
   public static void mythicCreatureDropsCoins(GameTestHelper helper) {
     ServerLevel level = helper.getLevel();
     BlockPos pos = helper.absolutePos(new BlockPos(4, 2, 4));
     Culture culture = Culture.HELLENIC;
     AABB box = new AABB(pos).inflate(6.0, 4.0, 6.0);
     for (int kill = 0; kill < 25; kill++) {
-      AbstractMythicCreature creature = ModEntities.creature(culture).create(level);
+      AbstractMythicCreature creature = Compat.create(ModEntities.creature(culture), level);
       assertTrue(creature != null, "could not create the " + culture + " creature");
-      creature.moveTo(pos.getX(), pos.getY(), pos.getZ());
+      creature.setPos(pos.getX(), pos.getY(), pos.getZ());
       level.addFreshEntity(creature);
-      creature.hurt(level.damageSources().generic(), 1000.0f);
+      Compat.hurt(level, creature, level.damageSources().generic(), 1000.0f);
     }
     int coins = 0;
     boolean countsMatch = true;
@@ -321,13 +315,12 @@ public final class MythicVillagesGameTest implements FabricGameTest {
     helper.succeed();
   }
 
-  @GameTest(template = FabricGameTest.EMPTY_STRUCTURE, batch = "mythic_villages_bossbar")
   public static void guardianBossBarTracksHealth(GameTestHelper helper) {
     ServerLevel level = helper.getLevel();
     BlockPos pos = helper.absolutePos(new BlockPos(4, 2, 4));
-    AbstractMythicCreature guardian = ModEntities.creature(Culture.EGYPTIAN).create(level);
+    AbstractMythicCreature guardian = Compat.create(ModEntities.creature(Culture.EGYPTIAN), level);
     assertTrue(guardian != null, "could not create the guardian");
-    guardian.moveTo(pos.getX(), pos.getY(), pos.getZ());
+    guardian.setPos(pos.getX(), pos.getY(), pos.getZ());
     level.addFreshEntity(guardian);
     guardian.aiStep();
     assertTrue(guardian.bossBar().getProgress() == 1.0f, "a fresh guardian has a full bar");
@@ -358,10 +351,9 @@ public final class MythicVillagesGameTest implements FabricGameTest {
     helper.succeed();
   }
 
-  @GameTest(template = FabricGameTest.EMPTY_STRUCTURE, batch = "mythic_villages_bossbar_leave")
   @SuppressWarnings("removal")
   public static void guardianBossBarLeavesWithThePlayer(GameTestHelper helper) {
-    ServerPlayer player = helper.makeMockServerPlayerInLevel();
+    ServerPlayer player = TestCompat.mockServerPlayer(helper);
     AbstractMythicCreature guardian =
         helper.spawn(ModEntities.creature(Culture.EGYPTIAN), new BlockPos(4, 2, 4));
     guardian.setNoAi(true);
@@ -374,47 +366,44 @@ public final class MythicVillagesGameTest implements FabricGameTest {
     helper.succeed();
   }
 
-  @GameTest(template = FabricGameTest.EMPTY_STRUCTURE, batch = "mythic_villages_leash")
   public static void guardianKeepsAndRemembersItsHome(GameTestHelper helper) {
     ServerLevel level = helper.getLevel();
     BlockPos pos = helper.absolutePos(new BlockPos(4, 2, 4));
-    AbstractMythicCreature guardian = ModEntities.creature(Culture.NORSE).create(level);
+    AbstractMythicCreature guardian = Compat.create(ModEntities.creature(Culture.NORSE), level);
     assertTrue(guardian != null, "could not create the guardian");
-    guardian.moveTo(pos.getX(), pos.getY(), pos.getZ());
+    guardian.setPos(pos.getX(), pos.getY(), pos.getZ());
     level.addFreshEntity(guardian);
     guardian.aiStep();
     assertTrue(pos.equals(guardian.home()), "the guardian's home is where it first stood");
-    assertTrue(guardian.hasRestriction(), "the guardian is restricted to its home");
+    assertTrue(guardian.hasHome(), "the guardian is restricted to its home");
     assertTrue(
-        guardian.getRestrictRadius() == MythicVillagesFeature.settings().guardianLeashRadius(),
+        guardian.getHomeRadius() == MythicVillagesFeature.settings().guardianLeashRadius(),
         "the leash radius comes from the config");
     assertTrue(
-        guardian.isWithinRestriction(pos.offset(2, 0, 2)), "ground near home is inside the leash");
+        guardian.isWithinHome(pos.offset(2, 0, 2)), "ground near home is inside the leash");
     assertTrue(
-        !guardian.isWithinRestriction(pos.offset(200, 0, 0)), "far ground is outside the leash");
+        !guardian.isWithinHome(pos.offset(200, 0, 0)), "far ground is outside the leash");
 
-    CompoundTag saved = guardian.saveWithoutId(new CompoundTag());
+    CompoundTag saved = TestCompat.saveWithoutId(guardian, level);
     guardian.discard();
-    AbstractMythicCreature reloaded = ModEntities.creature(Culture.NORSE).create(level);
+    AbstractMythicCreature reloaded = Compat.create(ModEntities.creature(Culture.NORSE), level);
     assertTrue(reloaded != null, "could not create the reloaded guardian");
-    reloaded.load(saved);
+    TestCompat.loadWithoutId(reloaded, saved, level);
     assertTrue(pos.equals(reloaded.home()), "the home survives a save and load");
     helper.succeed();
   }
 
   /** A village's golem would otherwise kill its guardian before any player arrives. */
-  @GameTest(template = FabricGameTest.EMPTY_STRUCTURE)
   public static void ironGolemsLeaveGuardiansAlone(GameTestHelper helper) {
-    IronGolem golem = EntityType.IRON_GOLEM.create(helper.getLevel());
+    IronGolem golem = Compat.create(EntityType.IRON_GOLEM, helper.getLevel());
     for (Culture culture : Culture.values()) {
       assertTrue(
-          !golem.canAttackType(ModEntities.creature(culture)), "golems attack the " + culture);
+          !TestCompat.canAttackType(golem, ModEntities.creature(culture), helper.getLevel()), "golems attack the " + culture);
     }
-    assertTrue(golem.canAttackType(EntityType.ZOMBIE), "golems no longer attack zombies");
+    assertTrue(TestCompat.canAttackType(golem, EntityType.ZOMBIE, helper.getLevel()), "golems no longer attack zombies");
     helper.succeed();
   }
 
-  @GameTest(template = FabricGameTest.EMPTY_STRUCTURE, batch = "mythic_villages_placement")
   public static void villagesShareOnePlacement(GameTestHelper helper) {
     ServerLevel level = helper.getLevel();
     var set = villageSet(level);
@@ -432,7 +421,6 @@ public final class MythicVillagesGameTest implements FabricGameTest {
     helper.succeed();
   }
 
-  @GameTest(template = FabricGameTest.EMPTY_STRUCTURE, batch = "mythic_villages_off")
   public static void switchedOffNoVillagesAndNoMapTrades(GameTestHelper helper) {
     ServerLevel level = helper.getLevel();
     var placement = villageSet(level).placement();
@@ -442,21 +430,38 @@ public final class MythicVillagesGameTest implements FabricGameTest {
         () -> {
           assertTrue(
               placementChunks(level, placement) == 0, "villages generate while the feature is off");
+//? if >=26.4.1 {
+/*          // Map trades are data here, dropped at load by the feature_enabled condition.
+          assertTrue(
+              !dev.cjber.overworldodds.config.FeatureEnabledCondition.enabled(
+                  MythicVillagesFeature.INSTANCE.id()),
+              "map trades load while the feature is off");
+*///?} else {
           for (Culture culture : Culture.values()) {
             Villager trader = new Villager(EntityType.VILLAGER, level);
             assertTrue(
-                new CultureMapTrade(culture).getOffer(trader, level.random) == null,
+                mapOffer(level, trader, culture) == null,
                 culture + " map trade is offered while the feature is off");
           }
+//?}
         });
     helper.succeed();
   }
 
+//? if <26.4.1 {
+  private static MerchantOffer mapOffer(ServerLevel level, Villager trader, Culture culture) {
+//? if >=1.21.11 {
+    return new CultureMapTrade(culture).getOffer(level, trader, level.getRandom());
+//?} else {
+/*    return new CultureMapTrade(culture).getOffer(trader, level.random);
+*///?}
+  }
+//?}
+
   private static StructureSet villageSet(ServerLevel level) {
-    return level
-        .registryAccess()
-        .registryOrThrow(Registries.STRUCTURE_SET)
-        .get(MythicVillagesFeature.data("villages"));
+    return TestCompat.get(
+        level.registryAccess().lookupOrThrow(Registries.STRUCTURE_SET),
+        MythicVillagesFeature.data("villages"));
   }
 
   private static int placementChunks(ServerLevel level, StructurePlacement placement) {
@@ -470,31 +475,43 @@ public final class MythicVillagesGameTest implements FabricGameTest {
     return chunks;
   }
 
-  @GameTest(template = FabricGameTest.EMPTY_STRUCTURE, batch = "mythic_villages_maps")
   public static void merchantsSellMapsToTheNextCulture(GameTestHelper helper) {
     ServerLevel level = helper.getLevel();
     BlockPos target = helper.absolutePos(new BlockPos(40, 2, 40));
-    var structures = level.registryAccess().registryOrThrow(Registries.STRUCTURE);
+    var structures = level.registryAccess().lookupOrThrow(Registries.STRUCTURE);
     for (Culture culture : Culture.values()) {
       Culture next = CultureMapTrade.neighbour(culture);
       assertTrue(next != culture, "a merchant points to a different culture");
-      var tag = structures.getTag(CultureMapTrade.mapTag(next));
       assertTrue(
-          tag.isPresent() && tag.get().size() == 1, next + " has a map tag with its village");
+          TestCompat.tagSize(structures, CultureMapTrade.mapTag(next)) == 1,
+          next + " has a map tag with its village");
+//? if >=26.4.1 {
+/*      // Trades are data here: the culture's level 2 trade set must hold the next culture's map.
+      var tradeSet =
+          TestCompat.get(
+              level.registryAccess().lookupOrThrow(Registries.TRADE_SET),
+              MythicVillagesFeature.data(culture.id() + "_level_2"));
+      assertTrue(tradeSet != null, culture + " has a level 2 trade set");
+      Identifier map = MythicVillagesFeature.data(next.id() + "/village_map");
+      assertTrue(
+          tradeSet.trades().stream().anyMatch(trade -> trade.is(map)),
+          culture + " merchants sell the " + next + " village map");
+*///?} else {
       MerchantOffer offer = CultureMapTrade.buildOffer(level, next, target);
       assertTrue(offer.getResult().is(Items.FILLED_MAP), "the map trade sells a filled map");
       assertTrue(TestCompat.costItemA(offer) == Items.EMERALD, "the map costs emeralds");
       assertTrue(TestCompat.costItemB(offer) == Items.COMPASS, "the map also costs a compass");
+//?}
     }
     helper.succeed();
   }
 
   private static void verifyDrop(ServerLevel level, BlockPos pos, Culture culture) {
-    AbstractMythicCreature creature = ModEntities.creature(culture).create(level);
+    AbstractMythicCreature creature = Compat.create(ModEntities.creature(culture), level);
     assertTrue(creature != null, "could not create the " + culture + " creature");
-    creature.moveTo(pos.getX(), pos.getY(), pos.getZ());
+    creature.setPos(pos.getX(), pos.getY(), pos.getZ());
     level.addFreshEntity(creature);
-    boolean hurt = creature.hurt(level.damageSources().generic(), 1000.0f);
+    boolean hurt = Compat.hurt(level, creature, level.damageSources().generic(), 1000.0f);
     assertTrue(hurt && !creature.isAlive(), culture + " creature did not die from lethal damage");
     AABB box = new AABB(pos).inflate(6.0, 4.0, 6.0);
     boolean droppedTrophy = false;
@@ -524,7 +541,7 @@ public final class MythicVillagesGameTest implements FabricGameTest {
     };
   }
 
-  private static void assertRecipe(ServerLevel level, ResourceLocation id, Item result) {
+  private static void assertRecipe(ServerLevel level, Identifier id, Item result) {
     ItemStack stack = TestCompat.recipeResult(level, id);
     assertTrue(stack != null, "missing recipe " + id);
     assertTrue(stack.is(result), "recipe " + id + " does not make " + result);
@@ -543,10 +560,10 @@ public final class MythicVillagesGameTest implements FabricGameTest {
 
   private static List<MerchantOffer> offersAtLevel(
       ServerLevel level, VillagerProfession profession, int professionLevel) {
-    Villager villager = EntityType.VILLAGER.create(level);
+    Villager villager = Compat.create(EntityType.VILLAGER, level);
     assertTrue(villager != null, "could not create a villager");
-    villager.setVillagerData(
-        villager.getVillagerData().setProfession(profession).setLevel(professionLevel));
+    var data = TestCompat.withProfession(villager.getVillagerData(), profession);
+    villager.setVillagerData(TestCompat.withLevel(data, professionLevel));
     List<MerchantOffer> offers = villager.getOffers();
     assertTrue(!offers.isEmpty(), "merchant level " + professionLevel + " has no offers");
     return offers;

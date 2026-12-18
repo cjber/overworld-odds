@@ -14,7 +14,9 @@ import net.minecraft.world.level.levelgen.structure.StructureSet;
 import net.minecraft.world.level.levelgen.structure.placement.RandomSpreadStructurePlacement;
 import net.minecraft.world.level.levelgen.structure.placement.RandomSpreadType;
 import net.minecraft.world.level.levelgen.structure.placement.StructurePlacement;
+//? if <26.4.1 {
 import net.minecraft.world.level.levelgen.structure.placement.StructurePlacementType;
+//?}
 
 /**
  * Random-spread placement for the mythic villages. All four cultures share one structure set, as
@@ -44,7 +46,9 @@ public final class VillagePlacement extends RandomSpreadStructurePlacement {
                   Avoid.CODEC.listOf().fieldOf("avoid").forGetter(VillagePlacement::avoid))
               .apply(instance, VillagePlacement::create));
 
+//? if <26.4.1 {
   public static final StructurePlacementType<VillagePlacement> TYPE = () -> CODEC;
+//?}
 
   /**
    * Keeps a village this many chunks from any start of another structure set. A set the level does
@@ -76,7 +80,12 @@ public final class VillagePlacement extends RandomSpreadStructurePlacement {
       int separation) {
     super(
         Vec3i.ZERO,
+//? if >=26.4.1 {
+/*        net.minecraft.world.level.levelgen.structure.placement.AbstractSpreadingStructurePlacement
+            .FrequencyReductionMethod.DEFAULT,
+*///?} else {
         StructurePlacement.FrequencyReductionMethod.DEFAULT,
+//?}
         1.0f,
         baseSalt,
         Optional.empty(),
@@ -147,8 +156,16 @@ public final class VillagePlacement extends RandomSpreadStructurePlacement {
   }
 *///?}
 
+//? if >=26.4.1 {
+/*  @Override
+  @SuppressWarnings("unchecked")
+  public MapCodec<RandomSpreadStructurePlacement> codec() {
+    return (MapCodec<RandomSpreadStructurePlacement>) (MapCodec<?>) CODEC;
+  }
+*///?} else {
   @Override
   public StructurePlacementType<?> type() {
     return TYPE;
   }
+//?}
 }

@@ -673,8 +673,8 @@ def chain_post(p, x, side):
     p.set(x, 5, 9, "dark_oak_slab")
     p.set(x + 2 * side, 4, 9, "dark_oak_fence")
     p.set(x + side, 5, 9, "dark_oak_slab")
-    p.fill(x + 2 * side, 2, 9, x + 2 * side, 3, 9, "chain")
-    p.set(x + 2 * side, 1, 9, "chain")
+    p.fill(x + 2 * side, 2, 9, x + 2 * side, 3, 9, "iron_chain")
+    p.set(x + 2 * side, 1, 9, "iron_chain")
     p.set(x - side, 1, 8, "lantern")
     p.set(x - side, 0, 8, "stone_bricks")
 

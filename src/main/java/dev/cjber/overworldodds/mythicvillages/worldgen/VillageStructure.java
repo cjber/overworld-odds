@@ -19,6 +19,8 @@ import net.minecraft.world.level.StructureManager;
 import net.minecraft.world.level.WorldGenLevel;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.biome.Biome;
+import net.minecraft.world.level.biome.Climate;
 import net.minecraft.world.level.chunk.ChunkGenerator;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
@@ -33,6 +35,9 @@ import net.minecraft.world.level.levelgen.structure.pools.DimensionPadding;
 /*
 *///?}
 import net.minecraft.world.level.levelgen.structure.pools.JigsawPlacement;
+//? if >=1.21.11 {
+import net.minecraft.world.level.levelgen.structure.structures.JigsawStructure;
+//?}
 import net.minecraft.world.level.levelgen.structure.pools.StructureTemplatePool;
 //? if >=1.21 {
 import net.minecraft.world.level.levelgen.structure.pools.alias.PoolAliasLookup;
@@ -122,8 +127,21 @@ public final class VillageStructure extends Structure {
     if (!MythicVillagesFeature.settings().cultureEnabled(culture)) return Optional.empty();
     return findSite(context)
         .flatMap(site ->
-//? if >=1.21 {
+//? if >=1.21.11 {
             JigsawPlacement.addPieces(
+                context,
+                startPool,
+                Optional.empty(),
+                size,
+                site,
+                false,
+                Optional.of(Heightmap.Types.WORLD_SURFACE_WG),
+                new JigsawStructure.MaxDistance(maxDistanceFromCenter),
+                PoolAliasLookup.EMPTY,
+                DimensionPadding.ZERO,
+                LiquidSettings.APPLY_WATERLOGGING));
+//?} else if >=1.21 {
+/*            JigsawPlacement.addPieces(
                 context,
                 startPool,
                 Optional.empty(),
@@ -135,7 +153,7 @@ public final class VillageStructure extends Structure {
                 PoolAliasLookup.EMPTY,
                 DimensionPadding.ZERO,
                 LiquidSettings.APPLY_WATERLOGGING));
-//?} else {
+*///?} else {
 /*            JigsawPlacement.addPieces(
                 context,
                 startPool,
@@ -196,16 +214,25 @@ public final class VillageStructure extends Structure {
   }
 
   private static boolean isBiomeAllowed(GenerationContext context, int x, int y, int z) {
+    return context.validBiome().test(noiseBiome(context, x, y, z));
+  }
+
+  private static Holder<Biome> noiseBiome(GenerationContext context, int x, int y, int z) {
+//? if >=26.4.1 {
+/*    return context
+        .biomeSource()
+        .createResolver(context.climateSampler())
+        .getNoiseBiome(
+            QuartPos.fromBlock(x), QuartPos.fromBlock(y), QuartPos.fromBlock(z));
+*///?} else {
     return context
-        .validBiome()
-        .test(
-            context
-                .biomeSource()
-                .getNoiseBiome(
-                    QuartPos.fromBlock(x),
-                    QuartPos.fromBlock(y),
-                    QuartPos.fromBlock(z),
-                    context.randomState().sampler()));
+        .biomeSource()
+        .getNoiseBiome(
+            QuartPos.fromBlock(x),
+            QuartPos.fromBlock(y),
+            QuartPos.fromBlock(z),
+            context.randomState().sampler());
+//?}
   }
 
   private static int heightDifference(int[][] ground, int x, int z, int distance) {

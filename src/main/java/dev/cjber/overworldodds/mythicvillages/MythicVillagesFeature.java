@@ -9,9 +9,8 @@ import dev.cjber.overworldodds.mythicvillages.registry.ModItems;
 import dev.cjber.overworldodds.mythicvillages.registry.ModProfessions;
 import dev.cjber.overworldodds.mythicvillages.worldgen.VillagePlacement;
 import dev.cjber.overworldodds.mythicvillages.worldgen.VillageStructure;
-import net.minecraft.core.Registry;
-import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.resources.ResourceLocation;
+import dev.cjber.overworldodds.platform.Platform;
+import net.minecraft.resources.Identifier;
 
 /**
  * Four cultural villages, each with merchants, coins, a weapon and a mythic guardian. Content is
@@ -31,7 +30,7 @@ public final class MythicVillagesFeature extends Feature<Settings> {
   }
 
   /** An id for data that is not a registry entry: it lives in this feature's data folder. */
-  public static ResourceLocation data(String path) {
+  public static Identifier data(String path) {
     return OverworldOdds.id(ID + "/" + path);
   }
 
@@ -52,12 +51,12 @@ public final class MythicVillagesFeature extends Feature<Settings> {
 
   @Override
   public void register() {
-    Registry.register(
-        BuiltInRegistries.STRUCTURE_PLACEMENT,
-        OverworldOdds.id("village_spread"),
-        VillagePlacement.TYPE);
-    Registry.register(
-        BuiltInRegistries.STRUCTURE_TYPE, OverworldOdds.id("village"), VillageStructure.TYPE);
+//? if >=26.4.1 {
+/*    Platform.get().registerStructurePlacement(OverworldOdds.id("village_spread"), VillagePlacement.CODEC);
+*///?} else {
+    Platform.get().registerStructurePlacement(OverworldOdds.id("village_spread"), VillagePlacement.TYPE);
+//?}
+    Platform.get().registerStructureType(OverworldOdds.id("village"), VillageStructure.TYPE);
     ModBlocks.register();
     ModEntities.register();
     ModItems.register();

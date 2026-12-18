@@ -1,0 +1,32 @@
+modLoader = "javafml"
+loaderVersion = "[47,)"
+license = "MIT"
+issueTrackerURL = "https://github.com/cjber/overworld-odds/issues"
+
+[[mods]]
+modId = "overworldodds"
+version = "${version}"
+displayName = "Overworld Odds"
+authors = "Cillian Berragan"
+description = '''
+Ghosts, zombie golems, mythic villages, forts, regional ores and crops, and structure retrogen for the overworld. Each feature has its own switch in config/overworldodds.json.
+'''
+logoFile = "assets/overworldodds/icon.png"
+logoBlur = false
+
+[[mixins]]
+config = "overworldodds.mixins.json"
+
+[[dependencies.overworldodds]]
+modId = "forge"
+mandatory = true
+versionRange = "[${loader_version},)"
+ordering = "NONE"
+side = "BOTH"
+
+[[dependencies.overworldodds]]
+modId = "minecraft"
+mandatory = true
+versionRange = "[${minecraft_version}]"
+ordering = "NONE"
+side = "BOTH"
