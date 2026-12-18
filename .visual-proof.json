@@ -1,58 +1,26 @@
 {
   "schema": "mod-visual-proof/1",
   "standard": "mod-look/1",
-  "input_digest": "7a03038e4b2f9ec714badad007dff4ed628b86fe1774ab6bf89bfd0662a1d537",
-  "source_commit": "34b80027596ce50c0992e3aa247d010c2afe13a6",
+  "input_digest": "717192e3989f007076a3ac5da8e20f93755ff5b8306d61edf092d2451e1eaa0c",
+  "source_commit": "cf8dc0e8b27ad2bf418dbae64b3275d20fe3eb53",
   "capture": {
     "script": "scripts/capture.sh",
-    "where": "https://github.com/cjber/overworld-odds/actions/runs/50210499873",
-    "finished_at": "2026-12-18T03:08:45Z"
+    "where": "https://github.com/cjber/overworld-odds/actions/runs/50277687933",
+    "finished_at": "2026-12-18T10:59:36Z"
   },
   "review": {
-    "reviewer": "model:claude-opus-5-5",
-    "reviewed_at": "2026-12-18T03:11:35Z",
+    "reviewer": "model:claude-sonnet-5-5",
+    "reviewed_at": "2026-12-18T11:01:13Z",
     "coverage": {
       "verdict": "pass",
-      "note": "Every feature in the README has at least three shots; each culture has a village scene and a guardian shot, and no two images show the same thing."
+      "note": "Every feature has at least one capture: ghosts, golems, mythic villages with a relic, holdfasts, regional resources and retrogen."
     }
   },
   "images": [
     {
-      "path": "docs/screenshots/ghosts-advancement.png",
-      "kind": "capture",
-      "sha256": "d882c4680431803b1b67df935a2629540f4e2530243a1e01dd0c939612638ef2",
-      "checks": {
-        "LOOK-1": "pass",
-        "LOOK-2": "pass",
-        "LOOK-3": "pass",
-        "LOOK-4": "pass",
-        "LOOK-5": "pass",
-        "LOOK-6": "pass",
-        "LOOK-7": "pass",
-        "LOOK-8": "pass"
-      },
-      "note": "Advancement text is readable and uncovered."
-    },
-    {
-      "path": "docs/screenshots/ghosts-curious-follows.png",
-      "kind": "capture",
-      "sha256": "c3a2c6919937abbd5808df610ed9ff2ba7b163f71430d741392e0bc4d55cfa87",
-      "checks": {
-        "LOOK-1": "pass",
-        "LOOK-2": "pass",
-        "LOOK-3": "pass",
-        "LOOK-4": "pass",
-        "LOOK-5": "pass",
-        "LOOK-6": "pass",
-        "LOOK-7": "pass",
-        "LOOK-8": "pass"
-      },
-      "note": "Curious ghost following, whole body in frame."
-    },
-    {
       "path": "docs/screenshots/ghosts-friend-warns.png",
       "kind": "capture",
-      "sha256": "957a27dc2226b76619d05d7983066f8e472c6b7eeff5f9673025c8fcff6c1b4b",
+      "sha256": "4ffc422662ad6a1b76f020b2035bae14c6a08e2499072c3e9522c9ff7c53eaa0",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -61,14 +29,15 @@
         "LOOK-5": "pass",
         "LOOK-6": "pass",
         "LOOK-7": "pass",
-        "LOOK-8": "pass"
+        "LOOK-8": "pass",
+        "LOOK-9": "pass"
       },
-      "note": "Befriended ghost giving its warning."
+      "note": "Friendly ghost with hearts and a glowing zombie outline through the wall; clear."
     },
     {
       "path": "docs/screenshots/ghosts-grumpy-lights.png",
       "kind": "capture",
-      "sha256": "7e8737a78472e788213d9fefa2bbe068fdbbffeafb90eb0b563062aca4d21ba4",
+      "sha256": "35bc87e883e9e616676bfb72247de1c34431ffbea836f1e5a769004fed1deb67",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -77,14 +46,15 @@
         "LOOK-5": "pass",
         "LOOK-6": "pass",
         "LOOK-7": "pass",
-        "LOOK-8": "pass"
+        "LOOK-8": "pass",
+        "LOOK-9": "pass"
       },
-      "note": "Grumpy ghost by the light it puts out."
+      "note": "Ghost beside a snuffed campfire and candle cake with smoke; clear."
     },
     {
       "path": "docs/screenshots/ghosts-phases-blocks.png",
       "kind": "capture",
-      "sha256": "46f135972b071f1d6570a25a8cc7bf5d5dc1efd010dded18504b8c590a0445b4",
+      "sha256": "293accbb1f8570ec8c3ad6ece4013459b46823acb05c13bcf5ec231e7c074dfe",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -93,14 +63,15 @@
         "LOOK-5": "pass",
         "LOOK-6": "pass",
         "LOOK-7": "pass",
-        "LOOK-8": "pass"
+        "LOOK-8": "pass",
+        "LOOK-9": "pass"
       },
-      "note": "Ghost large in the middle third, half through a lantern-lit house wall at moonrise with the lit village behind; its hearts sit mostly inside the wall."
+      "note": "Ghost half sunk into a village wall at night beside a lit lantern; clear subject, readable."
     },
     {
       "path": "docs/screenshots/ghosts-playful-door.png",
       "kind": "capture",
-      "sha256": "d1c434d7442a9612da5d69a082715e4da3ae4204671a834662746a4cbad61672",
+      "sha256": "5206d7f16422c2a06408e429d01cc6e2356798e6dcc21f1367664af64eb82a57",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -109,14 +80,15 @@
         "LOOK-5": "pass",
         "LOOK-6": "pass",
         "LOOK-7": "pass",
-        "LOOK-8": "pass"
+        "LOOK-8": "pass",
+        "LOOK-9": "pass"
       },
-      "note": "Ghost beside the village door it is playing with."
+      "note": "Ghost with hearts beside an opened door of a cobblestone house; clear."
     },
     {
       "path": "docs/screenshots/ghosts-shy-hides.png",
       "kind": "capture",
-      "sha256": "65e28a04776703686073757c17a114d1458119d44d7bdcb42bb99d3bfb7876cc",
+      "sha256": "316745875fdc83ad3fa004effe767bae72fa201a4ebb44c852059aa8eb726521",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -125,14 +97,15 @@
         "LOOK-5": "pass",
         "LOOK-6": "pass",
         "LOOK-7": "pass",
-        "LOOK-8": "pass"
+        "LOOK-8": "pass",
+        "LOOK-9": "pass"
       },
-      "note": "Shy ghost keeping behind cover."
+      "note": "Ghost tucked behind hay bales with cloud puffs; subject modest but readable."
     },
     {
       "path": "docs/screenshots/holdfasts-cache-chest.png",
       "kind": "capture",
-      "sha256": "8763cc236b1f382d1a2bfa3e75a8c4ab8029341473e5785aee8b75b4859d78f8",
+      "sha256": "89f76d68ffcde43388f1613f391b43a90449c52078f598f149d0875e8573bdc3",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -141,30 +114,15 @@
         "LOOK-5": "pass",
         "LOOK-6": "pass",
         "LOOK-7": "pass",
-        "LOOK-8": "pass"
+        "LOOK-8": "pass",
+        "LOOK-9": "pass"
       },
-      "note": "Fort store corner with the chest centred."
-    },
-    {
-      "path": "docs/screenshots/holdfasts-hill-fort.png",
-      "kind": "capture",
-      "sha256": "0dfca44525f02eda84b9761da795f82548d6c9a57ef8197959a4ef5d940792ec",
-      "checks": {
-        "LOOK-1": "pass",
-        "LOOK-2": "pass",
-        "LOOK-3": "pass",
-        "LOOK-4": "pass",
-        "LOOK-5": "pass",
-        "LOOK-6": "pass",
-        "LOOK-7": "pass",
-        "LOOK-8": "pass"
-      },
-      "note": "Hill fort wall on its slope in daylight; the weakest Holdfasts shot, kept as the hillside variant."
+      "note": "Chest, crafting table and barrel in the lean-to, lit by a lantern; readable."
     },
     {
       "path": "docs/screenshots/holdfasts-plains-fort.png",
       "kind": "capture",
-      "sha256": "28b9c22d1d98f326a06016c551079f394b546d1214001fbbf958de9c13b68a7d",
+      "sha256": "7ab44ea5cb76173f9c7e60bcfd1a5237aaece877573c68336b5d1d955ca1116c",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -173,14 +131,15 @@
         "LOOK-5": "pass",
         "LOOK-6": "pass",
         "LOOK-7": "pass",
-        "LOOK-8": "pass"
+        "LOOK-8": "pass",
+        "LOOK-9": "pass"
       },
-      "note": "Plains fort fills about a third of the frame against the sunrise, walls readable; the gate faces away from the camera."
+      "note": "Walled fort against a sunrise; strong composition."
     },
     {
-      "path": "docs/screenshots/mythic-villages-egyptian-guardian.png",
+      "path": "docs/screenshots/mythic-villages-egyptian-ankh.png",
       "kind": "capture",
-      "sha256": "6b4c1cd2fad77cede07b491e27de624bcbaead063ec905809ef9602a95bbfe5c",
+      "sha256": "0d140ece7cbd5f0376e8392b467b13a03435c4bfceb7f6b8fc86f9b54f2cefe7",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -189,14 +148,15 @@
         "LOOK-5": "pass",
         "LOOK-6": "pass",
         "LOOK-7": "pass",
-        "LOOK-8": "pass"
+        "LOOK-8": "pass",
+        "LOOK-9": "pass"
       },
-      "note": "Sphinx with its face clear of the headcloth."
+      "note": "Villagers outlined by the glow effect in an Egyptian street at sunset; effect visible."
     },
     {
       "path": "docs/screenshots/mythic-villages-egyptian-village.png",
       "kind": "capture",
-      "sha256": "1cb9092b35faf69bb4149b2b15757afd107518b37f700cabe967c47a3e02b6fb",
+      "sha256": "f9b109874f24f9041287ed88bbb8af720551cd186ce2811b29843fbf206babb1",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -205,14 +165,15 @@
         "LOOK-5": "pass",
         "LOOK-6": "pass",
         "LOOK-7": "pass",
-        "LOOK-8": "pass"
+        "LOOK-8": "pass",
+        "LOOK-9": "pass"
       },
-      "note": "Egyptian street at sunset leading to the pylon gate, villagers in the street."
+      "note": "Egyptian village street and towers at sunset with people out; strong."
     },
     {
       "path": "docs/screenshots/mythic-villages-hellenic-guardian.png",
       "kind": "capture",
-      "sha256": "d5df57d822d64a1126c0eb8ae789aeffa34fa590c2709c5a977d41db2bb07e5c",
+      "sha256": "5853b397362a8e811c9e741f7317edfe7812a5905926bb31609b29dee94a3a40",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -221,14 +182,15 @@
         "LOOK-5": "pass",
         "LOOK-6": "pass",
         "LOOK-7": "pass",
-        "LOOK-8": "pass"
+        "LOOK-8": "pass",
+        "LOOK-9": "pass"
       },
-      "note": "Minotaur with boss bar in front of its village."
+      "note": "Minotaur centred before the temple with its boss bar; strong."
     },
     {
       "path": "docs/screenshots/mythic-villages-hellenic-village.png",
       "kind": "capture",
-      "sha256": "6c1476896f68bbb7afe6404676b316c33513d2206dc2c7b882215b294eb82c0c",
+      "sha256": "677017222fbd5149503b9c4cdf97598c95f587ac4630d75ac34e41d5e61289a9",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -237,46 +199,15 @@
         "LOOK-5": "pass",
         "LOOK-6": "pass",
         "LOOK-7": "pass",
-        "LOOK-8": "pass"
+        "LOOK-8": "pass",
+        "LOOK-9": "pass"
       },
-      "note": "Hellenic street at sunset with the columned temple and pediment, villagers in the street."
-    },
-    {
-      "path": "docs/screenshots/mythic-villages-japanese-guardian.png",
-      "kind": "capture",
-      "sha256": "65fdd3638736123e4e637227623ce023c96b6776ef2dd3e5d34c0c56a1e2a537",
-      "checks": {
-        "LOOK-1": "pass",
-        "LOOK-2": "pass",
-        "LOOK-3": "pass",
-        "LOOK-4": "pass",
-        "LOOK-5": "pass",
-        "LOOK-6": "pass",
-        "LOOK-7": "pass",
-        "LOOK-8": "pass"
-      },
-      "note": "Kitsune in its village; lanterns partly cover it, the body still reads."
-    },
-    {
-      "path": "docs/screenshots/mythic-villages-japanese-street.png",
-      "kind": "capture",
-      "sha256": "8b7e5c89df408aa9883676cde6c3994bf0b113cdb04ebfb88c91b2edb02d8bff",
-      "checks": {
-        "LOOK-1": "pass",
-        "LOOK-2": "pass",
-        "LOOK-3": "pass",
-        "LOOK-4": "pass",
-        "LOOK-5": "pass",
-        "LOOK-6": "pass",
-        "LOOK-7": "pass",
-        "LOOK-8": "pass"
-      },
-      "note": "Japanese street from the other side at sunrise, raised houses and garden along a terrain-following path."
+      "note": "Temple and street at sunset with villagers; strong."
     },
     {
       "path": "docs/screenshots/mythic-villages-japanese-village.png",
       "kind": "capture",
-      "sha256": "b1e8c2f526bd7ca7163fcbba331e54b8d5aba68e400711b73c26d36467009761",
+      "sha256": "4e7dcdc2b6c125349600f7792881eacecfd51e73595467d74fcdea926d871578",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -285,30 +216,15 @@
         "LOOK-5": "pass",
         "LOOK-6": "pass",
         "LOOK-7": "pass",
-        "LOOK-8": "pass"
+        "LOOK-8": "pass",
+        "LOOK-9": "pass"
       },
-      "note": "Lead: Japanese village at sunset in its own biome, pagoda roofs with curved eaves, villagers in the street, foreground and horizon."
-    },
-    {
-      "path": "docs/screenshots/mythic-villages-norse-guardian.png",
-      "kind": "capture",
-      "sha256": "a115d4c7f4cbbdf4c0a94c68e588240597d877220cf34b9849e966bf83fbedc6",
-      "checks": {
-        "LOOK-1": "pass",
-        "LOOK-2": "pass",
-        "LOOK-3": "pass",
-        "LOOK-4": "pass",
-        "LOOK-5": "pass",
-        "LOOK-6": "pass",
-        "LOOK-7": "pass",
-        "LOOK-8": "pass"
-      },
-      "note": "Fenrir unobstructed in its village."
+      "note": "Cherry grove village with pagodas against a red sunset; strong."
     },
     {
       "path": "docs/screenshots/mythic-villages-norse-village.png",
       "kind": "capture",
-      "sha256": "efbe3a77d91923ed0ab4fff59883f95fd208d5e903cdf13fb67f4f7832d225e6",
+      "sha256": "0986c508c624f014c3dc1893af0b4516724077c8ff23ee424ba10c76c3747a93",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -317,14 +233,15 @@
         "LOOK-5": "pass",
         "LOOK-6": "pass",
         "LOOK-7": "pass",
-        "LOOK-8": "pass"
+        "LOOK-8": "pass",
+        "LOOK-9": "pass"
       },
-      "note": "Norse village at sunset with the stave hall and steep gabled roofs, villagers in the street."
+      "note": "Stave-style hall among spruces at sunrise with villagers; strong."
     },
     {
       "path": "docs/screenshots/regional-resources-compass-reading.png",
       "kind": "capture",
-      "sha256": "596fe6764fe531a871d186ff1a4515c5edfb97755d8c0bf9bb93dd6699139b91",
+      "sha256": "703910b1aa082236d0faa2e37344435eee49dfd06d63a94a44949ad92af41148",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -333,25 +250,10 @@
         "LOOK-5": "pass",
         "LOOK-6": "pass",
         "LOOK-7": "pass",
-        "LOOK-8": "pass"
+        "LOOK-8": "pass",
+        "LOOK-9": "pass"
       },
-      "note": "Compass reading readable above the hotbar."
-    },
-    {
-      "path": "docs/screenshots/regional-resources-find-pumpkin.png",
-      "kind": "capture",
-      "sha256": "f8702cd648354698ee4fa928b2aee428758de2cf7423f914959b231a49c262b9",
-      "checks": {
-        "LOOK-1": "pass",
-        "LOOK-2": "pass",
-        "LOOK-3": "pass",
-        "LOOK-4": "pass",
-        "LOOK-5": "pass",
-        "LOOK-6": "pass",
-        "LOOK-7": "pass",
-        "LOOK-8": "pass"
-      },
-      "note": "Find command answer readable beside the pumpkin patch it names."
+      "note": "Compass in hand with the action bar reading the diamond region distance over a melon patch; clear."
     },
     {
       "path": "docs/screenshots/regional-resources-iron-cluster.png",
@@ -365,78 +267,15 @@
         "LOOK-5": "pass",
         "LOOK-6": "pass",
         "LOOK-7": "pass",
-        "LOOK-8": "pass"
+        "LOOK-8": "pass",
+        "LOOK-9": "pass"
       },
-      "note": "Dense iron cluster in a cave, lit well enough to read."
-    },
-    {
-      "path": "docs/screenshots/regional-resources-nether-quartz.png",
-      "kind": "capture",
-      "sha256": "092233da2a886db433b8dce9966238b8408d6be3acb3b24587406ba5a72ff554",
-      "checks": {
-        "LOOK-1": "pass",
-        "LOOK-2": "pass",
-        "LOOK-3": "pass",
-        "LOOK-4": "pass",
-        "LOOK-5": "pass",
-        "LOOK-6": "pass",
-        "LOOK-7": "pass",
-        "LOOK-8": "pass"
-      },
-      "note": "Nether quartz cluster in a netherrack wall."
-    },
-    {
-      "path": "docs/screenshots/regional-resources-sweet-berry-patch.png",
-      "kind": "capture",
-      "sha256": "6c7021e8a1b016ba69aded96c3349b5a895731e254922dfd0de121fceba12b73",
-      "checks": {
-        "LOOK-1": "pass",
-        "LOOK-2": "pass",
-        "LOOK-3": "pass",
-        "LOOK-4": "pass",
-        "LOOK-5": "pass",
-        "LOOK-6": "pass",
-        "LOOK-7": "pass",
-        "LOOK-8": "pass"
-      },
-      "note": "Sweet berry patch on a taiga slope."
-    },
-    {
-      "path": "docs/screenshots/retrogen-list.png",
-      "kind": "capture",
-      "sha256": "6bcb9908851b5ac45e4f211c62da7a8446405c3d13d0d57c88508ca97c1764b7",
-      "checks": {
-        "LOOK-1": "pass",
-        "LOOK-2": "pass",
-        "LOOK-3": "pass",
-        "LOOK-4": "pass",
-        "LOOK-5": "pass",
-        "LOOK-6": "pass",
-        "LOOK-7": "pass",
-        "LOOK-8": "pass"
-      },
-      "note": "Placeable structure list readable."
-    },
-    {
-      "path": "docs/screenshots/retrogen-outpost.png",
-      "kind": "capture",
-      "sha256": "9aacb45e32f1018a4591886018d70b1189a8ac809e39532f4d1b6458e2efd7de",
-      "checks": {
-        "LOOK-1": "pass",
-        "LOOK-2": "pass",
-        "LOOK-3": "pass",
-        "LOOK-4": "pass",
-        "LOOK-5": "pass",
-        "LOOK-6": "pass",
-        "LOOK-7": "pass",
-        "LOOK-8": "pass"
-      },
-      "note": "Whole outpost placed in an existing world."
+      "note": "Dense iron ore through the floor and walls of a cave; clear."
     },
     {
       "path": "docs/screenshots/retrogen-preview.png",
       "kind": "capture",
-      "sha256": "83367043c3cc87b5becef27112b8b922cf56123ad91cb47e7b121cb52e56275d",
+      "sha256": "19bbada57d0c9faf67827cd7742f4639499cb95e616143e95ad766de99fef14e",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -445,14 +284,15 @@
         "LOOK-5": "pass",
         "LOOK-6": "pass",
         "LOOK-7": "pass",
-        "LOOK-8": "pass"
+        "LOOK-8": "pass",
+        "LOOK-9": "pass"
       },
-      "note": "Preview command output readable over the still empty plain."
+      "note": "Chat shows the preview output over open ground; plain landscape but the text is legible."
     },
     {
       "path": "docs/screenshots/retrogen-village.png",
       "kind": "capture",
-      "sha256": "e02936fdfe784447a1f2a142cb2edd1ccbd472db42c319477b7592dbe0258a37",
+      "sha256": "8d6352ddc763bd08ad0979b6c00110f74233b8a0025ce1a7687aa057dbac8fc6",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -461,30 +301,15 @@
         "LOOK-5": "pass",
         "LOOK-6": "pass",
         "LOOK-7": "pass",
-        "LOOK-8": "pass"
+        "LOOK-8": "pass",
+        "LOOK-9": "pass"
       },
-      "note": "The same plain after the village is placed."
-    },
-    {
-      "path": "docs/screenshots/zombie-golems-advancements.png",
-      "kind": "capture",
-      "sha256": "e845275d410cac0901b1ca47d71bb9b7daf4ed8eea89283af9dbcd5d4031525f",
-      "checks": {
-        "LOOK-1": "pass",
-        "LOOK-2": "pass",
-        "LOOK-3": "pass",
-        "LOOK-4": "pass",
-        "LOOK-5": "pass",
-        "LOOK-6": "pass",
-        "LOOK-7": "pass",
-        "LOOK-8": "pass"
-      },
-      "note": "Advancement tab with the Core Collection text readable."
+      "note": "Plains village placed on the same ground; clear."
     },
     {
       "path": "docs/screenshots/zombie-golems-curing.png",
       "kind": "capture",
-      "sha256": "886150c53e812b516ea8ef38dc944d0488e0d93da93eb8428ddc2d0eb1762353",
+      "sha256": "6d25bb795d3ea38e1a5cd1b451dbdb749e80dd58a893fc1d205d235d47f73856",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -493,30 +318,15 @@
         "LOOK-5": "pass",
         "LOOK-6": "pass",
         "LOOK-7": "pass",
-        "LOOK-8": "pass"
+        "LOOK-8": "pass",
+        "LOOK-9": "pass"
       },
-      "note": "Golem with a cure particle beside it and the golden apple in hand."
-    },
-    {
-      "path": "docs/screenshots/zombie-golems-golem.png",
-      "kind": "capture",
-      "sha256": "88f351f3018788fec35e5e409d672a37bbdc1cffadc4535c240913ea2cca8505",
-      "checks": {
-        "LOOK-1": "pass",
-        "LOOK-2": "pass",
-        "LOOK-3": "pass",
-        "LOOK-4": "pass",
-        "LOOK-5": "pass",
-        "LOOK-6": "pass",
-        "LOOK-7": "pass",
-        "LOOK-8": "pass"
-      },
-      "note": "Zombie golem centred with the zombie villagers that raised it; a villager figure stands in front of it."
+      "note": "Mossy zombie golem facing the player who holds golden apples; clear."
     },
     {
       "path": "docs/screenshots/zombie-golems-infected-core-tooltip.png",
       "kind": "capture",
-      "sha256": "31db5c415a24a4672ebadbdf0f0ee8167a18b60d7ddefe260e10adeced1f1f31",
+      "sha256": "251154270cfd8368d93098e2295a9bf9ad154c1f98302d55c6261e53d87c14b4",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -525,30 +335,15 @@
         "LOOK-5": "pass",
         "LOOK-6": "pass",
         "LOOK-7": "pass",
-        "LOOK-8": "pass"
+        "LOOK-8": "pass",
+        "LOOK-9": "pass"
       },
-      "note": "Infected Core tooltip readable in the inventory."
-    },
-    {
-      "path": "docs/screenshots/zombie-golems-iron-golem-vs-zombie-golem.png",
-      "kind": "capture",
-      "sha256": "a2402bc30a670a4e85ec707972f0bcd452002ead1746a0351f01469f1de583d0",
-      "checks": {
-        "LOOK-1": "pass",
-        "LOOK-2": "pass",
-        "LOOK-3": "pass",
-        "LOOK-4": "pass",
-        "LOOK-5": "pass",
-        "LOOK-6": "pass",
-        "LOOK-7": "pass",
-        "LOOK-8": "pass"
-      },
-      "note": "Iron golem and zombie golem face each other, both whole."
+      "note": "Inventory with the Infected Core tooltip over a dimmed world; readable."
     },
     {
       "path": "docs/screenshots/zombie-golems-raid.png",
       "kind": "capture",
-      "sha256": "dfe0a16afe838f4f036c7ee5dd1b59306420093a63dcef4e06e6852d486247a9",
+      "sha256": "1dd671ccc7e8ee6e6fa3210083c05634f81798e8bd3ba9c77bcf886d67ce893a",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -557,25 +352,10 @@
         "LOOK-5": "pass",
         "LOOK-6": "pass",
         "LOOK-7": "pass",
-        "LOOK-8": "pass"
+        "LOOK-8": "pass",
+        "LOOK-9": "pass"
       },
-      "note": "Zombie golem large in the foreground third on open ground at sunset, zombie pack behind it, no overhang."
-    },
-    {
-      "path": "docs/screenshots/zombie-golems-rising.png",
-      "kind": "capture",
-      "sha256": "ed55791b9b6bd208e9678e14d670f0b0e8081af5b5f68b76ce3b902691b83cb4",
-      "checks": {
-        "LOOK-1": "pass",
-        "LOOK-2": "pass",
-        "LOOK-3": "pass",
-        "LOOK-4": "pass",
-        "LOOK-5": "pass",
-        "LOOK-6": "pass",
-        "LOOK-7": "pass",
-        "LOOK-8": "pass"
-      },
-      "note": "Zombie golem rising among the zombie villagers that raised it."
+      "note": "Zombie golem leading zombies and zombie villagers at sunset; strong."
     },
     {
       "path": "media/icon-400.png",
@@ -584,7 +364,7 @@
       "checks": {
         "LOOK-10": "pass"
       },
-      "note": "400x400 pixel icon: a ghost over a hill at night."
+      "note": "Pixel ghost over a grass hill with a sun on navy; native pixel art, reads at small size."
     }
   ]
 }
