@@ -1,10 +1,10 @@
 package dev.cjber.overworldodds.ghosts;
 
-import net.minecraft.util.Mth;
 import static dev.cjber.overworldodds.config.JsonRead.bool;
 import static dev.cjber.overworldodds.config.JsonRead.number;
 
 import com.google.gson.JsonObject;
+import net.minecraft.util.Mth;
 
 /** The ghosts section of config/overworldodds.json, free of game types. */
 public final class Settings {

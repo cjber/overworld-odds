@@ -1,9 +1,8 @@
 package dev.cjber.overworldodds.gametest.mythicvillages;
 
-import net.minecraft.world.level.storage.loot.LootTable;
-import dev.cjber.overworldodds.gametest.TestCompat;
 import dev.cjber.overworldodds.OverworldOdds;
 import dev.cjber.overworldodds.gametest.FeatureSwitch;
+import dev.cjber.overworldodds.gametest.TestCompat;
 import dev.cjber.overworldodds.mythicvillages.MythicVillagesFeature;
 import dev.cjber.overworldodds.mythicvillages.Settings;
 import dev.cjber.overworldodds.mythicvillages.culture.Culture;
@@ -48,6 +47,7 @@ import net.minecraft.world.item.Items;
 import net.minecraft.world.item.trading.MerchantOffer;
 import net.minecraft.world.level.levelgen.structure.StructureSet;
 import net.minecraft.world.level.levelgen.structure.placement.StructurePlacement;
+import net.minecraft.world.level.storage.loot.LootTable;
 import net.minecraft.world.phys.AABB;
 
 /** Server-side game tests for every culture's village, trades, items and mythic creature. */
@@ -119,8 +119,7 @@ public final class MythicVillagesGameTest implements FabricGameTest {
             culture + " creature damage does not use the config multiplier");
       }
       assertTrue(
-          TestCompat.eggType(ModItems.spawnEgg(culture))
-              == ModEntities.creature(culture),
+          TestCompat.eggType(ModItems.spawnEgg(culture)) == ModEntities.creature(culture),
           culture + " spawn egg does not spawn its creature");
 
       List<MerchantOffer> noviceOffers = offersAtLevel(level, profession, 1);
@@ -166,7 +165,7 @@ public final class MythicVillagesGameTest implements FabricGameTest {
           culture + " chest loot table is not loaded");
       assertTrue(
           TestCompat.advancementLoaded(
-            level.getServer(), MythicVillagesFeature.data("guardians/" + culture.creatureId())),
+              level.getServer(), MythicVillagesFeature.data("guardians/" + culture.creatureId())),
           culture + " guardian advancement is not loaded");
     }
     assertTrue(currencies.size() == 4, "currencies are not unique per culture");
@@ -484,9 +483,7 @@ public final class MythicVillagesGameTest implements FabricGameTest {
       MerchantOffer offer = CultureMapTrade.buildOffer(level, next, target);
       assertTrue(offer.getResult().is(Items.FILLED_MAP), "the map trade sells a filled map");
       assertTrue(TestCompat.costItemA(offer) == Items.EMERALD, "the map costs emeralds");
-      assertTrue(
-          TestCompat.costItemB(offer) == Items.COMPASS,
-          "the map also costs a compass");
+      assertTrue(TestCompat.costItemB(offer) == Items.COMPASS, "the map also costs a compass");
     }
     helper.succeed();
   }

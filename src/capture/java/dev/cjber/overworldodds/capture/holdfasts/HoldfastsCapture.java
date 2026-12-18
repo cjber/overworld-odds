@@ -1,6 +1,5 @@
 package dev.cjber.overworldodds.capture.holdfasts;
 
-import net.minecraft.util.Mth;
 import dev.cjber.overworldodds.OverworldOdds;
 import dev.cjber.overworldodds.capture.Capture;
 import dev.cjber.overworldodds.capture.CaptureKit;
@@ -15,6 +14,7 @@ import net.minecraft.client.server.IntegratedServer;
 import net.minecraft.core.BlockPos;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.util.Mth;
 import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.biome.Biomes;
 import net.minecraft.world.level.block.Blocks;

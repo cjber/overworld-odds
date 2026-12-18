@@ -1,8 +1,7 @@
 package dev.cjber.overworldodds.gametest.ghosts;
 
-import dev.cjber.overworldodds.gametest.TestCompat;
-import dev.cjber.overworldodds.gametest.TestCompat;
 import dev.cjber.overworldodds.gametest.FeatureSwitch;
+import dev.cjber.overworldodds.gametest.TestCompat;
 import dev.cjber.overworldodds.ghosts.PhaseGhostFeature;
 import dev.cjber.overworldodds.ghosts.entity.GhostEmotion;
 import dev.cjber.overworldodds.ghosts.entity.ModEntities;
@@ -36,7 +35,6 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.SpawnEggItem;
 import net.minecraft.world.level.GameRules;
-import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.CampfireBlock;
 import net.minecraft.world.level.block.CandleBlock;
@@ -345,8 +343,7 @@ public final class GhostsGameTest {
   @GameTest(template = EMPTY_STRUCTURE)
   public void advancementsAreLoaded(GameTestHelper helper) {
     MinecraftServer server = helper.getLevel().getServer();
-    List<String> ids =
-        TestCompat.advancementIds(server);
+    List<String> ids = TestCompat.advancementIds(server);
     helper.assertTrue(
         ids.contains("overworldodds:ghosts/befriend_ghost"), "Befriending advancement loads");
     helper.assertTrue(
@@ -575,7 +572,10 @@ public final class GhostsGameTest {
 
     var registry = helper.getLevel().registryAccess().registryOrThrow(Registries.STRUCTURE);
     helper.assertTrue(
-        registry.getTag(MischiefTags.HAUNTED).map(set -> set.size() == TestCompat.hauntedStructures()).orElse(false),
+        registry
+            .getTag(MischiefTags.HAUNTED)
+            .map(set -> set.size() == TestCompat.hauntedStructures())
+            .orElse(false),
         "The haunted structure tag should list the vanilla haunted structures");
     helper.succeed();
   }

@@ -1,6 +1,5 @@
 package dev.cjber.overworldodds.gametest.holdfasts;
 
-import net.minecraft.world.level.levelgen.structure.BoundingBox;
 import dev.cjber.overworldodds.compat.Ids;
 import java.util.ArrayDeque;
 import java.util.ArrayList;
@@ -18,6 +17,7 @@ import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.FenceGateBlock;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.levelgen.structure.BoundingBox;
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructurePlaceSettings;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.BlockHitResult;

@@ -1,8 +1,8 @@
 package dev.cjber.overworldodds.mythicvillages.registry;
 
-import dev.cjber.overworldodds.compat.Compat;
 import com.google.common.collect.ImmutableSet;
 import dev.cjber.overworldodds.OverworldOdds;
+import dev.cjber.overworldodds.compat.Compat;
 import dev.cjber.overworldodds.mythicvillages.culture.Culture;
 import dev.cjber.overworldodds.mythicvillages.trade.CultureMapTrade;
 import java.util.EnumMap;
@@ -19,7 +19,6 @@ import net.minecraft.world.entity.npc.VillagerProfession;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
-import net.minecraft.world.item.trading.MerchantOffer;
 
 /** Registers each culture's stall point of interest and merchant profession, and its trades. */
 public final class ModProfessions {

@@ -1,10 +1,10 @@
 package dev.cjber.overworldodds.capture.retrogen;
 
-import dev.cjber.overworldodds.compat.Ids;
 import dev.cjber.overworldodds.capture.Capture;
 import dev.cjber.overworldodds.capture.CaptureKit;
 import dev.cjber.overworldodds.capture.Sites;
 import dev.cjber.overworldodds.capture.Step;
+import dev.cjber.overworldodds.compat.Ids;
 import dev.cjber.overworldodds.retrogen.Settings;
 import dev.cjber.overworldodds.retrogen.StructureRetrogen;
 import java.util.Comparator;
@@ -29,10 +29,8 @@ import net.minecraft.world.phys.Vec3;
  * chat shows the real output.
  */
 public final class RetrogenCapture implements Capture {
-  private static final ResourceLocation VILLAGE =
-      Ids.minecraft("village_plains");
-  private static final ResourceLocation OUTPOST =
-      Ids.minecraft("pillager_outpost");
+  private static final ResourceLocation VILLAGE = Ids.minecraft("village_plains");
+  private static final ResourceLocation OUTPOST = Ids.minecraft("pillager_outpost");
 
   private ChunkPos village;
   private ChunkPos outpost;

@@ -15,7 +15,8 @@ concurrency:
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
-  build:
+  versions:
+    name: build ${{ matrix.minecraft }}
     if: github.event_name != 'pull_request' || !github.event.pull_request.draft
     runs-on: ubuntu-24.04
     timeout-minutes: 30
@@ -35,7 +36,7 @@ jobs:
           cache: 'gradle'
       - run: python3 scripts/holdfasts/make_templates.py --check
       - run: python3 scripts/mythic_villages/generate_structures.py --check
-      - run: ./gradlew --no-daemon ":$MINECRAFT:build" ":$MINECRAFT:runGameTest"
+      - run: ./gradlew --no-daemon spotlessCheck ":$MINECRAFT:build" ":$MINECRAFT:runGameTest"
         env:
           MINECRAFT: ${{ matrix.minecraft }}
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
@@ -43,6 +44,17 @@ jobs:
           name: jar-${{ matrix.minecraft }}
           path: versions/${{ matrix.minecraft }}/build/libs/*.jar
           if-no-files-found: error
+
+  # The ruleset requires one check named build: it passes when every Minecraft version built.
+  build:
+    if: ${{ always() && (github.event_name != 'pull_request' || !github.event.pull_request.draft) }}
+    needs: versions
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - env:
+          RESULT: ${{ needs.versions.result }}
+        run: test "$RESULT" = success
 
   workflows:
     if: github.event_name != 'pull_request' || !github.event.pull_request.draft

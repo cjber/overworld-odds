@@ -1,7 +1,7 @@
 package dev.cjber.overworldodds.client.ghosts;
 
-import dev.cjber.overworldodds.compat.Ids;
 import com.mojang.blaze3d.vertex.PoseStack;
+import dev.cjber.overworldodds.compat.Ids;
 import dev.cjber.overworldodds.ghosts.entity.PhaseGhost;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;

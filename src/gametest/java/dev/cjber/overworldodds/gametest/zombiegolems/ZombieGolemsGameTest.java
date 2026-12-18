@@ -1,8 +1,8 @@
 package dev.cjber.overworldodds.gametest.zombiegolems;
 
-import dev.cjber.overworldodds.gametest.TestCompat;
 import dev.cjber.overworldodds.compat.Ids;
 import dev.cjber.overworldodds.gametest.FeatureSwitch;
+import dev.cjber.overworldodds.gametest.TestCompat;
 import dev.cjber.overworldodds.zombiegolems.ZombieGolemsFeature;
 import dev.cjber.overworldodds.zombiegolems.ZombieGolemsSettings;
 import dev.cjber.overworldodds.zombiegolems.entity.ZombieGolemEntity;
@@ -18,7 +18,6 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.Difficulty;
@@ -38,7 +37,6 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.SpawnEggItem;
-import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.block.Blocks;
 
 public final class ZombieGolemsGameTest {
@@ -289,10 +287,12 @@ public final class ZombieGolemsGameTest {
       batch = "zombie_golems_advancements")
   public void advancementsAreLoaded(GameTestHelper helper) {
     ServerLevel world = helper.getLevel();
-    if (!TestCompat.advancementLoaded(world.getServer(), Ids.of("overworldodds", "zombie_golems/root"))) {
+    if (!TestCompat.advancementLoaded(
+        world.getServer(), Ids.of("overworldodds", "zombie_golems/root"))) {
       throw new AssertionError("zombiegolems:root advancement is missing");
     }
-    if (!TestCompat.advancementLoaded(world.getServer(), Ids.of("overworldodds", "zombie_golems/infected_core"))) {
+    if (!TestCompat.advancementLoaded(
+        world.getServer(), Ids.of("overworldodds", "zombie_golems/infected_core"))) {
       throw new AssertionError("zombiegolems:infected_core advancement is missing");
     }
     helper.succeed();

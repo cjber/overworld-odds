@@ -1,6 +1,5 @@
 plugins {
     id 'fabric-loom' version "${loom_version}"
-    id 'com.diffplug.spotless' version '8.12.0'
 }
 
 version = "${project.mod_version}+${project.minecraft_version}"
@@ -18,6 +17,7 @@ loom {
 
 // Test-only client mod that builds the screenshot scenes. The 1.21.1 build alone has it. It is never packed into the release jar.
 if (project.hasProperty('capture')) {
+    def captureRunDir = rootProject.file('run').path
     sourceSets {
         capture {
             compileClasspath += sourceSets.main.output + sourceSets.main.compileClasspath
@@ -38,7 +38,7 @@ if (project.hasProperty('capture')) {
                 client()
                 name 'Overworld Odds Capture Client'
                 source sourceSets.capture
-                runDir 'run'
+                runDir captureRunDir
                 programArgs '--username', 'Ember'
             }
         }
@@ -84,6 +84,7 @@ processResources {
     from(rootProject.file("media/icon-400.png")) { into "assets/overworldodds"; rename { "icon.png" } }
     inputs.property 'version', project.version
     inputs.property 'minecraft_range', project.minecraft_range
+    inputs.property 'java_version', project.java_version
     filesMatching('fabric.mod.json') {
         expand version: project.version, minecraft_range: project.minecraft_range, java_version: project.java_version
     }
@@ -99,10 +100,3 @@ test {
 }
 
 jar { from('LICENSE') { rename { 'LICENSE_overworld-odds' } } }
-
-spotless {
-    java {
-        target 'src/*/java/**/*.java'
-        googleJavaFormat('2.0.0')
-    }
-}

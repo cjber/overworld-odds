@@ -1,10 +1,10 @@
 package dev.cjber.overworldodds.capture.regionalresources;
 
-import dev.cjber.overworldodds.compat.Ids;
 import dev.cjber.overworldodds.capture.Capture;
 import dev.cjber.overworldodds.capture.CaptureKit;
 import dev.cjber.overworldodds.capture.Sites;
 import dev.cjber.overworldodds.capture.Step;
+import dev.cjber.overworldodds.compat.Ids;
 import dev.cjber.overworldodds.regionalresources.RegionalResourcesFeature;
 import dev.cjber.overworldodds.regionalresources.ResourceConfig;
 import dev.cjber.overworldodds.regionalresources.Settings;
@@ -19,7 +19,6 @@ import java.util.Set;
 import net.minecraft.client.server.IntegratedServer;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;

@@ -1,9 +1,9 @@
 package dev.cjber.overworldodds.gametest.regionalresources;
 
-import dev.cjber.overworldodds.compat.Ids;
 import com.google.gson.JsonObject;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import dev.cjber.overworldodds.OverworldOdds;
+import dev.cjber.overworldodds.compat.Ids;
 import dev.cjber.overworldodds.config.ConfigFile;
 import dev.cjber.overworldodds.gametest.FeatureSwitch;
 import dev.cjber.overworldodds.regionalresources.RegionalResourcesFeature;
@@ -24,7 +24,6 @@ import net.minecraft.core.registries.Registries;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.tags.BlockTags;
@@ -339,17 +338,13 @@ public final class RegionalGameTest implements FabricGameTest {
     require(settings.hasFeature(regionalCrop), "plains biome has the regional crop feature");
     PlacedFeature vanillaIron =
         registry.get(
-            ResourceKey.create(
-                Registries.PLACED_FEATURE,
-                Ids.of("minecraft", "ore_iron_small")));
+            ResourceKey.create(Registries.PLACED_FEATURE, Ids.of("minecraft", "ore_iron_small")));
     require(
         vanillaIron == null || !settings.hasFeature(vanillaIron),
         "default config removes vanilla ore_iron_small from plains");
     PlacedFeature vanillaPumpkin =
         registry.get(
-            ResourceKey.create(
-                Registries.PLACED_FEATURE,
-                Ids.of("minecraft", "patch_pumpkin")));
+            ResourceKey.create(Registries.PLACED_FEATURE, Ids.of("minecraft", "patch_pumpkin")));
     require(
         vanillaPumpkin == null || !settings.hasFeature(vanillaPumpkin),
         "default config removes vanilla patch_pumpkin from plains");

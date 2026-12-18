@@ -1,12 +1,12 @@
 package dev.cjber.overworldodds.capture.zombiegolems;
 
-import dev.cjber.overworldodds.compat.Ids;
 import dev.cjber.overworldodds.OverworldOdds;
 import dev.cjber.overworldodds.capture.Capture;
 import dev.cjber.overworldodds.capture.CaptureKit;
 import dev.cjber.overworldodds.capture.Sites;
 import dev.cjber.overworldodds.capture.Stage;
 import dev.cjber.overworldodds.capture.Step;
+import dev.cjber.overworldodds.compat.Ids;
 import dev.cjber.overworldodds.zombiegolems.entity.ZombieGolemEntity;
 import dev.cjber.overworldodds.zombiegolems.registry.ModItems;
 import dev.cjber.overworldodds.zombiegolems.server.GolemSpawner;
@@ -19,7 +19,6 @@ import net.minecraft.client.gui.screens.advancements.AdvancementsScreen;
 import net.minecraft.client.gui.screens.inventory.InventoryScreen;
 import net.minecraft.client.multiplayer.ClientAdvancements;
 import net.minecraft.client.server.IntegratedServer;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
@@ -69,10 +68,7 @@ public final class ZombieGolemsCapture implements Capture {
     server.executeBlocking(() -> {
       ServerLevel level = server.overworld();
       Sites.Site village =
-          Sites.structure(
-              level,
-              Ids.minecraft("village_plains"),
-              List.of(Biomes.PLAINS));
+          Sites.structure(level, Ids.minecraft("village_plains"), List.of(Biomes.PLAINS));
       stage = Sites.openGround(level, village.box()).orElseThrow();
       home = stage;
       sunset = Sites.sunsetGround(level, village.box()).orElseThrow();

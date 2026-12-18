@@ -1,6 +1,5 @@
 package dev.cjber.overworldodds.retrogen;
 
-import net.minecraft.util.Mth;
 import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
@@ -10,6 +9,7 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Set;
 import java.util.regex.Pattern;
+import net.minecraft.util.Mth;
 
 /**
  * The retrogen section of config/overworldodds.json. Free of game types so unit tests cover
