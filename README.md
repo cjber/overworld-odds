@@ -2,7 +2,7 @@
 
 # Overworld Odds
 
-Overworld Odds is one Fabric mod for Minecraft Java Edition 1.21.1 and 1.20.1 that adds six things to the Overworld: ghosts that play pranks, zombie golems, four cultural villages with mythic guardians, small walled forts, an optional mode that locks ores and crops to regions, and a command that places structures into chunks you have already explored. Each feature has its own switch in `config/overworldodds.json`. All are on at first except Regional Resources, which replaces vanilla ore generation.
+Overworld Odds is one mod for Minecraft Java Edition that runs on Fabric, Forge and NeoForge across 1.20.1, 1.21.1, 1.21.11 and 26.4.1. It adds six things to the Overworld: ghosts that play pranks, zombie golems, four cultural villages with mythic guardians, small walled forts, an optional mode that locks ores and crops to regions, and a command that places structures into chunks you have already explored. Each feature has its own switch in `config/overworldodds.json`. All are on at first except Regional Resources, which replaces vanilla ore generation.
 
 [![CI](https://github.com/cjber/overworld-odds/actions/workflows/ci.yml/badge.svg)](https://github.com/cjber/overworld-odds/actions/workflows/ci.yml)
 [![Release](https://img.shields.io/github/v/release/cjber/overworld-odds)](https://github.com/cjber/overworld-odds/releases)
@@ -13,7 +13,7 @@ Download it from [GitHub Releases](https://github.com/cjber/overworld-odds/relea
 
 ## Install
 
-You need Minecraft Java Edition 1.21.1 with Java 21, or 1.20.1 with Java 17, Fabric Loader 0.20.1 or later and [Fabric API](https://modrinth.com/mod/fabric-api). Download the jar for your Minecraft version and put it and Fabric API in your `mods` folder.
+You need Java 17 for 1.20.1, Java 21 for 1.21.1 and 1.21.11, or Java 25 for 26.4.1. Download the jar for your Minecraft version and loader from [GitHub Releases](https://github.com/cjber/overworld-odds/releases). On Fabric you also need Fabric Loader 0.20.1 or later and [Fabric API](https://modrinth.com/mod/fabric-api); Forge and NeoForge need only their loader, as listed under Compatibility. Put the jar, and Fabric API on Fabric, in your `mods` folder.
 
 Install it on the server and on every client. The mod adds mobs, items and blocks, so a client without it cannot join a server that has it.
 
@@ -294,14 +294,26 @@ Switching a feature off stops its new generation, spawns, trades and commands. I
 
 ## Compatibility
 
-- Needs Fabric API on both client and server.
+| Minecraft | Loader | Loader version | Java |
+| --- | --- | --- | --- |
+| 1.20.1 | Fabric | Fabric Loader 0.20.1 or newer and Fabric API | 17 |
+| 1.20.1 | Forge | Forge 47.4.29 or newer | 17 |
+| 1.21.1 | Fabric | Fabric Loader 0.20.1 or newer and Fabric API | 21 |
+| 1.21.1 | NeoForge | NeoForge 21.1.268 or newer | 21 |
+| 1.21.11 | Fabric | Fabric Loader 0.20.1 or newer and Fabric API | 21 |
+| 1.21.11 | NeoForge | NeoForge 21.11.48 or newer | 21 |
+| 26.4.1 | Fabric | Fabric Loader 0.20.1 or newer and Fabric API | 25 |
+| 26.4.1 | NeoForge | NeoForge 26.4.1.1-beta or newer | 25 |
+
+Fabric versions need Fabric API on both client and server; Forge and NeoForge need only their loader.
+
 - Overworld Odds replaces the separate Phase Ghost, Zombie Golems, Mythic Villages, Holdfasts, Regional Resources and Retrostructures mods. Their content used other ids, so ghosts, golems, village items and other modded content from those mods do not carry over into this one. Remove the old jars before installing this one.
 - Retrogen works with structures from other mods and data packs.
-- On 1.20.1 there are no trial chambers to haunt, and the street that leads to a village market has no houses beside it. Everything else matches 1.21.1.
+- On 1.20.1 there are no trial chambers to haunt, and the street that leads to a village market has no houses beside it. Everything else matches the other versions.
 
 ## Development
 
-Use JDK 21 and the Gradle wrapper. The mod builds for 1.21.1 and 1.20.1 from one source tree with [Stonecutter](https://stonecutter.kikugie.dev/). `./gradlew spotlessApply :1.21.1:build :1.21.1:runGameTest` formats the code, compiles, runs the unit tests and the gametests, and writes the jar to `versions/1.21.1/build/libs/`; use `:1.20.1:` for the other version. `scripts/capture.sh <feature>` starts a client on its own Xvfb display and rewrites that feature's screenshots in `docs/screenshots/`. See [CONTRIBUTING.md](CONTRIBUTING.md) for details. Report security issues through the [security policy](https://github.com/cjber/.github/blob/main/SECURITY.md).
+Use JDK 21 for 1.20.1 to 1.21.11 and JDK 25 for 26.4.1, with the Gradle wrapper. The mod builds all eight cells from one source tree with [Stonecutter](https://stonecutter.kikugie.dev/) and Architectury Loom. Build and test one cell at a time, for example `./gradlew --no-daemon --max-workers=2 -Dorg.gradle.jvmargs=-Xmx2g :fabric:1.21.1:build :fabric:1.21.1:runGameTest`; the jar lands in `fabric/versions/1.21.1/build/libs/`. Project paths are `:fabric:<version>`, `:forge:1.20.1` and `:neoforge:<version>` for the cells in the table above. `scripts/capture.sh <feature>` starts the 1.21.1 Fabric capture client on its own Xvfb display and rewrites that feature's screenshots in `docs/screenshots/`. See [CONTRIBUTING.md](CONTRIBUTING.md) for details. Report security issues through the [security policy](https://github.com/cjber/.github/blob/main/SECURITY.md).
 
 ## Support
 

@@ -70,12 +70,8 @@ public final class TestCompat {
 
   /** Removes every entity of the class around the test. */
   public static void killAll(GameTestHelper helper, Class<? extends Entity> type) {
-//? if >=1.21 {
-    helper.killAllEntitiesOfClass(type);
-//?} else {
-/*    AABB area = new AABB(helper.absolutePos(BlockPos.ZERO)).inflate(32);
+    AABB area = new AABB(helper.absolutePos(BlockPos.ZERO)).inflate(32);
     helper.getLevel().getEntitiesOfClass(type, area).forEach(Entity::discard);
-*///?}
   }
 
   /** The vanilla structures the haunted tag lists; trial chambers arrive in 1.21. */

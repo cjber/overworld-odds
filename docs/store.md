@@ -113,7 +113,14 @@ The village once the command has run.
 
 ## Compatibility
 
-Minecraft 1.21.1 on Fabric Loader 0.20.1 or later, with Fabric API and Java 21. Install it on the server and on every client. It replaces the separate Phase Ghost, Zombie Golems, Mythic Villages, Holdfasts, Regional Resources and Retrostructures mods, whose content does not carry over, so remove their jars first.
+Overworld Odds is built for Minecraft 1.20.1, 1.21.1, 1.21.11 and 26.4.1 on Fabric, Forge and NeoForge.
+
+- 1.20.1: Fabric with Fabric Loader 0.20.1 or newer and Fabric API, or Forge 47.4.29 or newer, on Java 17.
+- 1.21.1: Fabric with Fabric Loader 0.20.1 or newer and Fabric API, or NeoForge 21.1.268 or newer, on Java 21.
+- 1.21.11: Fabric with Fabric Loader 0.20.1 or newer and Fabric API, or NeoForge 21.11.48 or newer, on Java 21.
+- 26.4.1: Fabric with Fabric Loader 0.20.1 or newer and Fabric API, or NeoForge 26.4.1.1-beta or newer, on Java 25.
+
+Choose the jar for your Minecraft version and loader. Install it on the server and on every client. Fabric versions need Fabric API; Forge and NeoForge need only their loader. It replaces the separate Phase Ghost, Zombie Golems, Mythic Villages, Holdfasts, Regional Resources and Retrostructures mods, whose content does not carry over, so remove their jars first.
 
 ## Support
 

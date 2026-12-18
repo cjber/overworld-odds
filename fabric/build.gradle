@@ -58,6 +58,31 @@ if (versionProps.getProperty('legacy_data') == 'true') {
     apply from: rootProject.file('gradle/legacy_data.gradle')
 }
 
+if (versionProps.getProperty('capture') == 'true') {
+    sourceSets {
+        capture {
+            compileClasspath += sourceSets.main.output + configurations.compileClasspath
+            runtimeClasspath += output + sourceSets.main.output + compileClasspath + configurations.runtimeClasspath
+        }
+    }
+    loom {
+        mods {
+            overworldodds_capture {
+                sourceSet sourceSets.capture
+            }
+        }
+        runs {
+            captureClient {
+                client()
+                name 'Overworld Odds Capture Client'
+                source sourceSets.capture
+                runDir rootProject.file('run').absolutePath
+                programArgs '--username', 'Ember'
+            }
+        }
+    }
+}
+
 def commonProject = rootProject.project(":${minecraftVersion}")
 def commonGametest = stonecutter.current.isActive
     ? rootProject.file('src/gametest')
