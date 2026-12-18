@@ -360,11 +360,13 @@ public final class GhostsGameTest {
   public void moodExpiresOnItsOwn(GameTestHelper helper) {
     PhaseGhost ghost = helper.spawnWithNoFreeWill(ModEntities.GHOST, 2.0F, 2.0F, 2.0F);
     ghost.setEmotion(GhostEmotion.PLAYFUL, 1);
+    int delay = 5;
     helper.runAfterDelay(
-        5,
+        delay,
         () -> {
+          // The new mood has already counted down for up to the delay's ticks.
           helper.assertTrue(
-              ghost.getEmotionTicks() >= 400,
+              ghost.getEmotionTicks() >= PhaseGhostFeature.settings().minMoodTicks - delay,
               "An expired mood should choose a new duration, got " + ghost.getEmotionTicks());
           helper.succeed();
         });

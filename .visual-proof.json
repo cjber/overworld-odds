@@ -1,16 +1,17 @@
 {
   "schema": "mod-visual-proof/1",
   "standard": "mod-look/1",
-  "input_digest": "27a8d4d7a91262068f039864df05a52a6fe2fe6c9e2112f3338f91ce5555751e",
-  "source_commit": "252c9c8bd3d224e84ac5ef56f8cf3149a7cc2c7a",
+  "input_digest": "64452b7de3056204ecffdf43d4259b3e202937c882dcd4059d33fad4f3c685f6",
+  "digest_scheme": 3,
+  "source_commit": "c988f75a306be7fd4dd3776e5c21b85d1e24121d",
   "capture": {
     "script": "scripts/capture.sh",
-    "where": "https://github.com/cjber/overworld-odds/actions/runs/50304813229",
-    "finished_at": "2026-12-18T13:48:09Z"
+    "where": "https://github.com/cjber/overworld-odds/actions/runs/50406834486",
+    "finished_at": "2026-12-18T23:25:07Z"
   },
   "review": {
-    "reviewer": "model:claude-sonnet-5-5",
-    "reviewed_at": "2026-12-18T13:56:13Z",
+    "reviewer": "model:claude-opus-5-5",
+    "reviewed_at": "2026-12-18T23:27:34Z",
     "coverage": {
       "verdict": "pass",
       "note": "every bundled feature is shown by at least one capture"
@@ -20,7 +21,7 @@
     {
       "path": "docs/screenshots/ghosts-friend-warns.png",
       "kind": "capture",
-      "sha256": "acf3c1fd2115e6a932836a141af30c1d43f1080fd2481e2c91e2809929a4eb45",
+      "sha256": "53c32d379c0c895123e961929d201ae224d90f3e93a768763a6402b7cd41af8a",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -31,12 +32,12 @@
         "LOOK-7": "pass",
         "LOOK-8": "pass"
       },
-      "note": "real capture of the 1.21.1 build from CI run 50304813229"
+      "note": "real capture of the 1.21.1 Fabric build from CI run 50406834486; same scene as the previous gallery"
     },
     {
       "path": "docs/screenshots/ghosts-grumpy-lights.png",
       "kind": "capture",
-      "sha256": "8682bb791b42a6c9769dc9b1c9d35598bb3b519dcfc7656dd8fd16d6d78e4664",
+      "sha256": "7491accc55b50750f8c762d0727881f84b9c088c0af322a4fb65c5f94e568900",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -47,12 +48,12 @@
         "LOOK-7": "pass",
         "LOOK-8": "pass"
       },
-      "note": "real capture of the 1.21.1 build from CI run 50304813229"
+      "note": "real capture of the 1.21.1 Fabric build from CI run 50406834486; same scene as the previous gallery"
     },
     {
       "path": "docs/screenshots/ghosts-phases-blocks.png",
       "kind": "capture",
-      "sha256": "5f242bf2b31cd6e13f82c043c9c19d8459944215db3752d54c9071c3d52ebaad",
+      "sha256": "d4748fd4adb7b3eeb1cf640d0c8d564d867e9de4dfe1ed1dfc7d79ef16956148",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -63,12 +64,12 @@
         "LOOK-7": "pass",
         "LOOK-8": "pass"
       },
-      "note": "real capture of the 1.21.1 build from CI run 50304813229"
+      "note": "real capture of the 1.21.1 Fabric build from CI run 50406834486; same scene as the previous gallery"
     },
     {
       "path": "docs/screenshots/ghosts-playful-door.png",
       "kind": "capture",
-      "sha256": "585104568e3a6997b5dfb802961ddb79ddf7af2009baf94b837cec7c8e899492",
+      "sha256": "f6707bd70f968d67cef5f7257a65b105913d464628de17d1abcbad7180e3e021",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -79,12 +80,12 @@
         "LOOK-7": "pass",
         "LOOK-8": "pass"
       },
-      "note": "real capture of the 1.21.1 build from CI run 50304813229"
+      "note": "real capture of the 1.21.1 Fabric build from CI run 50406834486; same scene as the previous gallery"
     },
     {
       "path": "docs/screenshots/ghosts-shy-hides.png",
       "kind": "capture",
-      "sha256": "436f6146a4f592687b019cb602a3db146f0ba26e443d2dbd346f19d948d7bffb",
+      "sha256": "6918bf338ee9ed879276fdf970df0d1845b767c059b8e1b7c1d5600dc373d026",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -95,12 +96,12 @@
         "LOOK-7": "pass",
         "LOOK-8": "pass"
       },
-      "note": "real capture of the 1.21.1 build from CI run 50304813229"
+      "note": "real capture of the 1.21.1 Fabric build from CI run 50406834486; same scene as the previous gallery"
     },
     {
       "path": "docs/screenshots/holdfasts-cache-chest.png",
       "kind": "capture",
-      "sha256": "b59f08187c491eed6f727a5b0bfb8c35a7f418b119fc81ff4da64c7ecb6afad5",
+      "sha256": "a8e6eefb6ded0699d30b30b2a50c7b7e109a0f25a69b22f14ff2dbd12461543b",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -111,12 +112,12 @@
         "LOOK-7": "pass",
         "LOOK-8": "pass"
       },
-      "note": "real capture of the 1.21.1 build from CI run 50304813229"
+      "note": "real capture of the 1.21.1 Fabric build from CI run 50406834486; same scene as the previous gallery"
     },
     {
       "path": "docs/screenshots/holdfasts-plains-fort.png",
       "kind": "capture",
-      "sha256": "3b2b5315f54b9374a5866c4d4f5649bee44a23d07f1da2ca555432e109535cb3",
+      "sha256": "3af7c4793a8181c03ed75c951903ae56201ac780631f78b821bc03aa3a05f54b",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -127,12 +128,12 @@
         "LOOK-7": "pass",
         "LOOK-8": "pass"
       },
-      "note": "real capture of the 1.21.1 build from CI run 50304813229"
+      "note": "real capture of the 1.21.1 Fabric build from CI run 50406834486; same scene as the previous gallery"
     },
     {
       "path": "docs/screenshots/mythic-villages-egyptian-ankh.png",
       "kind": "capture",
-      "sha256": "19ffda273e8bb9b18991f621eb6026cfdcd0a781c302f6210673286665353dde",
+      "sha256": "6b3cba9202256dec16c7e964a6bc95a64f475dd88c08e63888afcf101275c7a1",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -143,12 +144,12 @@
         "LOOK-7": "pass",
         "LOOK-8": "pass"
       },
-      "note": "real capture of the 1.21.1 build from CI run 50304813229"
+      "note": "real capture of the 1.21.1 Fabric build from CI run 50406834486; same scene as the previous gallery"
     },
     {
       "path": "docs/screenshots/mythic-villages-egyptian-village.png",
       "kind": "capture",
-      "sha256": "c56ec8f2a0195e963f485bb3daf82bf103911a8db383e2a4b1f7e7f1e75921d2",
+      "sha256": "b70e8350c13db5ac5295241741e65b122be773876313a71213a31997ef9ec0b5",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -159,12 +160,12 @@
         "LOOK-7": "pass",
         "LOOK-8": "pass"
       },
-      "note": "real capture of the 1.21.1 build from CI run 50304813229"
+      "note": "real capture of the 1.21.1 Fabric build from CI run 50406834486; same scene as the previous gallery"
     },
     {
       "path": "docs/screenshots/mythic-villages-hellenic-guardian.png",
       "kind": "capture",
-      "sha256": "4460f23fa439d573797733ef1e9e6772d8905fbd9df9fe410c02af30532f29a6",
+      "sha256": "9fdbc71472a6adf0cf67b272eaac6693af2b27a6b1f01f1accf6e38f818cc790",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -175,12 +176,12 @@
         "LOOK-7": "pass",
         "LOOK-8": "pass"
       },
-      "note": "real capture of the 1.21.1 build from CI run 50304813229"
+      "note": "real capture of the 1.21.1 Fabric build from CI run 50406834486; same scene as the previous gallery"
     },
     {
       "path": "docs/screenshots/mythic-villages-hellenic-village.png",
       "kind": "capture",
-      "sha256": "33b881e470d3494aaa784021e2c71a80ccbdd48891a8a708f51d6804f375a4ed",
+      "sha256": "9637cd12e93edddf6a61dbb321a3edb32ec0b1170925d475f6cbc19dbe004906",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -191,12 +192,12 @@
         "LOOK-7": "pass",
         "LOOK-8": "pass"
       },
-      "note": "real capture of the 1.21.1 build from CI run 50304813229"
+      "note": "real capture of the 1.21.1 Fabric build from CI run 50406834486; same scene as the previous gallery"
     },
     {
       "path": "docs/screenshots/mythic-villages-japanese-village.png",
       "kind": "capture",
-      "sha256": "6a1fca2ce761c0935dfcc896190c15afdcf9da0912b65a7f80cc987d12c9b83c",
+      "sha256": "e117565a9b0a0f3abfd48141022761cd61b636fc2555eb80f30fc4a0b2b8ea7a",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -207,12 +208,12 @@
         "LOOK-7": "pass",
         "LOOK-8": "pass"
       },
-      "note": "real capture of the 1.21.1 build from CI run 50304813229"
+      "note": "real capture of the 1.21.1 Fabric build from CI run 50406834486; same scene as the previous gallery"
     },
     {
       "path": "docs/screenshots/mythic-villages-norse-village.png",
       "kind": "capture",
-      "sha256": "80612f86158304bedf5f2f85ba20dc5be829c89e8152d87a16b5354a1733a179",
+      "sha256": "e77744c36e223b45c12145db1b335aea2a3b60a0aaeb8abd52e19bac50212e1c",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -223,12 +224,12 @@
         "LOOK-7": "pass",
         "LOOK-8": "pass"
       },
-      "note": "real capture of the 1.21.1 build from CI run 50304813229"
+      "note": "real capture of the 1.21.1 Fabric build from CI run 50406834486; same scene as the previous gallery"
     },
     {
       "path": "docs/screenshots/regional-resources-compass-reading.png",
       "kind": "capture",
-      "sha256": "26e88a05af6687bab67f7433ec1aa83a66f135033e8c075528428b2f04e3e50e",
+      "sha256": "2edf9981a2ecd279385281de36ceeeb01d243c4c6384beb657629ea434ec320d",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -239,7 +240,7 @@
         "LOOK-7": "pass",
         "LOOK-8": "pass"
       },
-      "note": "real capture of the 1.21.1 build from CI run 50304813229"
+      "note": "real capture of the 1.21.1 Fabric build from CI run 50406834486; same scene as the previous gallery"
     },
     {
       "path": "docs/screenshots/regional-resources-iron-cluster.png",
@@ -255,12 +256,12 @@
         "LOOK-7": "pass",
         "LOOK-8": "pass"
       },
-      "note": "real capture of the 1.21.1 build from CI run 50304813229"
+      "note": "real capture of the 1.21.1 Fabric build from CI run 50406834486; same scene as the previous gallery"
     },
     {
       "path": "docs/screenshots/retrogen-preview.png",
       "kind": "capture",
-      "sha256": "b93ce951536a6add01e1265a82c0119a3dab30f30cdf1110d8a97b53a00ff149",
+      "sha256": "c85045d41fe8be18b7091235ca7d806d9f1c5a8cba1a5f4c68bbfc0f9f7f5476",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -271,12 +272,12 @@
         "LOOK-7": "pass",
         "LOOK-8": "pass"
       },
-      "note": "real capture of the 1.21.1 build from CI run 50304813229"
+      "note": "real capture of the 1.21.1 Fabric build from CI run 50406834486; same scene as the previous gallery"
     },
     {
       "path": "docs/screenshots/retrogen-village.png",
       "kind": "capture",
-      "sha256": "d458ba4e4ad81442f292e8981e8f0ca4d936effe202f520d840650d511f19777",
+      "sha256": "dd613504f91c89b0eccf82d9539a391554862432d8d89bb2ec0db87a3a8899f1",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -287,12 +288,12 @@
         "LOOK-7": "pass",
         "LOOK-8": "pass"
       },
-      "note": "real capture of the 1.21.1 build from CI run 50304813229"
+      "note": "real capture of the 1.21.1 Fabric build from CI run 50406834486; same scene as the previous gallery"
     },
     {
       "path": "docs/screenshots/zombie-golems-curing.png",
       "kind": "capture",
-      "sha256": "1ef5e9274f28ca23b7afcec4806c37ed737a0203a2d0cb321b459b88ffb11e7d",
+      "sha256": "d75cc7cf1c6fa9c8f309095f204cb2549e97acd293cddb29f94c2e12de3b157a",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -303,12 +304,12 @@
         "LOOK-7": "pass",
         "LOOK-8": "pass"
       },
-      "note": "real capture of the 1.21.1 build from CI run 50304813229"
+      "note": "real capture of the 1.21.1 Fabric build from CI run 50406834486; same scene as the previous gallery"
     },
     {
       "path": "docs/screenshots/zombie-golems-infected-core-tooltip.png",
       "kind": "capture",
-      "sha256": "8c63ee6dba8168f45b0431ed5d5b3639ccba521e2c39c8080858483054969704",
+      "sha256": "07494c7d48aae8ca88efd78d8f23ba1aec7ad449910ae4d54cd90c1f10d24b17",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -319,12 +320,12 @@
         "LOOK-7": "pass",
         "LOOK-8": "pass"
       },
-      "note": "real capture of the 1.21.1 build from CI run 50304813229"
+      "note": "real capture of the 1.21.1 Fabric build from CI run 50406834486; same scene as the previous gallery"
     },
     {
       "path": "docs/screenshots/zombie-golems-raid.png",
       "kind": "capture",
-      "sha256": "d769f48627f4af836675886cefce568a6301d2095de2392f0c1b0f2ec55b2601",
+      "sha256": "2e88946396c1f43860dca4360445d3a81d7850f63406b2103dcddef66f2a2dc8",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -335,7 +336,7 @@
         "LOOK-7": "pass",
         "LOOK-8": "pass"
       },
-      "note": "real capture of the 1.21.1 build from CI run 50304813229"
+      "note": "real capture of the 1.21.1 Fabric build from CI run 50406834486; same scene as the previous gallery"
     },
     {
       "path": "media/icon-400.png",
