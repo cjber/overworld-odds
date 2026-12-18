@@ -3,7 +3,7 @@ package dev.cjber.overworldodds;
 import dev.cjber.overworldodds.compat.Ids;
 import dev.cjber.overworldodds.config.ConfigFile;
 import dev.cjber.overworldodds.platform.Platform;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -13,7 +13,7 @@ public final class OverworldOdds {
 
   private OverworldOdds() {}
 
-  public static ResourceLocation id(String path) {
+  public static Identifier id(String path) {
     return Ids.of(MOD_ID, path);
   }
 

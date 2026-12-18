@@ -16,7 +16,7 @@ import java.util.ArrayList;
 import java.util.List;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.CreativeModeTab;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.item.Item;
@@ -38,7 +38,7 @@ public final class RegionalResourcesFeature extends Feature<Settings> {
 
   private static final ResourceKey<CreativeModeTab> TOOLS_TAB =
       ResourceKey.create(Registries.CREATIVE_MODE_TAB, Ids.minecraft("tools_and_utilities"));
-  public static final ResourceLocation PROSPECTORS_COMPASS_ID =
+  public static final Identifier PROSPECTORS_COMPASS_ID =
       OverworldOdds.id("prospectors_compass");
   public static final Item PROSPECTORS_COMPASS =
       new ProspectorsCompassItem(new Item.Properties().stacksTo(1));
@@ -81,10 +81,10 @@ public final class RegionalResourcesFeature extends Feature<Settings> {
   }
 
   private void registerBiomeModifications() {
-    List<ResourceLocation> removed = new ArrayList<>();
+    List<Identifier> removed = new ArrayList<>();
     for (ResourceConfig resource : config().resources) {
       for (String replaced : resource.replace) {
-        ResourceLocation location = ResourceLocation.tryParse(replaced);
+        Identifier location = Identifier.tryParse(replaced);
         if (location != null) {
           removed.add(location);
         }

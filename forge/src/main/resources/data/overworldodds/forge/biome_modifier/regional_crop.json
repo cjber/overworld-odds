@@ -1,0 +1,7 @@
+{
+  "type": "overworldodds:config",
+  "biomes": "#minecraft:is_overworld",
+  "goal": "features",
+  "features": ["overworldodds:regional_crop"],
+  "step": "vegetal_decoration"
+}

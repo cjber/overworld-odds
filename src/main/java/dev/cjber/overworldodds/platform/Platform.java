@@ -1,6 +1,9 @@
 package dev.cjber.overworldodds.platform;
 
 import com.mojang.brigadier.CommandDispatcher;
+//? if >=26.4.1 {
+/*import com.mojang.serialization.MapCodec;
+*///?}
 import java.nio.file.Path;
 import java.util.Collection;
 import java.util.List;
@@ -12,15 +15,17 @@ import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.MobCategory;
 import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
-import net.minecraft.world.entity.npc.VillagerProfession;
-import net.minecraft.world.entity.npc.VillagerTrades;
+import net.minecraft.world.entity.npc.villager.VillagerProfession;
+//? if <26.4.1 {
+import net.minecraft.world.entity.npc.villager.VillagerTrades;
+//?}
 import net.minecraft.world.item.CreativeModeTab;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -28,7 +33,10 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.levelgen.feature.Feature;
 import net.minecraft.world.level.levelgen.placement.PlacedFeature;
 import net.minecraft.world.level.levelgen.structure.StructureType;
+import net.minecraft.world.level.levelgen.structure.placement.StructurePlacement;
+//? if <26.4.1 {
 import net.minecraft.world.level.levelgen.structure.placement.StructurePlacementType;
+//?}
 
 /**
  * The small surface each loader implements. Everything that differs between Fabric, Forge and
@@ -36,38 +44,47 @@ import net.minecraft.world.level.levelgen.structure.placement.StructurePlacement
  */
 public interface Platform {
   static Platform get() {
-    return Holder.instance;
+    return State.instance;
   }
 
   static void set(Platform platform) {
-    Holder.instance = platform;
+    State.instance = platform;
   }
 
-  final class Holder {
+  final class State {
     private static Platform instance;
 
-    private Holder() {}
+    private State() {}
   }
 
   Path configDir();
 
-  <T extends Item> T registerItem(ResourceLocation id, T item);
+  <T extends Item> T registerItem(Identifier id, T item);
 
-  <T extends Block> T registerBlock(ResourceLocation id, T block);
+  <T extends Block> T registerBlock(Identifier id, T block);
 
-  <T extends Entity> EntityType<T> registerEntityType(ResourceLocation id, EntityType<T> type);
+  <T extends Entity> EntityType<T> registerEntityType(Identifier id, EntityType<T> type);
 
-  void registerStructurePlacement(ResourceLocation id, StructurePlacementType<?> type);
+//? if >=26.4.1 {
+/*  void registerStructurePlacement(
+      Identifier id, MapCodec<? extends StructurePlacement> codec);
+*///?} else {
+  void registerStructurePlacement(Identifier id, StructurePlacementType<?> type);
+//?}
 
-  void registerStructureType(ResourceLocation id, StructureType<?> type);
+  void registerStructureType(Identifier id, StructureType<?> type);
 
-  void registerFeature(ResourceLocation id, Feature<?> feature);
+//? if >=26.4.1 {
+/*  void registerFeature(Identifier id, Feature feature);
+*///?} else {
+  void registerFeature(Identifier id, Feature<?> feature);
+//?}
 
-  void registerPoi(ResourceLocation id, int maxTickets, int validRange, Block... blocks);
+  void registerPoi(Identifier id, int maxTickets, int validRange, Block... blocks);
 
-  VillagerProfession registerProfession(ResourceLocation id, VillagerProfession profession);
+  VillagerProfession registerProfession(Identifier id, VillagerProfession profession);
 
-  void registerCreativeTab(ResourceLocation id, Component title, Supplier<ItemStack> icon);
+  void registerCreativeTab(Identifier id, Component title, Supplier<ItemStack> icon);
 
   void registerAttributes(
       EntityType<? extends LivingEntity> type, AttributeSupplier.Builder attributes);
@@ -88,16 +105,25 @@ public interface Platform {
     }
   }
 
+//? if <26.4.1 {
+//? if >=1.21.11 {
   void registerVillagerOffers(
+      ResourceKey<VillagerProfession> profession,
+      int level,
+      Consumer<List<VillagerTrades.ItemListing>> listings);
+//?} else {
+/*  void registerVillagerOffers(
       VillagerProfession profession,
       int level,
       Consumer<List<VillagerTrades.ItemListing>> listings);
+*///?}
+//?}
 
   void addOverworldSpawn(
       MobCategory category, EntityType<?> type, int weight, int minCount, int maxCount);
 
   void addRegionalBiomeFeatures(
-      Collection<ResourceLocation> removedFeatures,
+      Collection<Identifier> removedFeatures,
       ResourceKey<PlacedFeature> oreFeature,
       ResourceKey<PlacedFeature> cropFeature);
 

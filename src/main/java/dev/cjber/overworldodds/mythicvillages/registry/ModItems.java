@@ -1,6 +1,7 @@
 package dev.cjber.overworldodds.mythicvillages.registry;
 
 import dev.cjber.overworldodds.OverworldOdds;
+import dev.cjber.overworldodds.compat.Compat;
 import dev.cjber.overworldodds.mythicvillages.culture.Culture;
 import dev.cjber.overworldodds.mythicvillages.item.RelicItem;
 import dev.cjber.overworldodds.platform.Platform;
@@ -9,14 +10,20 @@ import java.util.Map;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceKey;
+//? if <26.4.1 {
 import net.minecraft.world.item.AxeItem;
+//?}
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.CreativeModeTab;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.SpawnEggItem;
-import net.minecraft.world.item.SwordItem;
+//? if >=1.21.11 {
+import net.minecraft.world.item.ToolMaterial;
+//?} else {
+/*import net.minecraft.world.item.SwordItem;
 import net.minecraft.world.item.Tiers;
+*///?}
 
 /** Registers the culture items, stall block items, spawn eggs and creative tab. */
 public final class ModItems {
@@ -38,8 +45,16 @@ public final class ModItems {
           Platform.get()
               .registerItem(
                   OverworldOdds.id(culture.weaponItem()),
-//? if >=1.21 {
+//? if >=26.4.1 {
+/*              culture == Culture.NORSE
+                  ? new Item(new Item.Properties().axe(ToolMaterial.IRON, 5.0f, -3.0f))
+                  : new Item(new Item.Properties().sword(ToolMaterial.IRON, 3.0f, -2.4f)));
+*///?} else if >=1.21.11 {
               culture == Culture.NORSE
+                  ? new AxeItem(ToolMaterial.IRON, 5.0f, -3.0f, new Item.Properties())
+                  : new Item(new Item.Properties().sword(ToolMaterial.IRON, 3.0f, -2.4f)));
+//?} else if >=1.21 {
+/*              culture == Culture.NORSE
                   ? new AxeItem(
                       Tiers.IRON,
                       new Item.Properties()
@@ -50,10 +65,10 @@ public final class ModItems {
                       new Item.Properties()
                           .durability(Tiers.IRON.getUses())
                           .attributes(SwordItem.createAttributes(Tiers.IRON, 3, -2.4f))));
-//?} else {
+*///?} else {
 /*              culture == Culture.NORSE
-                  ? new AxeItem(Tiers.IRON, 5.0f, -3.0f, new Item.Properties())
-                  : new SwordItem(Tiers.IRON, 3, -2.4f, new Item.Properties()));
+                  ? new IronAxe(new Item.Properties())
+                  : new IronSword(new Item.Properties()));
 *///?}
       Item trophy =
           Platform.get()
@@ -69,11 +84,16 @@ public final class ModItems {
           Platform.get()
               .registerItem(
                   OverworldOdds.id(culture.creatureId() + "_spawn_egg"),
+//? if >=1.21.11 {
                   new SpawnEggItem(
+                      Compat.spawnEgg(new Item.Properties(), ModEntities.creature(culture))));
+//?} else {
+/*                  new SpawnEggItem(
                       ModEntities.creature(culture),
                       spawnEggColor(culture),
                       spawnEggSpot(culture),
                       new Item.Properties()));
+*///?}
       Platform.get()
           .registerItem(
               OverworldOdds.id(culture.stallId()),
@@ -83,7 +103,7 @@ public final class ModItems {
 
     Platform.get()
         .registerCreativeTab(
-            TAB.location(),
+            TAB.identifier(),
             Component.translatable("itemGroup.overworldodds.mythic_villages"),
             () -> new ItemStack(currency(Culture.HELLENIC)));
   }
@@ -104,6 +124,20 @@ public final class ModItems {
           }
         });
   }
+
+//? if <1.21 {
+/*  private static final class IronAxe extends AxeItem {
+    IronAxe(Item.Properties properties) {
+      super(Tiers.IRON, 5.0f, -3.0f, properties);
+    }
+  }
+
+  private static final class IronSword extends SwordItem {
+    IronSword(Item.Properties properties) {
+      super(Tiers.IRON, 3, -2.4f, properties);
+    }
+  }
+*///?}
 
   private static int spawnEggColor(Culture culture) {
     return switch (culture) {

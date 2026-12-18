@@ -1,0 +1,37 @@
+{
+  "fabric:load_conditions": [
+    {
+      "condition": "overworldodds:feature_enabled",
+      "feature": "mythic_villages"
+    }
+  ],
+  "neoforge:conditions": [
+    {
+      "type": "overworldodds:feature_enabled",
+      "feature": "mythic_villages"
+    }
+  ],
+  "forge:conditions": [
+    {
+      "type": "overworldodds:feature_enabled",
+      "feature": "mythic_villages"
+    }
+  ],
+  "conditions": [
+    {
+      "type": "overworldodds:feature_enabled",
+      "feature": "mythic_villages"
+    }
+  ],
+  "wants": {
+    "id": "overworldodds:minotaur_horn",
+    "count": 1
+  },
+  "gives": {
+    "id": "minecraft:emerald",
+    "count": 6
+  },
+  "max_uses": 8,
+  "reputation_discount": 0.05,
+  "xp": 5
+}

@@ -99,7 +99,11 @@ def convertData = { String sourceSetName, String processTaskName ->
 }
 
 convertData('main', 'processResources')
-afterEvaluate { convertData('gametest', 'processGametestResources') }
+afterEvaluate {
+    if (tasks.findByName('processGametestResources') != null) {
+        convertData('gametest', 'processGametestResources')
+    }
+}
 
 // Unit tests read the shared 1.21 data tree, which is what they assert on.
 test {

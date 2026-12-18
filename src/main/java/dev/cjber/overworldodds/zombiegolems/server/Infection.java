@@ -1,5 +1,6 @@
 package dev.cjber.overworldodds.zombiegolems.server;
 
+import dev.cjber.overworldodds.compat.Compat;
 import dev.cjber.overworldodds.zombiegolems.ZombieGolemsFeature;
 import dev.cjber.overworldodds.zombiegolems.ZombieGolemsSettings;
 import dev.cjber.overworldodds.zombiegolems.entity.ZombieGolemEntity;
@@ -8,16 +9,18 @@ import dev.cjber.overworldodds.zombiegolems.registry.ModEntities;
 import dev.cjber.overworldodds.zombiegolems.registry.ModTags;
 import java.util.function.DoubleSupplier;
 import dev.cjber.overworldodds.platform.Platform;
-import net.minecraft.nbt.NbtOps;
+//? if <1.21.11 {
+/*import net.minecraft.nbt.NbtOps;
+*///?}
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.Difficulty;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
-import net.minecraft.world.entity.MobSpawnType;
-import net.minecraft.world.entity.monster.Zombie;
-import net.minecraft.world.entity.monster.ZombieVillager;
-import net.minecraft.world.entity.npc.Villager;
+import net.minecraft.world.entity.EntitySpawnReason;
+import net.minecraft.world.entity.monster.zombie.Zombie;
+import net.minecraft.world.entity.monster.zombie.ZombieVillager;
+import net.minecraft.world.entity.npc.villager.Villager;
 
 /** Kills by infected mobs: golems become Zombie Golems and villagers become zombie villagers. */
 public final class Infection {
@@ -50,8 +53,8 @@ public final class Infection {
       return GolemSpawnMath.rollsSpawn(roll.getAsDouble(), chance)
           && infectVillager(level, villager);
     }
-    if (killer.getType().is(ModTags.GOLEM_INFECTORS)
-        && killed.getType().is(ModTags.INFECTABLE_GOLEMS)
+    if (Compat.entityTypeIs(killer.getType(), ModTags.GOLEM_INFECTORS)
+        && Compat.entityTypeIs(killed.getType(), ModTags.INFECTABLE_GOLEMS)
         && !(killed instanceof ZombieGolemEntity)) {
       return GolemSpawnMath.rollsSpawn(roll.getAsDouble(), settings.ironGolemInfectionChance)
           && infectGolem(level, killed);
@@ -60,11 +63,13 @@ public final class Infection {
   }
 
   private static boolean infectGolem(ServerLevel level, LivingEntity golem) {
-    ZombieGolemEntity infected = ModEntities.ZOMBIE_GOLEM.create(level);
+    ZombieGolemEntity infected =
+        dev.cjber.overworldodds.compat.Compat.create(ModEntities.ZOMBIE_GOLEM, level);
     if (infected == null) {
       return false;
     }
-    infected.moveTo(golem.getX(), golem.getY(), golem.getZ(), golem.getYRot(), golem.getXRot());
+    dev.cjber.overworldodds.compat.Compat.moveTo(
+        infected, golem.getX(), golem.getY(), golem.getZ(), golem.getYRot(), golem.getXRot());
     golem.discard();
     level.addFreshEntity(infected);
     GolemSpawner.announceRising(level, infected.blockPosition());
@@ -72,7 +77,9 @@ public final class Infection {
   }
 
   private static boolean infectVillager(ServerLevel level, Villager villager) {
-    ZombieVillager zombie = villager.convertTo(EntityType.ZOMBIE_VILLAGER, false);
+    ZombieVillager zombie =
+        dev.cjber.overworldodds.compat.Compat.convert(
+            villager, EntityType.ZOMBIE_VILLAGER, false);
     if (zombie == null) {
       return false;
     }
@@ -80,15 +87,19 @@ public final class Infection {
         level,
         level.getCurrentDifficultyAt(zombie.blockPosition()),
 //? if >=1.21 {
-        MobSpawnType.CONVERSION,
+        EntitySpawnReason.CONVERSION,
         new Zombie.ZombieGroupData(false, true));
 //?} else {
-/*        MobSpawnType.CONVERSION,
+/*        EntitySpawnReason.CONVERSION,
         new Zombie.ZombieGroupData(false, true),
         null);
 *///?}
     zombie.setVillagerData(villager.getVillagerData());
-    zombie.setGossips(villager.getGossips().store(NbtOps.INSTANCE));
+//? if >=1.21.11 {
+    zombie.setGossips(villager.getGossips().copy());
+//?} else {
+/*    zombie.setGossips(villager.getGossips().store(NbtOps.INSTANCE));
+*///?}
 //? if >=1.21 {
     zombie.setTradeOffers(villager.getOffers().copy());
 //?} else {

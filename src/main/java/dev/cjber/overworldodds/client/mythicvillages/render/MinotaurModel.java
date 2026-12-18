@@ -1,6 +1,7 @@
 package dev.cjber.overworldodds.client.mythicvillages.render;
 
-import dev.cjber.overworldodds.mythicvillages.entity.Minotaur;
+//? if <1.21.11 {
+/*import dev.cjber.overworldodds.mythicvillages.entity.Minotaur;
 import net.minecraft.client.model.HierarchicalModel;
 import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.client.model.geom.PartPose;
@@ -10,7 +11,7 @@ import net.minecraft.client.model.geom.builders.MeshDefinition;
 import net.minecraft.client.model.geom.builders.PartDefinition;
 import net.minecraft.util.Mth;
 
-/** Biped bull-headed guardian model with horns. */
+/^* Biped bull-headed guardian model with horns. ^/
 public class MinotaurModel<T extends Minotaur> extends HierarchicalModel<T> {
   private final ModelPart root;
   private final ModelPart head;
@@ -89,3 +90,85 @@ public class MinotaurModel<T extends Minotaur> extends HierarchicalModel<T> {
     this.leftArm.xRot = swing * 0.7f;
   }
 }
+*///?} else {
+import dev.cjber.overworldodds.mythicvillages.entity.Minotaur;
+import net.minecraft.client.model.EntityModel;
+import net.minecraft.client.model.geom.ModelPart;
+import net.minecraft.client.model.geom.PartPose;
+import net.minecraft.client.model.geom.builders.CubeListBuilder;
+import net.minecraft.client.model.geom.builders.LayerDefinition;
+import net.minecraft.client.model.geom.builders.MeshDefinition;
+import net.minecraft.client.model.geom.builders.PartDefinition;
+import net.minecraft.client.renderer.entity.state.LivingEntityRenderState;
+import net.minecraft.util.Mth;
+
+public class MinotaurModel<T extends Minotaur> extends EntityModel<LivingEntityRenderState> {
+  private final ModelPart head;
+  private final ModelPart rightArm;
+  private final ModelPart leftArm;
+  private final ModelPart rightLeg;
+  private final ModelPart leftLeg;
+
+  public MinotaurModel() {
+    super(createRoot());
+    ModelPart root = this.root;
+    this.head = root.getChild("head");
+    this.rightArm = root.getChild("right_arm");
+    this.leftArm = root.getChild("left_arm");
+    this.rightLeg = root.getChild("right_leg");
+    this.leftLeg = root.getChild("left_leg");
+  }
+
+  private static ModelPart createRoot() {
+    MeshDefinition mesh = new MeshDefinition();
+    PartDefinition parts = mesh.getRoot();
+    PartDefinition head =
+        parts.addOrReplaceChild(
+            "head",
+            CubeListBuilder.create().texOffs(0, 0).addBox(-5, -10, -5, 10, 10, 10),
+            PartPose.offset(0, 2, 0));
+    head.addOrReplaceChild(
+        "right_horn",
+        CubeListBuilder.create().texOffs(40, 0).addBox(-4, -2, -1, 5, 2, 2),
+        PartPose.offsetAndRotation(-5, -8, 0, 0, 0, 0.5f));
+    head.addOrReplaceChild(
+        "left_horn",
+        CubeListBuilder.create().texOffs(40, 0).addBox(-1, -2, -1, 5, 2, 2),
+        PartPose.offsetAndRotation(5, -8, 0, 0, 0, -0.5f));
+    parts.addOrReplaceChild(
+        "body",
+        CubeListBuilder.create().texOffs(0, 20).addBox(-7, 0, -4, 14, 14, 8),
+        PartPose.offset(0, 2, 0));
+    parts.addOrReplaceChild(
+        "right_arm",
+        CubeListBuilder.create().texOffs(0, 42).addBox(-2.5f, -1, -2.5f, 5, 16, 5),
+        PartPose.offset(-9, 4, 0));
+    parts.addOrReplaceChild(
+        "left_arm",
+        CubeListBuilder.create().texOffs(0, 42).addBox(-2.5f, -1, -2.5f, 5, 16, 5),
+        PartPose.offset(9, 4, 0));
+    parts.addOrReplaceChild(
+        "right_leg",
+        CubeListBuilder.create().texOffs(20, 42).addBox(-2.5f, 0, -2.5f, 5, 14, 5),
+        PartPose.offset(-4, 16, 0));
+    parts.addOrReplaceChild(
+        "left_leg",
+        CubeListBuilder.create().texOffs(20, 42).addBox(-2.5f, 0, -2.5f, 5, 14, 5),
+        PartPose.offset(4, 16, 0));
+    return LayerDefinition.create(mesh, 64, 64).bakeRoot();
+  }
+
+  @Override
+  public void setupAnim(LivingEntityRenderState state) {
+    this.head.yRot = state.yRot * ((float) Math.PI / 180.0f);
+    this.head.xRot = state.xRot * ((float) Math.PI / 180.0f);
+    float swing = Mth.cos(state.walkAnimationPos * 0.6662f) * 1.4f * state.walkAnimationSpeed;
+    float opposite =
+        Mth.cos(state.walkAnimationPos * 0.6662f + (float) Math.PI) * 1.4f * state.walkAnimationSpeed;
+    this.rightLeg.xRot = swing;
+    this.leftLeg.xRot = opposite;
+    this.rightArm.xRot = opposite * 0.7f;
+    this.leftArm.xRot = swing * 0.7f;
+  }
+}
+//?}

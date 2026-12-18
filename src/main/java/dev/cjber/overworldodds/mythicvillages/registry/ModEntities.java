@@ -11,6 +11,7 @@ import dev.cjber.overworldodds.mythicvillages.entity.Minotaur;
 import dev.cjber.overworldodds.mythicvillages.entity.Sphinx;
 import dev.cjber.overworldodds.platform.Platform;
 import net.minecraft.core.registries.Registries;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.MobCategory;
@@ -35,7 +36,11 @@ public final class ModEntities {
                 EntityType.Builder.of(Minotaur::new, MobCategory.MONSTER)
                     .sized(0.9f, 2.2f)
                     .clientTrackingRange(8)
-                    .build(OverworldOdds.id("minotaur").toString()));
+                    //? if >=1.21.11 {
+                    .build(ResourceKey.create(Registries.ENTITY_TYPE, OverworldOdds.id("minotaur"))));
+//?} else {
+/*                    .build(OverworldOdds.id("minotaur").toString()));
+*///?}
     FENRIR =
         Platform.get()
             .registerEntityType(
@@ -44,7 +49,11 @@ public final class ModEntities {
                     .sized(1.0f, 1.3f)
                     .fireImmune()
                     .clientTrackingRange(8)
-                    .build(OverworldOdds.id("fenrir").toString()));
+                    //? if >=1.21.11 {
+                    .build(ResourceKey.create(Registries.ENTITY_TYPE, OverworldOdds.id("fenrir"))));
+//?} else {
+/*                    .build(OverworldOdds.id("fenrir").toString()));
+*///?}
     SPHINX =
         Platform.get()
             .registerEntityType(
@@ -52,7 +61,11 @@ public final class ModEntities {
                 EntityType.Builder.of(Sphinx::new, MobCategory.MONSTER)
                     .sized(1.2f, 1.5f)
                     .clientTrackingRange(8)
-                    .build(OverworldOdds.id("sphinx").toString()));
+                    //? if >=1.21.11 {
+                    .build(ResourceKey.create(Registries.ENTITY_TYPE, OverworldOdds.id("sphinx"))));
+//?} else {
+/*                    .build(OverworldOdds.id("sphinx").toString()));
+*///?}
     KITSUNE =
         Platform.get()
             .registerEntityType(
@@ -61,7 +74,11 @@ public final class ModEntities {
                     .sized(0.7f, 0.8f)
                     .fireImmune()
                     .clientTrackingRange(8)
-                    .build(OverworldOdds.id("kitsune").toString()));
+                    //? if >=1.21.11 {
+                    .build(ResourceKey.create(Registries.ENTITY_TYPE, OverworldOdds.id("kitsune"))));
+//?} else {
+/*                    .build(OverworldOdds.id("kitsune").toString()));
+*///?}
     Settings config = MythicVillagesFeature.settings();
     Platform.get().registerAttributes(MINOTAUR, Minotaur.createAttributes(config));
     Platform.get().registerAttributes(FENRIR, Fenrir.createAttributes(config));

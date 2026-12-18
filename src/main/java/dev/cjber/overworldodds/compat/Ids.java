@@ -1,34 +1,34 @@
 package dev.cjber.overworldodds.compat;
 
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 
-/** Builds {@link ResourceLocation}s: 1.21 replaced the public constructors with factories. */
+/** Builds {@link Identifier}s: 1.21 replaced the public constructors with factories. */
 public final class Ids {
   private Ids() {}
 
-  public static ResourceLocation of(String namespace, String path) {
+  public static Identifier of(String namespace, String path) {
 //? if >=1.21 {
-    return ResourceLocation.fromNamespaceAndPath(namespace, path);
+    return Identifier.fromNamespaceAndPath(namespace, path);
 //?} else {
-/*    return new ResourceLocation(namespace, path);
+/*    return new Identifier(namespace, path);
 *///?}
   }
 
   /** An id in the {@code minecraft} namespace. */
-  public static ResourceLocation minecraft(String path) {
+  public static Identifier minecraft(String path) {
 //? if >=1.21 {
-    return ResourceLocation.withDefaultNamespace(path);
+    return Identifier.withDefaultNamespace(path);
 //?} else {
-/*    return new ResourceLocation("minecraft", path);
+/*    return new Identifier("minecraft", path);
 *///?}
   }
 
   /** Parses {@code namespace:path}, throwing on a malformed id. */
-  public static ResourceLocation parse(String id) {
+  public static Identifier parse(String id) {
 //? if >=1.21 {
-    return ResourceLocation.parse(id);
+    return Identifier.parse(id);
 //?} else {
-/*    return new ResourceLocation(id);
+/*    return new Identifier(id);
 *///?}
   }
 }

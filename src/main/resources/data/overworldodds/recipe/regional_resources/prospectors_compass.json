@@ -5,6 +5,24 @@
       "feature": "regional_resources"
     }
   ],
+  "neoforge:conditions": [
+    {
+      "type": "overworldodds:feature_enabled",
+      "feature": "regional_resources"
+    }
+  ],
+  "forge:conditions": [
+    {
+      "type": "overworldodds:feature_enabled",
+      "feature": "regional_resources"
+    }
+  ],
+  "conditions": [
+    {
+      "type": "overworldodds:feature_enabled",
+      "feature": "regional_resources"
+    }
+  ],
   "type": "minecraft:crafting_shaped",
   "category": "equipment",
   "pattern": [

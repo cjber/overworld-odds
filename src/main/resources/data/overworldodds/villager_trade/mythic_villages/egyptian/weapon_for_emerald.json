@@ -1,0 +1,36 @@
+{
+  "fabric:load_conditions": [
+    {
+      "condition": "overworldodds:feature_enabled",
+      "feature": "mythic_villages"
+    }
+  ],
+  "neoforge:conditions": [
+    {
+      "type": "overworldodds:feature_enabled",
+      "feature": "mythic_villages"
+    }
+  ],
+  "forge:conditions": [
+    {
+      "type": "overworldodds:feature_enabled",
+      "feature": "mythic_villages"
+    }
+  ],
+  "conditions": [
+    {
+      "type": "overworldodds:feature_enabled",
+      "feature": "mythic_villages"
+    }
+  ],
+  "wants": {
+    "id": "minecraft:emerald",
+    "count": 9
+  },
+  "gives": {
+    "id": "overworldodds:khopesh"
+  },
+  "max_uses": 3,
+  "reputation_discount": 0.05,
+  "xp": 5
+}

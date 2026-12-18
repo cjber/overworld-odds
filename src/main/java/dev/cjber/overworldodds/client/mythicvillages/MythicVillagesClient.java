@@ -10,7 +10,7 @@ import dev.cjber.overworldodds.mythicvillages.entity.Minotaur;
 import dev.cjber.overworldodds.mythicvillages.entity.Sphinx;
 import dev.cjber.overworldodds.mythicvillages.registry.ModEntities;
 import dev.cjber.overworldodds.platform.Platform;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 
 public final class MythicVillagesClient {
   private MythicVillagesClient() {}
@@ -48,7 +48,7 @@ public final class MythicVillagesClient {
                 texture("kitsune")));
   }
 
-  private static ResourceLocation texture(String name) {
+  private static Identifier texture(String name) {
     return OverworldOdds.id("textures/entity/" + name + ".png");
   }
 }

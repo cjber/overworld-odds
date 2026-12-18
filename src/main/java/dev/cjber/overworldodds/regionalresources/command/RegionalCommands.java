@@ -4,6 +4,7 @@ import com.mojang.brigadier.CommandDispatcher;
 import com.mojang.brigadier.arguments.IntegerArgumentType;
 import com.mojang.brigadier.arguments.StringArgumentType;
 import com.mojang.brigadier.context.CommandContext;
+import dev.cjber.overworldodds.compat.Compat;
 import dev.cjber.overworldodds.regionalresources.RegionalResourcesFeature;
 import dev.cjber.overworldodds.regionalresources.ResourceConfig;
 import dev.cjber.overworldodds.regionalresources.Settings;
@@ -34,7 +35,7 @@ public final class RegionalCommands {
                     .requires(source -> RegionalResourcesFeature.INSTANCE.enabled())
                     .then(
                         Commands.literal("reload")
-                            .requires(source -> source.hasPermission(2))
+                            .requires(source -> Compat.hasPermission(source, 2))
                             .executes(context -> reload(context)))
                     .then(Commands.literal("info").executes(context -> info(context)))
                     .then(

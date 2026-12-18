@@ -5,6 +5,24 @@
       "feature": "ghosts"
     }
   ],
+  "neoforge:conditions": [
+    {
+      "type": "overworldodds:feature_enabled",
+      "feature": "ghosts"
+    }
+  ],
+  "forge:conditions": [
+    {
+      "type": "overworldodds:feature_enabled",
+      "feature": "ghosts"
+    }
+  ],
+  "conditions": [
+    {
+      "type": "overworldodds:feature_enabled",
+      "feature": "ghosts"
+    }
+  ],
   "parent": "overworldodds:ghosts/befriend_ghost",
   "criteria": {
     "hurt_ghost": {

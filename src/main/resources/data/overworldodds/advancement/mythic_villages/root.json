@@ -5,6 +5,24 @@
       "feature": "mythic_villages"
     }
   ],
+  "neoforge:conditions": [
+    {
+      "type": "overworldodds:feature_enabled",
+      "feature": "mythic_villages"
+    }
+  ],
+  "forge:conditions": [
+    {
+      "type": "overworldodds:feature_enabled",
+      "feature": "mythic_villages"
+    }
+  ],
+  "conditions": [
+    {
+      "type": "overworldodds:feature_enabled",
+      "feature": "mythic_villages"
+    }
+  ],
   "criteria": {
     "started": {
       "trigger": "minecraft:tick"

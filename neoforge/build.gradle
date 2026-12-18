@@ -1,0 +1,97 @@
+plugins {
+    id 'dev.architectury.loom' apply false
+    id 'dev.architectury.loom-no-remap' apply false
+    id 'architectury-plugin' apply false
+    id 'com.gradleup.shadow' apply false
+}
+
+def minecraftVersion = stonecutter.current.version
+apply plugin: minecraftVersion == '26.4.1' ? 'dev.architectury.loom-no-remap' : 'dev.architectury.loom'
+apply plugin: 'architectury-plugin'
+apply plugin: 'com.gradleup.shadow'
+def versionProps = new Properties()
+rootProject.file("versions/${minecraftVersion}/gradle.properties").withInputStream { versionProps.load(it) }
+
+group = 'dev.cjber.overworldodds.neoforge'
+version = "${rootProject.mod_version}+${minecraftVersion}"
+base {
+    archivesName = 'overworld-odds-neoforge'
+}
+
+architectury {
+    neoForge()
+}
+
+configurations {
+    common
+    shadowCommon
+    compileClasspath.extendsFrom common
+    runtimeClasspath.extendsFrom common
+    developmentNeoForge.extendsFrom common
+}
+
+repositories {
+    maven { url 'https://maven.neoforged.net/releases/' }
+}
+
+dependencies {
+    minecraft "com.mojang:minecraft:${versionProps.minecraft_version}"
+    if (versionProps.getProperty('mappings', 'mojmap') != 'none') {
+        mappings loom.officialMojangMappings()
+    }
+    if (minecraftVersion == '26.4.1') {
+        add('neoForge', "net.neoforged:neoforge:${versionProps.neoforge_loader_version}")
+        common(project(path: ":${minecraftVersion}")) { transitive = false }
+        shadowCommon(project(path: ":${minecraftVersion}")) { transitive = false }
+    } else {
+        neoForge "net.neoforged:neoforge:${versionProps.neoforge_loader_version}"
+        common(project(path: ":${minecraftVersion}", configuration: 'namedElements')) { transitive = false }
+        shadowCommon(project(path: ":${minecraftVersion}", configuration: 'transformProductionNeoForge')) { transitive = false }
+    }
+}
+
+if (versionProps.getProperty('legacy_data') == 'true') {
+    apply from: rootProject.file('gradle/legacy_data.gradle')
+}
+
+processResources {
+    from(rootProject.file('media/icon-400.png')) {
+        into 'assets/overworldodds'
+        rename { 'icon.png' }
+    }
+    inputs.property 'version', project.version
+    inputs.property 'minecraft_range', versionProps.minecraft_range
+    filesMatching('META-INF/neoforge.mods.toml') {
+        expand version: project.version, minecraft_range: versionProps.minecraft_range
+    }
+}
+
+tasks.withType(JavaCompile).configureEach {
+    options.release = Integer.parseInt(versionProps.java_version)
+    options.compilerArgs += ['-Xlint:all,-classfile,-processing', '-Werror', '-Xmaxerrs', '300']
+}
+
+test {
+    useJUnitPlatform()
+}
+
+tasks.named('jar') {
+    archiveClassifier = 'dev'
+    from(rootProject.file('LICENSE')) { rename { 'LICENSE_overworld-odds' } }
+}
+
+tasks.named('shadowJar') {
+    configurations = [project.configurations.shadowCommon]
+    archiveClassifier = 'dev-shadow'
+    exclude 'fabric.mod.json', 'architectury.common.json'
+}
+
+if (tasks.names.contains('remapJar')) {
+    tasks.named('remapJar') {
+        input = tasks.named('shadowJar').flatMap { it.archiveFile }
+        archiveClassifier = null
+        dependsOn tasks.named('shadowJar')
+    }
+}
+
+apply from: rootProject.file('gradle/modern.gradle')

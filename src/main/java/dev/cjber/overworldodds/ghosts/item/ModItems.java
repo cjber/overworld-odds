@@ -1,6 +1,7 @@
 package dev.cjber.overworldodds.ghosts.item;
 
 import dev.cjber.overworldodds.OverworldOdds;
+import dev.cjber.overworldodds.compat.Compat;
 import dev.cjber.overworldodds.compat.Ids;
 import dev.cjber.overworldodds.platform.Platform;
 import dev.cjber.overworldodds.ghosts.entity.ModEntities;
@@ -24,7 +25,11 @@ public final class ModItems {
         Platform.get()
             .registerItem(
                 OverworldOdds.id("ghost_spawn_egg"),
-                new SpawnEggItem(ModEntities.GHOST, 0xE6F2FF, 0x7C9CC9, new Item.Properties()));
+//? if >=1.21.11 {
+                new SpawnEggItem(Compat.spawnEgg(new Item.Properties(), ModEntities.GHOST)));
+//?} else {
+/*                new SpawnEggItem(ModEntities.GHOST, 0xE6F2FF, 0x7C9CC9, new Item.Properties()));
+*///?}
   }
 
   public static void addToCreativeTab() {

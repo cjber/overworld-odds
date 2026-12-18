@@ -1,10 +1,16 @@
 package dev.cjber.overworldodds.mythicvillages.entity;
 
+import dev.cjber.overworldodds.compat.Compat;
 import dev.cjber.overworldodds.mythicvillages.MythicVillagesFeature;
 import dev.cjber.overworldodds.mythicvillages.culture.Culture;
 import dev.cjber.overworldodds.mythicvillages.registry.ModItems;
 import net.minecraft.core.BlockPos;
-import net.minecraft.nbt.CompoundTag;
+//? if >=1.21.11 {
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
+//?} else {
+/*import net.minecraft.nbt.CompoundTag;
+*///?}
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerBossEvent;
 import net.minecraft.server.level.ServerLevel;
@@ -40,9 +46,18 @@ public abstract class AbstractMythicCreature extends Monster {
   protected AbstractMythicCreature(
       EntityType<? extends AbstractMythicCreature> entityType, Level level) {
     super(entityType, level);
+//? if >=26.4.1 {
+/*    this.bossBar =
+        new ServerBossEvent(
+            java.util.UUID.randomUUID(),
+            Component.empty(),
+            BossEvent.BossBarColor.WHITE,
+            BossEvent.BossBarOverlay.PROGRESS);
+*///?} else {
     this.bossBar =
         new ServerBossEvent(
             Component.empty(), BossEvent.BossBarColor.WHITE, BossEvent.BossBarOverlay.PROGRESS);
+//?}
   }
 
   public abstract Culture culture();
@@ -73,7 +88,11 @@ public abstract class AbstractMythicCreature extends Monster {
             10,
             true,
             false,
-            player -> isWithinRestriction(player.blockPosition())));
+//? if >=1.21.11 {
+            (player, level) -> isWithinHome(player.blockPosition())));
+//?} else {
+/*            player -> isWithinHome(player.blockPosition())));
+*///?}
   }
 
   @Override
@@ -83,8 +102,8 @@ public abstract class AbstractMythicCreature extends Monster {
       if (home == null) {
         home = this.blockPosition();
       }
-      if (!this.hasRestriction()) {
-        this.restrictTo(home, MythicVillagesFeature.settings().guardianLeashRadius());
+      if (!this.hasHome()) {
+        this.setHomeTo(home, MythicVillagesFeature.settings().guardianLeashRadius());
       }
       updateBossBar(level);
     }
@@ -131,7 +150,25 @@ public abstract class AbstractMythicCreature extends Monster {
     super.remove(reason);
   }
 
+//? if >=1.21.11 {
   @Override
+  public void addAdditionalSaveData(ValueOutput output) {
+    super.addAdditionalSaveData(output);
+    if (home != null) {
+      output.putIntArray(HOME_KEY, new int[] {home.getX(), home.getY(), home.getZ()});
+    }
+  }
+
+  @Override
+  public void readAdditionalSaveData(ValueInput input) {
+    super.readAdditionalSaveData(input);
+    input
+        .getIntArray(HOME_KEY)
+        .filter(saved -> saved.length == 3)
+        .ifPresent(saved -> home = new BlockPos(saved[0], saved[1], saved[2]));
+  }
+//?} else {
+/*  @Override
   public void addAdditionalSaveData(CompoundTag tag) {
     super.addAdditionalSaveData(tag);
     if (home != null) {
@@ -147,6 +184,7 @@ public abstract class AbstractMythicCreature extends Monster {
       home = new BlockPos(saved[0], saved[1], saved[2]);
     }
   }
+*///?}
 
   @Override
 //? if >=1.21 {
@@ -157,10 +195,12 @@ public abstract class AbstractMythicCreature extends Monster {
 /*  protected void dropCustomDeathLoot(DamageSource damageSource, int looting, boolean recentlyHit) {
     super.dropCustomDeathLoot(damageSource, looting, recentlyHit);
 *///?}
+    ServerLevel serverLevel = (ServerLevel) this.level();
     Culture culture = culture();
-    this.spawnAtLocation(new ItemStack(ModItems.trophy(culture)));
+    Compat.dropAtLocation(serverLevel, this, new ItemStack(ModItems.trophy(culture)));
     if (this.random.nextFloat() < MythicVillagesFeature.settings().coinDropChance()) {
-      this.spawnAtLocation(new ItemStack(ModItems.currency(culture), 1 + this.random.nextInt(3)));
+      Compat.dropAtLocation(
+          serverLevel, this, new ItemStack(ModItems.currency(culture), 1 + this.random.nextInt(3)));
     }
   }
 

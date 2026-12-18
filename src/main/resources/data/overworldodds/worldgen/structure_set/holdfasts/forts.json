@@ -1,5 +1,28 @@
 {
-  "fabric:load_conditions": [{"condition": "overworldodds:feature_enabled", "feature": "holdfasts"}],
+  "fabric:load_conditions": [
+    {
+      "condition": "overworldodds:feature_enabled",
+      "feature": "holdfasts"
+    }
+  ],
+  "neoforge:conditions": [
+    {
+      "type": "overworldodds:feature_enabled",
+      "feature": "holdfasts"
+    }
+  ],
+  "forge:conditions": [
+    {
+      "type": "overworldodds:feature_enabled",
+      "feature": "holdfasts"
+    }
+  ],
+  "conditions": [
+    {
+      "type": "overworldodds:feature_enabled",
+      "feature": "holdfasts"
+    }
+  ],
   "structures": [
     {
       "structure": "overworldodds:holdfasts/hill_fort",

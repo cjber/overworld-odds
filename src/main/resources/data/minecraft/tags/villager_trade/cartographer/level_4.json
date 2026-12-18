@@ -1,0 +1,21 @@
+{
+  "replace": false,
+  "values": [
+    {
+      "id": "overworldodds:mythic_villages/hellenic/village_map",
+      "required": false
+    },
+    {
+      "id": "overworldodds:mythic_villages/norse/village_map",
+      "required": false
+    },
+    {
+      "id": "overworldodds:mythic_villages/egyptian/village_map",
+      "required": false
+    },
+    {
+      "id": "overworldodds:mythic_villages/japanese/village_map",
+      "required": false
+    }
+  ]
+}

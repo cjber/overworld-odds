@@ -5,6 +5,24 @@
       "feature": "ghosts"
     }
   ],
+  "neoforge:conditions": [
+    {
+      "type": "overworldodds:feature_enabled",
+      "feature": "ghosts"
+    }
+  ],
+  "forge:conditions": [
+    {
+      "type": "overworldodds:feature_enabled",
+      "feature": "ghosts"
+    }
+  ],
+  "conditions": [
+    {
+      "type": "overworldodds:feature_enabled",
+      "feature": "ghosts"
+    }
+  ],
   "criteria": {
     "fed_ghost": {
       "trigger": "minecraft:player_interacted_with_entity",

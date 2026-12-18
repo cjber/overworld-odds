@@ -1,6 +1,7 @@
 package dev.cjber.overworldodds.zombiegolems.registry;
 
 import dev.cjber.overworldodds.OverworldOdds;
+import dev.cjber.overworldodds.compat.Compat;
 import dev.cjber.overworldodds.compat.Ids;
 import dev.cjber.overworldodds.platform.Platform;
 import dev.cjber.overworldodds.zombiegolems.item.InfectedCoreItem;
@@ -32,7 +33,11 @@ public final class ModItems {
         Platform.get()
             .registerItem(
                 OverworldOdds.id("zombie_golem_spawn_egg"),
-                new SpawnEggItem(ModEntities.ZOMBIE_GOLEM, 0x4F7A3A, 0x1B2E1A, new Item.Properties()));
+//? if >=1.21.11 {
+                new SpawnEggItem(Compat.spawnEgg(new Item.Properties(), ModEntities.ZOMBIE_GOLEM)));
+//?} else {
+/*                new SpawnEggItem(ModEntities.ZOMBIE_GOLEM, 0x4F7A3A, 0x1B2E1A, new Item.Properties()));
+*///?}
   }
 
   public static void addToCreativeTabs() {

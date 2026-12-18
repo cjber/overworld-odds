@@ -1,10 +1,12 @@
 package dev.cjber.overworldodds.zombiegolems.server;
 
+import dev.cjber.overworldodds.compat.InteractionCompat;
 import dev.cjber.overworldodds.zombiegolems.ZombieGolemsFeature;
 import dev.cjber.overworldodds.zombiegolems.ZombieGolemsSettings;
 import dev.cjber.overworldodds.zombiegolems.entity.ZombieGolemEntity;
 import dev.cjber.overworldodds.zombiegolems.logic.GolemSpawnMath;
 import dev.cjber.overworldodds.zombiegolems.registry.ModEntities;
+import dev.cjber.overworldodds.compat.Compat;
 import dev.cjber.overworldodds.zombiegolems.registry.ModTags;
 import java.util.List;
 import java.util.function.DoubleSupplier;
@@ -17,8 +19,8 @@ import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.Difficulty;
 import net.minecraft.world.entity.Mob;
-import net.minecraft.world.entity.monster.ZombieVillager;
-import net.minecraft.world.level.GameRules;
+import net.minecraft.world.entity.monster.zombie.ZombieVillager;
+import net.minecraft.world.level.gamerules.GameRules;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.entity.EntityTypeTest;
 
@@ -42,7 +44,7 @@ public final class GolemSpawner {
       ServerLevel level, ZombieGolemsSettings settings, DoubleSupplier rollSupplier) {
     if (level.getDifficulty() == Difficulty.PEACEFUL
         || level.players().isEmpty()
-        || !level.getGameRules().getBoolean(GameRules.RULE_DOMOBSPAWNING)) {
+        || !InteractionCompat.spawnMobs(level)) {
       return;
     }
     List<? extends Mob> raisers =
@@ -56,7 +58,7 @@ public final class GolemSpawner {
   public static boolean canRaise(Mob mob) {
     return mob.isAlive()
         && !mob.isBaby()
-        && mob.getType().is(ModTags.GOLEM_RAISERS)
+        && Compat.entityTypeIs(mob.getType(), ModTags.GOLEM_RAISERS)
         && !(mob instanceof ZombieVillager zombieVillager && zombieVillager.isConverting());
   }
 
@@ -81,7 +83,8 @@ public final class GolemSpawner {
     if (!GolemSpawnMath.underCap(nearbyGolems, settings.maxGolemsNearby)) {
       return false;
     }
-    ZombieGolemEntity golem = ModEntities.ZOMBIE_GOLEM.create(level);
+    ZombieGolemEntity golem =
+        dev.cjber.overworldodds.compat.Compat.create(ModEntities.ZOMBIE_GOLEM, level);
     if (golem == null) {
       return false;
     }
@@ -154,8 +157,13 @@ public final class GolemSpawner {
         if (!belowState.isRedstoneConductor(level, below)) {
           continue;
         }
-        golem.moveTo(
-            pos.getX() + 0.5, pos.getY(), pos.getZ() + 0.5, random.nextFloat() * 360.0F, 0.0F);
+        dev.cjber.overworldodds.compat.Compat.moveTo(
+            golem,
+            pos.getX() + 0.5,
+            pos.getY(),
+            pos.getZ() + 0.5,
+            random.nextFloat() * 360.0F,
+            0.0F);
         if (golem.checkSpawnObstruction(level) && level.noCollision(golem)) {
           return pos;
         }

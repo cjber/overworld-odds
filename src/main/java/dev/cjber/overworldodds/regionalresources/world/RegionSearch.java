@@ -19,7 +19,7 @@ public final class RegionSearch {
   }
 
   public static String dimensionOf(ServerLevel level) {
-    return level.dimension().location().toString();
+    return level.dimension().identifier().toString();
   }
 
   /** Configured resources that generate in the level's dimension, in config order. */

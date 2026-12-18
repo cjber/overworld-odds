@@ -14,14 +14,17 @@ import java.util.TreeSet;
 import net.minecraft.ChatFormatting;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
+//? if >=26.4.1 {
+/*import net.minecraft.commands.arguments.ResourceArgument;
+*///?} else {
 import net.minecraft.commands.arguments.ResourceKeyArgument;
+//?}
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.Registries;
-import net.minecraft.network.chat.ClickEvent;
+import dev.cjber.overworldodds.compat.Compat;
 import net.minecraft.network.chat.Component;
-import net.minecraft.network.chat.HoverEvent;
 import net.minecraft.network.chat.MutableComponent;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.levelgen.structure.StructureSet;
 import org.jetbrains.annotations.Nullable;
@@ -44,7 +47,7 @@ final class RetrogenCommand {
         Commands.literal("odds")
             .then(
                 Commands.literal("retrogen")
-                    .requires(source -> feature.enabled() && source.hasPermission(2))
+                    .requires(source -> feature.enabled() && Compat.hasPermission(source, 2))
                     .executes(this::showHelp)
                     .then(
                         Commands.literal("list")
@@ -65,7 +68,13 @@ final class RetrogenCommand {
         .then(withRadius(Commands.literal("all"), context -> null, preview))
         .then(
             withRadius(
-                Commands.argument("structure", ResourceKeyArgument.key(Registries.STRUCTURE)),
+                Commands.argument(
+                    "structure",
+//? if >=26.4.1 {
+/*                    ResourceArgument.resource(Registries.STRUCTURE)),
+*///?} else {
+                    ResourceKeyArgument.key(Registries.STRUCTURE)),
+//?}
                 RetrogenCommand::structureId,
                 preview));
   }
@@ -89,7 +98,7 @@ final class RetrogenCommand {
   @FunctionalInterface
   private interface Target {
     @Nullable
-    ResourceLocation of(CommandContext<CommandSourceStack> context) throws CommandSyntaxException;
+    Identifier of(CommandContext<CommandSourceStack> context) throws CommandSyntaxException;
   }
 
   private int showHelp(CommandContext<CommandSourceStack> context) {
@@ -111,13 +120,13 @@ final class RetrogenCommand {
     ServerLevel level = source.getLevel();
     Settings settings = feature.config();
     Set<String> ids = new TreeSet<>();
-    for (StructureSet set : level.registryAccess().registryOrThrow(Registries.STRUCTURE_SET)) {
+    for (StructureSet set : level.registryAccess().lookupOrThrow(Registries.STRUCTURE_SET)) {
       if (!hasValidBiome(set, level)) continue;
       for (StructureSet.StructureSelectionEntry entry : set.structures()) {
         entry
             .structure()
             .unwrapKey()
-            .map(key -> key.location().toString())
+            .map(key -> key.identifier().toString())
             .filter(id -> !settings.isDisabled(id))
             .ifPresent(ids::add);
       }
@@ -141,12 +150,10 @@ final class RetrogenCommand {
               .withStyle(style ->
                   style
                       .withClickEvent(
-                          new ClickEvent(
-                              ClickEvent.Action.SUGGEST_COMMAND,
+                          Compat.suggestCommand(
                               ROOT + " run " + id + " " + settings.defaultRadius()))
                       .withHoverEvent(
-                          new HoverEvent(
-                              HoverEvent.Action.SHOW_TEXT,
+                          Compat.showText(
                               Component.translatable("overworldodds.retrogen.list.hover"))));
       source.sendSuccess(() -> line, false);
     }
@@ -160,14 +167,18 @@ final class RetrogenCommand {
     return count;
   }
 
-  private static ResourceLocation structureId(CommandContext<CommandSourceStack> context)
+  private static Identifier structureId(CommandContext<CommandSourceStack> context)
       throws CommandSyntaxException {
-    return ResourceKeyArgument.getStructure(context, "structure").key().location();
+//? if >=26.4.1 {
+/*    return ResourceArgument.getStructure(context, "structure").key().identifier();
+*///?} else {
+    return ResourceKeyArgument.getStructure(context, "structure").key().identifier();
+//?}
   }
 
   private int run(
       CommandContext<CommandSourceStack> context,
-      @Nullable ResourceLocation target,
+      @Nullable Identifier target,
       int radius,
       boolean preview)
       throws CommandSyntaxException {
@@ -244,10 +255,10 @@ final class RetrogenCommand {
     return result.placed();
   }
 
-  private static boolean hasStructureSet(ServerLevel level, ResourceLocation target) {
-    for (StructureSet set : level.registryAccess().registryOrThrow(Registries.STRUCTURE_SET)) {
+  private static boolean hasStructureSet(ServerLevel level, Identifier target) {
+    for (StructureSet set : level.registryAccess().lookupOrThrow(Registries.STRUCTURE_SET)) {
       for (StructureSet.StructureSelectionEntry entry : set.structures()) {
-        if (entry.structure().unwrapKey().map(key -> key.location().equals(target)).orElse(false)) {
+        if (entry.structure().unwrapKey().map(key -> key.identifier().equals(target)).orElse(false)) {
           return true;
         }
       }

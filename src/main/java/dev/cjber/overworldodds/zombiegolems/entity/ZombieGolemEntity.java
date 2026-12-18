@@ -1,11 +1,17 @@
 package dev.cjber.overworldodds.zombiegolems.entity;
 
 import dev.cjber.overworldodds.OverworldOdds;
+import dev.cjber.overworldodds.compat.InteractionCompat;
 import dev.cjber.overworldodds.zombiegolems.ZombieGolemsFeature;
 import dev.cjber.overworldodds.zombiegolems.ZombieGolemsSettings;
 import dev.cjber.overworldodds.zombiegolems.registry.ModTags;
 import net.minecraft.core.particles.ParticleTypes;
-import net.minecraft.nbt.CompoundTag;
+//? if >=1.21.11 {
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
+//?} else {
+/*import net.minecraft.nbt.CompoundTag;
+*///?}
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvent;
@@ -28,9 +34,9 @@ import net.minecraft.world.entity.ai.goal.MoveTowardsTargetGoal;
 import net.minecraft.world.entity.ai.goal.RandomLookAroundGoal;
 import net.minecraft.world.entity.ai.goal.target.HurtByTargetGoal;
 import net.minecraft.world.entity.ai.goal.target.NearestAttackableTargetGoal;
-import net.minecraft.world.entity.animal.IronGolem;
+import net.minecraft.world.entity.animal.golem.IronGolem;
 import net.minecraft.world.entity.monster.Enemy;
-import net.minecraft.world.entity.npc.Villager;
+import net.minecraft.world.entity.npc.villager.Villager;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
@@ -44,7 +50,7 @@ public class ZombieGolemEntity extends IronGolem implements Enemy {
           net.minecraft.core.registries.Registries.LOOT_TABLE,
           OverworldOdds.id("zombie_golems/entities/zombie_golem"));
 //?} else {
-/*  private static final net.minecraft.resources.ResourceLocation LOOT_TABLE =
+/*  private static final net.minecraft.resources.Identifier LOOT_TABLE =
       OverworldOdds.id("zombie_golems/entities/zombie_golem");
 *///?}
 
@@ -95,7 +101,11 @@ public class ZombieGolemEntity extends IronGolem implements Enemy {
             10,
             true,
             false,
-            entity -> entity != this && !(entity instanceof ZombieGolemEntity)));
+//? if >=1.21.11 {
+            (entity, level) -> entity != this && !(entity instanceof ZombieGolemEntity)));
+//?} else {
+/*            entity -> entity != this && !(entity instanceof ZombieGolemEntity)));
+*///?}
   }
 
   @Override
@@ -108,14 +118,22 @@ public class ZombieGolemEntity extends IronGolem implements Enemy {
     return SoundEvents.ZOMBIE_VILLAGER_DEATH;
   }
 
+//? if >=1.21.11 {
   @Override
-//? if >=1.21 {
+  protected void dropFromLootTable(ServerLevel level, DamageSource source, boolean playerKilled) {
+    this.dropFromLootTable(level, source, playerKilled, LOOT_TABLE);
+  }
+//?} else if >=1.21 {
+/*  @Override
   public ResourceKey<LootTable> getDefaultLootTable() {
-//?} else {
-/*  public net.minecraft.resources.ResourceLocation getDefaultLootTable() {
-*///?}
     return LOOT_TABLE;
   }
+*///?} else {
+/*  @Override
+  public net.minecraft.resources.Identifier getDefaultLootTable() {
+    return LOOT_TABLE;
+  }
+*///?}
 
   public boolean isCuring() {
     return cureTicks > 0;
@@ -126,7 +144,7 @@ public class ZombieGolemEntity extends IronGolem implements Enemy {
     cureTicks = Math.max(1, ticks);
     setTarget(null);
     removeEffect(MobEffects.WEAKNESS);
-    addEffect(new MobEffectInstance(MobEffects.DAMAGE_BOOST, cureTicks, 0));
+    addEffect(new MobEffectInstance(MobEffects.STRENGTH, cureTicks, 0));
     level()
         .playSound(
             null,
@@ -151,11 +169,12 @@ public class ZombieGolemEntity extends IronGolem implements Enemy {
   }
 
   private void finishCuring(ServerLevel level) {
-    IronGolem cured = convertTo(EntityType.IRON_GOLEM, true);
+    IronGolem cured =
+        dev.cjber.overworldodds.compat.Compat.convert(this, EntityType.IRON_GOLEM, true);
     if (cured == null) {
       return;
     }
-    cured.removeEffect(MobEffects.DAMAGE_BOOST);
+    cured.removeEffect(MobEffects.STRENGTH);
     level.playSound(
         null,
         cured.blockPosition(),
@@ -175,7 +194,20 @@ public class ZombieGolemEntity extends IronGolem implements Enemy {
         0.0);
   }
 
+//? if >=1.21.11 {
   @Override
+  public void addAdditionalSaveData(ValueOutput output) {
+    super.addAdditionalSaveData(output);
+    output.putInt(CURE_TICKS_KEY, cureTicks);
+  }
+
+  @Override
+  public void readAdditionalSaveData(ValueInput input) {
+    super.readAdditionalSaveData(input);
+    cureTicks = input.getIntOr(CURE_TICKS_KEY, 0);
+  }
+//?} else {
+/*  @Override
   public void addAdditionalSaveData(CompoundTag tag) {
     super.addAdditionalSaveData(tag);
     tag.putInt(CURE_TICKS_KEY, cureTicks);
@@ -186,6 +218,7 @@ public class ZombieGolemEntity extends IronGolem implements Enemy {
     super.readAdditionalSaveData(tag);
     cureTicks = tag.getInt(CURE_TICKS_KEY);
   }
+*///?}
 
   @Override
   protected InteractionResult mobInteract(Player player, InteractionHand hand) {
@@ -193,7 +226,7 @@ public class ZombieGolemEntity extends IronGolem implements Enemy {
     if (isCuring() || !hasEffect(MobEffects.WEAKNESS) || !stack.is(ModTags.GOLEM_CURES)) {
       return InteractionResult.PASS;
     }
-    if (!level().isClientSide) {
+    if (!level().isClientSide()) {
 //? if >=1.21 {
       stack.consume(1, player);
 //?} else {
@@ -201,6 +234,6 @@ public class ZombieGolemEntity extends IronGolem implements Enemy {
 *///?}
       startCuring(ZombieGolemsFeature.INSTANCE.config().cureTicks);
     }
-    return InteractionResult.sidedSuccess(level().isClientSide);
+    return InteractionCompat.sidedSuccess(level().isClientSide());
   }
 }
