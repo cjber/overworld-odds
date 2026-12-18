@@ -1,0 +1,47 @@
+{
+  "fabric:load_conditions": [
+    {
+      "condition": "overworldodds:feature_enabled",
+      "feature": "mythic_villages"
+    }
+  ],
+  "parent": "overworldodds:mythic_villages/trophies",
+  "criteria": {
+    "forged": {
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "overworldodds:minotaur_labrys",
+              "overworldodds:fenrir_charm",
+              "overworldodds:sphinx_ankh",
+              "overworldodds:kitsune_fan"
+            ]
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    }
+  },
+  "display": {
+    "description": {
+      "translate": "advancements.overworldodds.mythic_villages.relics.description"
+    },
+    "frame": "goal",
+    "icon": {
+      "count": 1,
+      "id": "overworldodds:kitsune_fan"
+    },
+    "title": {
+      "translate": "advancements.overworldodds.mythic_villages.relics.title"
+    }
+  },
+  "requirements": [
+    [
+      "forged"
+    ]
+  ],
+  "rewards": {
+    "experience": 50
+  }
+}

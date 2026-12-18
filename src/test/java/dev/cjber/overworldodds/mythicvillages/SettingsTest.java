@@ -123,6 +123,7 @@ class SettingsTest {
                     "{\"guardianHealthMultiplier\":2.0,\"guardianDamageMultiplier\":1.5,"
                         + "\"coinDropChance\":0.25,\"villageSpacingMultiplier\":2.0,"
                         + "\"guardianLeashRadius\":50,\"guardianBossBar\":false,"
+                        + "\"relicCooldownTicks\":400,"
                         + "\"cultures\":{\"egyptian\":false}}")
                 .getAsJsonObject());
     JsonObject written = original.toJson();
@@ -134,6 +135,7 @@ class SettingsTest {
             "villageSpacingMultiplier",
             "guardianLeashRadius",
             "guardianBossBar",
+            "relicCooldownTicks",
             "cultures"),
         java.util.List.copyOf(written.keySet()));
     Settings again = Settings.fromJson(written);
@@ -143,7 +145,27 @@ class SettingsTest {
     assertEquals(2.0, again.villageSpacingMultiplier());
     assertEquals(50, again.guardianLeashRadius());
     assertFalse(again.guardianBossBar());
+    assertEquals(400, again.relicCooldownTicks());
     assertFalse(again.cultureEnabled(Culture.EGYPTIAN));
     assertTrue(again.cultureEnabled(Culture.NORSE));
+  }
+
+  @Test
+  void relicCooldownDefaultsParsesAndClamps() {
+    assertEquals(Settings.DEFAULT_RELIC_COOLDOWN, Settings.defaults().relicCooldownTicks());
+    assertEquals(
+        40,
+        Settings.fromJson(JsonParser.parseString("{\"relicCooldownTicks\":40}").getAsJsonObject())
+            .relicCooldownTicks());
+    assertEquals(
+        Settings.RELIC_COOLDOWN_MAX,
+        Settings.fromJson(
+                JsonParser.parseString("{\"relicCooldownTicks\":99999}").getAsJsonObject())
+            .relicCooldownTicks());
+    assertEquals(
+        Settings.defaults().relicCooldownTicks(),
+        Settings.fromJson(
+                JsonParser.parseString(Settings.defaults().toJson().toString()).getAsJsonObject())
+            .relicCooldownTicks());
   }
 }

@@ -12,4 +12,5 @@ All notable changes to this project are documented here, in [Keep a Changelog](h
 - Mythic Villages: Hellenic, Norse, Egyptian and Japanese villages with their own merchants, coins, weapons, guardians, trophies and advancements.
 - Regional Resources: ores and wild crops locked to regions of chunks, in the Overworld and the Nether, with a prospector's compass and `/odds regional_resources` commands. Off by default, because it replaces vanilla ore generation.
 - Retrogen: `/odds retrogen` places structures from vanilla, mods and data packs into chunks that were already generated, with a preview and a placement record.
+- Mythic Villages: guardian relics. Forge a guardian trophy, three coins and a gold ingot into the Labrys of the Minotaur (charge), Fenrir Charm (Strength and Speed for food), Ankh of the Sphinx (nearby mobs glow) or Kitsune Fan (blink), with 32 uses and a `relicCooldownTicks` setting, plus the Forged in Legend advancement.
 - Holdfasts: walled hill and plains forts with arrow slits, a firing step and a supply chest.

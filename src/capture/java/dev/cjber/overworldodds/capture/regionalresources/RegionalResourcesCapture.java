@@ -24,7 +24,6 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
@@ -46,10 +45,6 @@ public final class RegionalResourcesCapture implements Capture {
   private enum Kind {
     /** Stand in a cave that cuts through an ore cluster. */
     ORE,
-    /** Look at a wild crop patch with the HUD hidden. */
-    CROP,
-    /** Run the find command from a neighbouring region with chat shown. */
-    FIND,
     /** Use a tuned prospector's compass inside a region with the action bar shown. */
     COMPASS
   }
@@ -65,13 +60,12 @@ public final class RegionalResourcesCapture implements Capture {
       String resource,
       double distance,
       double height,
-      boolean nether,
       int scanMin,
       int scanMax,
       String tuned,
       int settle) {
     Shot(String name, Kind kind, String resource, double distance, double height) {
-      this(name, kind, resource, distance, height, false, 8, 40, "", 80);
+      this(name, kind, resource, distance, height, 8, 40, "", 80);
     }
 
     String file() {
@@ -82,14 +76,7 @@ public final class RegionalResourcesCapture implements Capture {
   private static final List<Shot> SHOTS =
       List.of(
           new Shot("iron-cluster", Kind.ORE, "iron", 5.0, 0.0),
-          new Shot("find-pumpkin", Kind.FIND, "pumpkin", 12.0, 4.0),
-          new Shot("sweet-berry-patch", Kind.CROP, "sweet_berry", 7.0, 4.0),
-          new Shot(
-              "compass-reading", Kind.COMPASS, "melon", 10.0, 4.0, false, 8, 40, "diamond", 20),
-          new Shot("nether-quartz", Kind.ORE, "nether_quartz", 6.0, 0.0, true, 34, 100, "", 80));
-
-  /** Command to run as the player at frame time so its output shows in chat; empty for none. */
-  private String chatCommand = "";
+          new Shot("compass-reading", Kind.COMPASS, "melon", 10.0, 4.0, 8, 40, "diamond", 20));
 
   /** Resource to tune the compass to before using it at frame time; empty for none. */
   private String compassTuned = "";
@@ -108,7 +95,7 @@ public final class RegionalResourcesCapture implements Capture {
               shot.name + "-scene",
               client -> {
                 client.player.getAbilities().flying = true;
-                client.options.hideGui = shot.kind == Kind.ORE || shot.kind == Kind.CROP;
+                client.options.hideGui = shot.kind == Kind.ORE;
                 IntegratedServer server = client.getSingleplayerServer();
                 server.executeBlocking(() -> runSetup(server, shot));
               },
@@ -127,7 +114,7 @@ public final class RegionalResourcesCapture implements Capture {
 
   /** Finds the shot's scene on the server and teleports the player to its camera position. */
   private void runSetup(IntegratedServer server, Shot shot) {
-    ServerLevel level = shot.nether ? server.getLevel(Level.NETHER) : server.overworld();
+    ServerLevel level = server.overworld();
     for (String command :
         new String[] {
           "gamemode creative @a",
@@ -159,8 +146,6 @@ public final class RegionalResourcesCapture implements Capture {
             ? BuiltInRegistries.BLOCK.get(ResourceLocation.parse(resource.deepslateBlock))
             : block;
     List<int[]> candidates = candidateRegions(config, level, shot.resource);
-    chatCommand =
-        shot.kind == Kind.FIND ? "odds regional_resources find " + resource.id + " 8" : "";
     compassTuned = shot.kind == Kind.COMPASS ? shot.tuned : "";
     for (int[] region : candidates) {
       if (frameRegion(server, level, config, resource, block, deepslateBlock, region, shot)) {
@@ -172,11 +157,6 @@ public final class RegionalResourcesCapture implements Capture {
 
   private void runFrame(IntegratedServer server) {
     ServerPlayer player = server.getPlayerList().getPlayers().get(0);
-    if (!chatCommand.isEmpty()) {
-      server
-          .getCommands()
-          .performPrefixedCommand(player.createCommandSourceStack().withPermission(4), chatCommand);
-    }
     if (!compassTuned.isEmpty()) {
       ItemStack compass = player.getItemInHand(InteractionHand.MAIN_HAND);
       ProspectorsCompassItem.setTarget(compass, compassTuned);

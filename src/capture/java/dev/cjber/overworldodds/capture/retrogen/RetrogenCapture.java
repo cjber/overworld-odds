@@ -11,14 +11,11 @@ import java.util.List;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.server.IntegratedServer;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.biome.Biomes;
-import net.minecraft.world.level.levelgen.structure.Structure;
-import net.minecraft.world.level.levelgen.structure.StructureStart;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 
@@ -30,11 +27,8 @@ import net.minecraft.world.phys.Vec3;
 public final class RetrogenCapture implements Capture {
   private static final ResourceLocation VILLAGE =
       ResourceLocation.withDefaultNamespace("village_plains");
-  private static final ResourceLocation OUTPOST =
-      ResourceLocation.withDefaultNamespace("pillager_outpost");
 
   private ChunkPos village;
-  private ChunkPos outpost;
 
   @Override
   public boolean structures() {
@@ -44,7 +38,7 @@ public final class RetrogenCapture implements Capture {
   @Override
   public List<Step> steps() {
     return List.of(
-        Step.run("find village ground", client -> village = visit(client, VILLAGE, null), 400),
+        Step.run("find village ground", client -> village = visit(client, VILLAGE), 400),
         Step.shot(
             "retrogen-preview.png",
             client -> {
@@ -59,24 +53,7 @@ public final class RetrogenCapture implements Capture {
               say(client, "odds retrogen run minecraft:village_plains 0", village);
             },
             400),
-        Step.shot("retrogen-village.png", client -> {}, 20),
-        Step.run("find outpost ground", client -> outpost = visit(client, OUTPOST, village), 400),
-        Step.shot(
-            "retrogen-list.png",
-            client -> {
-              chat(client);
-              say(client, "odds retrogen list 1", outpost);
-            },
-            40),
-        Step.run(
-            "place the outpost",
-            client -> {
-              client.options.hideGui = true;
-              say(client, "odds retrogen run minecraft:pillager_outpost 0", outpost);
-              frame(client);
-            },
-            200),
-        Step.shot("retrogen-outpost.png", client -> {}, 20));
+        Step.shot("retrogen-village.png", client -> {}, 20));
   }
 
   /** Shows the GUI with an empty chat so only this shot's command output is on screen. */
@@ -104,10 +81,10 @@ public final class RetrogenCapture implements Capture {
   }
 
   /**
-   * Looks over the natural ground where a structure would start, away from one already placed.
-   * Keeps the most level spot where the structure fits.
+   * Looks over the natural ground where a structure would start. Keeps the most level spot where
+   * the structure fits.
    */
-  private static ChunkPos visit(Minecraft client, ResourceLocation id, ChunkPos taken) {
+  private static ChunkPos visit(Minecraft client, ResourceLocation id) {
     ChunkPos[] found = new ChunkPos[1];
     IntegratedServer server = client.getSingleplayerServer();
     server.executeBlocking(() -> {
@@ -116,7 +93,6 @@ public final class RetrogenCapture implements Capture {
       List<ChunkPos> chunks = Sites.startChunks(level, id, List.of(Biomes.PLAINS));
       chunks.sort(Comparator.comparingInt(chunk -> Sites.relief(level, chunk)));
       for (ChunkPos chunk : chunks) {
-        if (taken != null && chunk.getChessboardDistance(taken) < 16) continue;
         int x = chunk.getMiddleBlockX();
         int z = chunk.getMiddleBlockZ();
         AABB ground =
@@ -137,19 +113,5 @@ public final class RetrogenCapture implements Capture {
     });
     if (found[0] == null) throw new IllegalStateException("no ground for " + id);
     return found[0];
-  }
-
-  /** Aims the camera at the outpost the command has just placed. */
-  private void frame(Minecraft client) {
-    IntegratedServer server = client.getSingleplayerServer();
-    server.executeBlocking(() -> {
-      ServerLevel level = server.overworld();
-      Structure structure =
-          level.registryAccess().registryOrThrow(Registries.STRUCTURE).get(OUTPOST);
-      StructureStart start = level.getChunk(outpost.x, outpost.z).getStartForStructure(structure);
-      if (start == null) throw new IllegalStateException("the outpost was not placed");
-      Sites.View view = Sites.whole(level, start);
-      CaptureKit.look(server, view.eye(), view.at());
-    });
   }
 }

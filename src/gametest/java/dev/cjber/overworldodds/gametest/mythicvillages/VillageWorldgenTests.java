@@ -166,7 +166,7 @@ public final class VillageWorldgenTests {
         EnumSet<Culture> others = EnumSet.allOf(Culture.class);
         others.remove(culture);
         MythicVillagesFeature.INSTANCE.setConfig(
-            new Settings(1.0, 1.0, 0.6, 1.0, 24, true, others));
+            new Settings(1.0, 1.0, 0.6, 1.0, 24, true, 160, others));
         StructureStart start =
             generate(
                 level,

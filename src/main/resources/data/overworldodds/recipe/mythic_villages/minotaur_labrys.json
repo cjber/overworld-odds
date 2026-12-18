@@ -1,0 +1,30 @@
+{
+  "fabric:load_conditions": [
+    {
+      "condition": "overworldodds:feature_enabled",
+      "feature": "mythic_villages"
+    }
+  ],
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    " C ",
+    "CTC",
+    " G "
+  ],
+  "key": {
+    "C": {
+      "item": "overworldodds:drachma"
+    },
+    "T": {
+      "item": "overworldodds:minotaur_horn"
+    },
+    "G": {
+      "item": "minecraft:gold_ingot"
+    }
+  },
+  "result": {
+    "count": 1,
+    "id": "overworldodds:minotaur_labrys"
+  }
+}

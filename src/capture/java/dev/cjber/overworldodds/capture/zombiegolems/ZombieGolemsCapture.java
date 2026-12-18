@@ -1,6 +1,5 @@
 package dev.cjber.overworldodds.capture.zombiegolems;
 
-import dev.cjber.overworldodds.OverworldOdds;
 import dev.cjber.overworldodds.capture.Capture;
 import dev.cjber.overworldodds.capture.CaptureKit;
 import dev.cjber.overworldodds.capture.Sites;
@@ -8,30 +7,26 @@ import dev.cjber.overworldodds.capture.Stage;
 import dev.cjber.overworldodds.capture.Step;
 import dev.cjber.overworldodds.zombiegolems.entity.ZombieGolemEntity;
 import dev.cjber.overworldodds.zombiegolems.registry.ModItems;
-import dev.cjber.overworldodds.zombiegolems.server.GolemSpawner;
 import java.lang.reflect.Field;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.screens.advancements.AdvancementsScreen;
 import net.minecraft.client.gui.screens.inventory.InventoryScreen;
-import net.minecraft.client.multiplayer.ClientAdvancements;
 import net.minecraft.client.server.IntegratedServer;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.Mob;
-import net.minecraft.world.entity.monster.ZombieVillager;
 import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.level.biome.Biomes;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 
 /**
- * Zombie Golems shots in a plains village: a golem among zombie villagers, one rising, one being
- * cured, a duel with an Iron Golem, the Infected Core tooltip and the advancements tab.
+ * Zombie Golems shots in a plains village: a golem leading a raid at sunset, one being cured and
+ * the Infected Core tooltip.
  */
 public final class ZombieGolemsCapture implements Capture {
   private static final int DUSK = 12700;
@@ -45,21 +40,11 @@ public final class ZombieGolemsCapture implements Capture {
   public List<Step> steps() {
     return List.of(
         Step.run("village", this::findVillage, 400),
-        Step.shot(
-            "zombie-golems-golem.png", client -> scene(client, DUSK, this::golemAndVillagers), 40),
         Step.shot("zombie-golems-raid.png", this::raid, 40),
-        Step.run("rising-scene", client -> scene(client, DUSK, this::rising), 40),
-        Step.shot("zombie-golems-rising.png", this::raiseGolem, 5),
         Step.run("curing-scene", client -> scene(client, NOON, this::weakened), 20),
         Step.shot("zombie-golems-curing.png", this::cure, 60),
-        Step.shot(
-            "zombie-golems-iron-golem-vs-zombie-golem.png",
-            client -> scene(client, NOON, this::duel),
-            100),
         Step.run("give-core", this::giveCore, 20),
-        Step.shot("zombie-golems-infected-core-tooltip.png", ZombieGolemsCapture::openTooltip, 20),
-        Step.run("grant-advancements", ZombieGolemsCapture::grantAdvancements, 40),
-        Step.shot("zombie-golems-advancements.png", ZombieGolemsCapture::openAdvancements, 20));
+        Step.shot("zombie-golems-infected-core-tooltip.png", ZombieGolemsCapture::openTooltip, 20));
   }
 
   /** Finds open ground in the nearest plains village and settles the world there. */
@@ -127,21 +112,6 @@ public final class ZombieGolemsCapture implements Capture {
         nbt);
   }
 
-  private void zombieVillagers(List<String> commands, double[][] spots) {
-    for (double[] spot : spots) {
-      commands.add(summon("minecraft:zombie_villager", spot[0], spot[1], spot[2], ""));
-    }
-  }
-
-  private void golemAndVillagers(List<String> commands) {
-    commands.add(summon("overworldodds:zombie_golem", 0, 0, 0, ""));
-    zombieVillagers(
-        commands,
-        new double[][] {
-          {-2.15, 0.45, -28.0}, {-1.45, -1.2, 12.0}, {1.45, -1.2, -12.0}, {2.15, 0.45, 28.0}
-        });
-  }
-
   /** A zombie golem leading a crowd of the undead through the village at sunset. */
   private void raid(Minecraft client) {
     stage = sunset;
@@ -163,15 +133,6 @@ public final class ZombieGolemsCapture implements Capture {
     server.executeBlocking(
         () -> stage.look(server, new Vec3(2.2, 1.2, 3.4), new Vec3(-0.77, 1.7, -3)));
     stage = home;
-  }
-
-  /** The villagers stand ready; the golem itself is raised when the shot is taken. */
-  private void rising(List<String> commands) {
-    zombieVillagers(
-        commands,
-        new double[][] {
-          {-2.4, -0.9, -60.0}, {2.4, -0.9, 60.0}, {-1.7, 0.8, -120.0}, {1.7, 0.8, 120.0}
-        });
   }
 
   private void weakened(List<String> commands) {
@@ -202,28 +163,6 @@ public final class ZombieGolemsCapture implements Capture {
       if (!golem.interact(player, InteractionHand.MAIN_HAND).consumesAction()) {
         throw new IllegalStateException("the golem took no cure");
       }
-    });
-  }
-
-  private void duel(List<String> commands) {
-    commands.add("clear @a");
-    commands.add("gamemode spectator @a");
-    commands.add(summon("minecraft:iron_golem", -1.6, 0, -65, ""));
-    commands.add(summon("overworldodds:zombie_golem", 1.6, 0, 65, ""));
-  }
-
-  /** Raises the golem the way the feature does, so the smoke and sound are the real ones. */
-  private void raiseGolem(Minecraft client) {
-    IntegratedServer server = client.getSingleplayerServer();
-    server.executeBlocking(() -> {
-      // The village's own people wander in while the scene settles.
-      server
-          .overworld()
-          .getEntitiesOfClass(
-              Mob.class, new AABB(stage.pos()).inflate(16), mob -> !(mob instanceof ZombieVillager))
-          .forEach(Mob::discard);
-      CaptureKit.run(server, List.of(summon("overworldodds:zombie_golem", 0, 0, 0, "")));
-      GolemSpawner.announceRising(server.overworld(), stage.pos());
     });
   }
 
@@ -268,21 +207,5 @@ public final class ZombieGolemsCapture implements Capture {
     } catch (ReflectiveOperationException e) {
       throw new IllegalStateException("cannot move the pointer", e);
     }
-  }
-
-  private static void grantAdvancements(Minecraft client) {
-    client.setScreen(null);
-    CaptureKit.server(
-        client,
-        "advancement revoke @a everything",
-        "advancement grant @a only overworldodds:zombie_golems/root",
-        "advancement grant @a only overworldodds:zombie_golems/infected_core");
-  }
-
-  private static void openAdvancements(Minecraft client) {
-    CaptureKit.quiet(client);
-    ClientAdvancements advancements = client.player.connection.getAdvancements();
-    advancements.setSelectedTab(advancements.get(OverworldOdds.id("zombie_golems/root")), false);
-    client.setScreen(new AdvancementsScreen(advancements));
   }
 }
