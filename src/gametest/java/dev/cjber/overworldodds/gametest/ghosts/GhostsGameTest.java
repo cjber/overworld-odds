@@ -423,7 +423,7 @@ public final class GhostsGameTest {
         });
   }
 
-  @GameTest(template = EMPTY_STRUCTURE)
+  @GameTest(template = EMPTY_STRUCTURE, batch = "ghosts_switch")
   public void switchedOffGhostsPlayNoPranksAndWarnOfNothing(GameTestHelper helper) {
     BlockPos pos = new BlockPos(3, 2, 3);
     helper.setBlock(pos, Blocks.OAK_TRAPDOOR);
