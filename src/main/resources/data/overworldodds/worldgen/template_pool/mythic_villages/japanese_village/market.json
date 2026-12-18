@@ -1,0 +1,15 @@
+{
+  "name": "overworldodds:mythic_villages/japanese_village/market",
+  "fallback": "minecraft:empty",
+  "elements": [
+    {
+      "weight": 1,
+      "element": {
+        "element_type": "minecraft:single_pool_element",
+        "location": "overworldodds:mythic_villages/japanese_village/market",
+        "processors": "minecraft:empty",
+        "projection": "rigid"
+      }
+    }
+  ]
+}

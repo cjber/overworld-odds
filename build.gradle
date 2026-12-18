@@ -59,8 +59,19 @@ dependencies {
     modImplementation "net.fabricmc:fabric-loader:${loader_version}"
     modImplementation "net.fabricmc.fabric-api:fabric-api:${fabric_api_version}"
     testImplementation "net.fabricmc:fabric-loader-junit:${loader_version}"
-    testImplementation "org.junit.jupiter:junit-jupiter:5.11.4"
-    testRuntimeOnly "org.junit.platform:junit-platform-launcher:1.11.4"
+    testImplementation "org.junit.jupiter:junit-jupiter:6.1.3"
+    testRuntimeOnly "org.junit.platform:junit-platform-launcher:6.1.3"
+}
+
+// Each run starts on fresh ground, as the village tests build at fixed places. The gametests cover
+// every feature, so the server starts with the one that defaults to off.
+tasks.matching { it.name == 'runGameTest' }.configureEach {
+    doFirst {
+        delete 'build/run/gameTest/world'
+        def config = file('build/run/gameTest/config/overworldodds.json')
+        config.parentFile.mkdirs()
+        config.text = '{"regional_resources": {"enabled": true}}'
+    }
 }
 
 processResources {

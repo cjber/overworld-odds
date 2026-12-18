@@ -12,7 +12,7 @@ Fabric mod for Minecraft Java 1.21.1 (Java 21, Mojang mappings) that bundles six
 
 ## Conventions
 
-- Each feature is a `Feature<C>` subclass in its own package (`dev.cjber.overworldodds.<feature>`), listed in `Features.ALL`. Its config section in `config/overworldodds.json` has `enabled` plus its own settings, parsed by a pure `parse`/`write` pair with JUnit tests.
+- Each feature is a `Feature<C>` subclass in its own package (`dev.cjber.overworldodds.<feature>`), listed in `Features.ALL`. Its config section in `config/overworldodds.json` has `enabled` (default on, unless the feature changes vanilla content, like Regional Resources) plus its own settings, parsed by a pure `parse`/`write` pair with JUnit tests.
 - `register()` always runs (blocks, items, entities), so worlds and servers stay in step whatever the switches say. `enable()` runs only for a switched-on feature: spawns, biome modifications, events, commands, creative tab entries. Event handlers also check `enabled()` so gametests can cover the off case through `FeatureSwitch.with`.
 - Data that adds to new chunks (structure sets, placed features) carries `"fabric:load_conditions": [{"condition": "overworldodds:feature_enabled", "feature": "<id>"}]`. Switches take effect on the next start.
 - Everything uses the `overworldodds` namespace. Data that is not a registry id (structures, template pools, structure sets, loot tables, advancements, recipes, tags) lives under a `<feature>/` folder. Commands hang off `/odds <feature>`.

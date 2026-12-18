@@ -2,14 +2,14 @@
 
 # Overworld Odds
 
-Overworld Odds is one Fabric mod for Minecraft Java Edition 1.21.1 that adds six things to the Overworld: ghosts that play pranks, zombie golems, four cultural villages with mythic guardians, small walled forts, ores and crops locked to regions, and a command that places structures into chunks you have already explored. Each feature has its own switch in `config/overworldodds.json`.
+Overworld Odds is one Fabric mod for Minecraft Java Edition 1.21.1 that adds six things to the Overworld: ghosts that play pranks, zombie golems, four cultural villages with mythic guardians, small walled forts, an optional mode that locks ores and crops to regions, and a command that places structures into chunks you have already explored. Each feature has its own switch in `config/overworldodds.json`. All are on at first except Regional Resources, which replaces vanilla ore generation.
 
 [![CI](https://github.com/cjber/overworld-odds/actions/workflows/ci.yml/badge.svg)](https://github.com/cjber/overworld-odds/actions/workflows/ci.yml)
 [![Release](https://img.shields.io/github/v/release/cjber/overworld-odds)](https://github.com/cjber/overworld-odds/releases)
 
 Download it from [GitHub Releases](https://github.com/cjber/overworld-odds/releases).
 
-![A playful ghost drifting out of the wall of a village house, with hearts above its head](docs/screenshots/ghosts-phases-blocks.png)
+![A Japanese village in a cherry grove at sunset, pagodas against the sky and villagers in the street before the shrine](docs/screenshots/mythic-villages-japanese-village.png)
 
 ## Install
 
@@ -19,15 +19,19 @@ Install it on the server and on every client. The mod adds mobs, items and block
 
 ## Quickstart
 
-1. Start a new world. The villages, forts, regions and ghost spawns appear in newly generated chunks.
+1. Start a new world. The villages, forts and ghost spawns appear in newly generated chunks.
 2. Run `/summon overworldodds:ghost` and feed it a cookie. It turns playful and starts playing pranks.
 3. Run `/locate structure #overworldodds:holdfasts/forts` to find the nearest fort.
-4. Craft a Prospector's Compass (four copper ingots around a compass) and use it to find the nearest iron region.
-5. In an old world, run `/odds retrogen preview all` to see which structures could still be placed around you.
+4. In an old world, run `/odds retrogen preview all` to see which structures could still be placed around you.
+5. Want ores locked to regions? Quit the game, set `"enabled": true` under `regional_resources` in `config/overworldodds.json`, start it again and make a new world. Then craft a Prospector's Compass (four copper ingots around a compass) and use it to find the nearest iron region.
 
 ## Ghosts
 
 A floating ghost that drifts through walls, floors and doors, and plays harmless pranks that change with its mood.
+
+![A playful ghost halfway through the wall of a village house at night, lit by a lantern beside it](docs/screenshots/ghosts-phases-blocks.png)
+
+A playful ghost halfway through the wall of a village house at night.
 
 ![A friendly ghost beside a village house, with the outline of a zombie glowing through the wall](docs/screenshots/ghosts-friend-warns.png)
 
@@ -89,6 +93,10 @@ Data pack tags: block tags `overworldodds:ghosts/openables`, `levers`, `bells`, 
 
 Zombie villagers that gather in a group can raise a Zombie Golem: a slow, tough, hostile cousin of the Iron Golem. It attacks villagers, players and Iron Golems.
 
+![A zombie golem leading a pack of zombies into a village at sunset](docs/screenshots/zombie-golems-raid.png)
+
+A zombie golem leading a pack of zombies into a village at sunset.
+
 ![A zombie golem at dusk, with zombie villagers from the village around it](docs/screenshots/zombie-golems-golem.png)
 
 A zombie golem at dusk, with zombie villagers from the village around it.
@@ -144,35 +152,39 @@ Data pack tags: entity type tags `overworldodds:zombie_golems/golem_raisers`, `g
 
 ## Mythic Villages
 
-Four new villages: Hellenic, Norse, Egyptian and Japanese. Each is built in its own style, has merchants who trade in its own coin, and is guarded by a creature from its myths. They add to vanilla villages and replace none.
+Four new villages: Hellenic, Norse, Egyptian and Japanese. Each has its own buildings, merchants who trade in its own coin, and a guardian from its myths. They add to vanilla villages and replace none.
 
-![A Hellenic village](docs/screenshots/mythic-villages-hellenic-village.png)
+![A Hellenic village at sunset, its temple and street with villagers out](docs/screenshots/mythic-villages-hellenic-village.png)
 
-A Hellenic village.
+A Hellenic village at sunset, its temple and street with villagers out.
 
 ![The Minotaur guarding a Hellenic village, with its health bar at the top of the screen](docs/screenshots/mythic-villages-hellenic-guardian.png)
 
 The Minotaur guarding a Hellenic village, with its health bar at the top of the screen.
 
-![A Norse village](docs/screenshots/mythic-villages-norse-village.png)
+![A Norse village in the taiga at sunrise, its street with villagers out](docs/screenshots/mythic-villages-norse-village.png)
 
-A Norse village.
+A Norse village in the taiga at sunrise, its street with villagers out.
 
 ![Fenrir guarding a Norse village](docs/screenshots/mythic-villages-norse-guardian.png)
 
 Fenrir guarding a Norse village.
 
-![An Egyptian village](docs/screenshots/mythic-villages-egyptian-village.png)
+![An Egyptian village in the desert at sunrise, its street with villagers out](docs/screenshots/mythic-villages-egyptian-village.png)
 
-An Egyptian village.
+An Egyptian village in the desert at sunrise, its street with villagers out.
 
 ![The Sphinx guarding an Egyptian village](docs/screenshots/mythic-villages-egyptian-guardian.png)
 
 The Sphinx guarding an Egyptian village.
 
-![A Japanese village](docs/screenshots/mythic-villages-japanese-village.png)
+![A Japanese village in a cherry grove at sunset, seen from above the shrine](docs/screenshots/mythic-villages-japanese-village.png)
 
-A Japanese village.
+A Japanese village in a cherry grove at sunset, seen from above the shrine.
+
+![A lantern-lit lane in a Japanese village at sunrise, a pagoda on one side and a thatched market hall on the other](docs/screenshots/mythic-villages-japanese-street.png)
+
+A lantern-lit lane in a Japanese village at sunrise, between a pagoda and the market hall.
 
 ![The Kitsune guarding a Japanese village](docs/screenshots/mythic-villages-japanese-guardian.png)
 
@@ -183,13 +195,15 @@ The Kitsune guarding a Japanese village.
 | Hellenic | plains, meadows, sunflower plains, forests | Drachma | Hoplite Spear | Minotaur | Minotaur Horn |
 | Norse | taiga, snowy plains | Silver Arm Ring | Bearded Axe | Fenrir | Fenrir Fang |
 | Egyptian | desert, badlands, savanna | Scarab Talisman | Khopesh | Sphinx | Sphinx Riddle Stone |
-| Japanese | cherry grove, birch and dark forest | Koban | Katana | Kitsune | Kitsune Tail |
+| Japanese | cherry grove, birch and flower forest | Koban | Katana | Kitsune | Kitsune Tail |
 
-Three merchants live in every village. They buy coins and sell the culture's weapon. As you trade with them they level up, then buy and sell its trophy and sell an explorer map to the nearest village of the next culture. Expert cartographers sell a map to each culture.
+Every village grows along streets from its shrine, so no two have the same plan. They start only on dry, fairly level ground, away from vanilla villages, forts and each other. Doors, beds, chests and job blocks all work, so you can move in.
 
-The guardian stands on the shrine at the edge of the village and stays near it. Its health shows as a boss bar to anyone within 32 blocks. The Minotaur is slow and armoured, Fenrir is fast and fireproof, every Sphinx hit applies Weakness, and the Kitsune sometimes teleports when hurt. A beaten guardian drops its trophy and sometimes coins. Each guardian has an advancement, and holding all four trophies earns Trophy Hunter.
+Three merchants work at the market, down the street from the shrine. They buy coins and sell the culture's weapon. As you trade with them they level up, then buy and sell its trophy and sell an explorer map to the nearest village of the next culture. Expert cartographers sell a map to each culture.
 
-To add a village to an existing world, run `/place structure overworldodds:mythic_villages/hellenic_village` (or `norse_village`, `egyptian_village`, `japanese_village`).
+The guardian stands at the shrine in the centre of the village and stays near it. Iron golems leave it alone. Its health shows as a boss bar to anyone within 32 blocks. The Minotaur is slow and armoured, Fenrir is fast and fireproof, every Sphinx hit applies Weakness, and the Kitsune sometimes teleports when hurt. A beaten guardian drops its trophy and sometimes coins. Each guardian has an advancement, and holding all four trophies earns Trophy Hunter.
+
+To add a village to an existing world, stand on dry, fairly level ground in one of its biomes and run `/place structure overworldodds:mythic_villages/hellenic_village` (or `norse_village`, `egyptian_village`, `japanese_village`). Elsewhere the command fails, because a village only starts where it could generate.
 
 Config section `mythic_villages`:
 
@@ -207,9 +221,9 @@ Config section `mythic_villages`:
 
 Small walled forts built from vanilla blocks: stone brick forts in windswept hills, windswept forests and meadows, and cobblestone forts on plains, sunflower plains and savanna.
 
-![A cobblestone holdfast on open plains](docs/screenshots/holdfasts-plains-fort.png)
+![A cobblestone holdfast on open plains against the sunrise](docs/screenshots/holdfasts-plains-fort.png)
 
-A cobblestone holdfast on open plains.
+A cobblestone holdfast on open plains against the sunrise.
 
 ![A stone brick holdfast in the hills](docs/screenshots/holdfasts-hill-fort.png)
 
@@ -225,7 +239,17 @@ Forts are rare, about one per 36 by 36 chunk area where the biome allows. Find t
 
 ## Regional Resources
 
-Ores and wild crops are locked to regions. The world is split into square regions, 8 chunks wide by default, and each region gets one resource picked from the seed. Only that resource generates there, so iron might sit in one area and coal in the next, and some regions have none. Vanilla generation of the listed resources is switched off. The Nether has its own regions for gold, quartz and ancient debris.
+**Off by default**, because it replaces vanilla ore generation. To turn it on, start the game once with the mod installed, quit, set this in `config/overworldodds.json` and start again:
+
+```json
+"regional_resources": {
+  "enabled": true
+}
+```
+
+Keep the other keys in the section as they are. On a server, edit the server's file. Only chunks generated afterwards change, so it fits a new world best.
+
+Ores and wild crops are locked to regions. The world is split into square regions, 8 chunks wide by default, and each region gets one resource picked from the seed. Only that resource generates there, so iron might sit in one area and coal in the next, and some regions have none. While it is on, vanilla generation of the listed resources is switched off. The Nether has its own regions for gold, quartz and ancient debris.
 
 ![Iron ore in the wall of a cave in an iron region](docs/screenshots/regional-resources-iron-cluster.png)
 
@@ -312,7 +336,7 @@ Config section `retrogen`:
 
 ## Configuration
 
-The mod writes `config/overworldodds.json` on first start, with one section per feature. Every section has `enabled` (default `true`) and the keys listed above. Restart the game or server after editing. A missing or invalid value falls back to its default, and numbers out of range are clamped.
+The mod writes `config/overworldodds.json` on first start, with one section per feature. Every section has `enabled` (default `true`, except `false` for `regional_resources`) and the keys listed above. Restart the game or server after editing. A missing or invalid value falls back to its default, and numbers out of range are clamped.
 
 Switching a feature off stops its new generation, spawns, trades and commands. Its blocks, items and mobs stay registered, so worlds that already contain them still load.
 

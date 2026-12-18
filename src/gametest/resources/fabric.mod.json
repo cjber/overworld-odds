@@ -12,10 +12,14 @@
       "dev.cjber.overworldodds.gametest.ghosts.GhostsGameTest",
       "dev.cjber.overworldodds.gametest.zombiegolems.ZombieGolemsGameTest",
       "dev.cjber.overworldodds.gametest.mythicvillages.MythicVillagesGameTest",
+      "dev.cjber.overworldodds.gametest.mythicvillages.VillageWorldgenTests",
       "dev.cjber.overworldodds.gametest.regionalresources.RegionalGameTest",
       "dev.cjber.overworldodds.gametest.retrogen.RetrogenGameTest",
       "dev.cjber.overworldodds.gametest.holdfasts.FortTemplateTests",
       "dev.cjber.overworldodds.gametest.holdfasts.FortWorldgenTests"
     ]
-  }
+  },
+  "mixins": [
+    "overworldodds-test.mixins.json"
+  ]
 }

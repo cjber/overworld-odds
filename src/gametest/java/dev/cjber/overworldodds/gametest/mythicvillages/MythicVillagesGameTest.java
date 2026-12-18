@@ -12,8 +12,7 @@ import dev.cjber.overworldodds.mythicvillages.registry.ModEntities;
 import dev.cjber.overworldodds.mythicvillages.registry.ModItems;
 import dev.cjber.overworldodds.mythicvillages.registry.ModProfessions;
 import dev.cjber.overworldodds.mythicvillages.trade.CultureMapTrade;
-import dev.cjber.overworldodds.mythicvillages.worldgen.CulturePlacement;
-import java.util.ArrayList;
+import dev.cjber.overworldodds.mythicvillages.worldgen.VillagePlacement;
 import java.util.EnumSet;
 import java.util.HashSet;
 import java.util.List;
@@ -25,8 +24,6 @@ import net.minecraft.core.registries.Registries;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.nbt.CompoundTag;
-import net.minecraft.nbt.ListTag;
-import net.minecraft.nbt.Tag;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
@@ -37,6 +34,7 @@ import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.ai.village.poi.PoiType;
+import net.minecraft.world.entity.animal.IronGolem;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.npc.Villager;
 import net.minecraft.world.entity.npc.VillagerProfession;
@@ -46,14 +44,8 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.trading.MerchantOffer;
-import net.minecraft.world.level.block.Block;
-import net.minecraft.world.level.block.Blocks;
-import net.minecraft.world.level.block.Mirror;
-import net.minecraft.world.level.block.Rotation;
-import net.minecraft.world.level.block.entity.ChestBlockEntity;
-import net.minecraft.world.level.levelgen.structure.templatesystem.StructurePlaceSettings;
-import net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemplate;
-import net.minecraft.world.level.storage.loot.LootTable;
+import net.minecraft.world.level.levelgen.structure.StructureSet;
+import net.minecraft.world.level.levelgen.structure.placement.StructurePlacement;
 import net.minecraft.world.phys.AABB;
 
 /** Server-side game tests for every culture's village, trades, items and mythic creature. */
@@ -415,64 +407,47 @@ public final class MythicVillagesGameTest implements FabricGameTest {
     helper.succeed();
   }
 
-  @GameTest(template = FabricGameTest.EMPTY_STRUCTURE, batch = "mythic_villages_placement")
-  public static void configTogglesAndSpacesVillages(GameTestHelper helper) {
-    ServerLevel level = helper.getLevel();
-    var state = level.getChunkSource().getGeneratorState();
-    var sets = level.registryAccess().registryOrThrow(Registries.STRUCTURE_SET);
+  /** A village's golem would otherwise kill its guardian before any player arrives. */
+  @GameTest(template = FabricGameTest.EMPTY_STRUCTURE)
+  public static void ironGolemsLeaveGuardiansAlone(GameTestHelper helper) {
+    IronGolem golem = EntityType.IRON_GOLEM.create(helper.getLevel());
     for (Culture culture : Culture.values()) {
-      var set = sets.get(MythicVillagesFeature.data(culture.villageStructureId()));
-      assertTrue(set != null, culture + " has a structure set");
-      var placement = set.placement();
-      assertTrue(placement instanceof CulturePlacement, culture + " uses the culture placement");
-      int enabled = 0;
-      for (int x = 0; x < 96; x++) {
-        for (int z = 0; z < 96; z++) {
-          if (placement.isStructureChunk(state, x, z)) {
-            enabled++;
-          }
-        }
-      }
-      assertTrue(enabled > 0, culture + " villages generate by default");
-
-      Settings original = MythicVillagesFeature.settings();
-      try {
-        EnumSet<Culture> others = EnumSet.allOf(Culture.class);
-        others.remove(culture);
-        MythicVillagesFeature.INSTANCE.setConfig(
-            new Settings(1.0, 1.0, 0.6, 1.0, 24, true, others));
-        for (int x = 0; x < 96; x++) {
-          for (int z = 0; z < 96; z++) {
-            assertTrue(
-                !placement.isStructureChunk(state, x, z),
-                culture + " villages are switched off in the config");
-          }
-        }
-      } finally {
-        MythicVillagesFeature.INSTANCE.setConfig(original);
-      }
+      assertTrue(
+          !golem.canAttackType(ModEntities.creature(culture)), "golems attack the " + culture);
     }
+    assertTrue(golem.canAttackType(EntityType.ZOMBIE), "golems no longer attack zombies");
+    helper.succeed();
+  }
+
+  @GameTest(template = FabricGameTest.EMPTY_STRUCTURE, batch = "mythic_villages_placement")
+  public static void villagesShareOnePlacement(GameTestHelper helper) {
+    ServerLevel level = helper.getLevel();
+    var set = villageSet(level);
+    assertTrue(set != null, "the villages have a structure set");
+    assertTrue(
+        set.placement() instanceof VillagePlacement, "the villages use the village placement");
+    for (Culture culture : Culture.values()) {
+      assertTrue(
+          set.structures().stream()
+              .anyMatch(entry ->
+                  entry.structure().is(MythicVillagesFeature.data(culture.villageStructureId()))),
+          culture + " villages are in the set");
+    }
+    assertTrue(placementChunks(level, set.placement()) > 0, "villages generate by default");
     helper.succeed();
   }
 
   @GameTest(template = FabricGameTest.EMPTY_STRUCTURE, batch = "mythic_villages_off")
   public static void switchedOffNoVillagesAndNoMapTrades(GameTestHelper helper) {
     ServerLevel level = helper.getLevel();
-    var state = level.getChunkSource().getGeneratorState();
-    var sets = level.registryAccess().registryOrThrow(Registries.STRUCTURE_SET);
+    var placement = villageSet(level).placement();
     FeatureSwitch.with(
         MythicVillagesFeature.INSTANCE,
         false,
         () -> {
+          assertTrue(
+              placementChunks(level, placement) == 0, "villages generate while the feature is off");
           for (Culture culture : Culture.values()) {
-            var placement = sets.get(MythicVillagesFeature.data(culture.villageStructureId()));
-            for (int x = 0; x < 96; x++) {
-              for (int z = 0; z < 96; z++) {
-                assertTrue(
-                    !placement.placement().isStructureChunk(state, x, z),
-                    culture + " villages generate while the feature is off");
-              }
-            }
             Villager trader = new Villager(EntityType.VILLAGER, level);
             assertTrue(
                 new CultureMapTrade(culture).getOffer(trader, level.random) == null,
@@ -480,6 +455,24 @@ public final class MythicVillagesGameTest implements FabricGameTest {
           }
         });
     helper.succeed();
+  }
+
+  private static StructureSet villageSet(ServerLevel level) {
+    return level
+        .registryAccess()
+        .registryOrThrow(Registries.STRUCTURE_SET)
+        .get(MythicVillagesFeature.data("villages"));
+  }
+
+  private static int placementChunks(ServerLevel level, StructurePlacement placement) {
+    var state = level.getChunkSource().getGeneratorState();
+    int chunks = 0;
+    for (int x = 0; x < 96; x++) {
+      for (int z = 0; z < 96; z++) {
+        if (placement.isStructureChunk(state, x, z)) chunks++;
+      }
+    }
+    return chunks;
   }
 
   @GameTest(template = FabricGameTest.EMPTY_STRUCTURE, batch = "mythic_villages_maps")
@@ -521,261 +514,6 @@ public final class MythicVillagesGameTest implements FabricGameTest {
     assertTrue(droppedTrophy, culture + " creature did not drop its trophy");
   }
 
-  @GameTest(
-      template = FabricGameTest.EMPTY_STRUCTURE,
-      batch = "mythic_villages_villages",
-      timeoutTicks = 200)
-  public static void allVillagesGenerate(GameTestHelper helper) {
-    ServerLevel level = helper.getLevel();
-    var ruleSource =
-        level.getServer().createCommandSourceStack().withLevel(level).withSuppressedOutput();
-    for (String rule : new String[] {"gamerule doMobSpawning false", "time set noon"}) {
-      level.getServer().getCommands().performPrefixedCommand(ruleSource, rule);
-    }
-    List<VillagePlacement> placements = new ArrayList<>();
-    int index = 0;
-    for (Culture culture : Culture.values()) {
-      placements.add(verifyVillage(helper, culture, index * 48, index % 2));
-      index++;
-    }
-    helper
-        .startSequence()
-        .thenExecuteAfter(
-            5,
-            () -> {
-              for (VillagePlacement placement : placements) {
-                placeTemplate(helper, placement);
-              }
-            })
-        .thenWaitUntil(() -> {
-          for (VillagePlacement placement : placements) {
-            verifyVillageContents(helper, placement);
-          }
-        })
-        .thenSucceed();
-  }
-
-  private record VillagePlacement(Culture culture, BlockPos origin, AABB box, int variant) {}
-
-  private static VillagePlacement verifyVillage(
-      GameTestHelper helper, Culture culture, int offsetX, int variant) {
-    ServerLevel level = helper.getLevel();
-    BlockPos request = helper.absolutePos(new BlockPos(4 + offsetX, 2, 4));
-    helper.assertTrue(
-        level
-            .registryAccess()
-            .registryOrThrow(Registries.STRUCTURE)
-            .containsKey(
-                ResourceKey.create(
-                    Registries.STRUCTURE,
-                    MythicVillagesFeature.data(culture.villageStructureId()))),
-        culture + " village structure is not registered");
-    helper.assertTrue(
-        level
-            .registryAccess()
-            .registryOrThrow(Registries.TEMPLATE_POOL)
-            .containsKey(
-                ResourceKey.create(
-                    Registries.TEMPLATE_POOL,
-                    MythicVillagesFeature.data(culture.villageStructureId() + "/start"))),
-        culture + " village template pool is not registered");
-    for (String name : List.of("start", "variant_2")) {
-      StructureTemplate template =
-          level
-              .getStructureManager()
-              .get(MythicVillagesFeature.data(culture.villageStructureId() + "/" + name))
-              .orElse(null);
-      helper.assertTrue(template != null, culture + " village template is missing: " + name);
-      helper.assertTrue(
-          template.getSize().getX() == 17
-              && template.getSize().getY() == 11
-              && template.getSize().getZ() == 17,
-          culture + " village template " + name + " is not 17x11x17");
-      // A structure villager builds its trades while its chunk generates; the level 2 map trade
-      // searches the world and would deadlock generation, so every merchant starts at level 1.
-      ListTag entities = template.save(new CompoundTag()).getList("entities", Tag.TAG_COMPOUND);
-      for (int i = 0; i < entities.size(); i++) {
-        CompoundTag nbt = entities.getCompound(i).getCompound("nbt");
-        if (nbt.contains("VillagerData")) {
-          helper.assertTrue(
-              nbt.getCompound("VillagerData").getInt("level") == 1,
-              culture + " village template " + name + " has a merchant above level 1");
-        }
-      }
-    }
-
-    // Place through the worldgen structure to prove its jigsaw data and template work.
-    loadChunks(level, request);
-    var source =
-        level
-            .getServer()
-            .createCommandSourceStack()
-            .withLevel(level)
-            .withPosition(request.getCenter());
-    level
-        .getServer()
-        .getCommands()
-        .performPrefixedCommand(
-            source,
-            "place structure overworldodds:mythic_villages/"
-                + culture.villageStructureId()
-                + " "
-                + request.getX()
-                + " "
-                + request.getY()
-                + " "
-                + request.getZ());
-    BlockPos placedOrigin = findPlacedOrigin(level, culture, request);
-    helper.assertTrue(
-        placedOrigin != null, culture + " village structure did not generate near " + request);
-
-    // Build a flat platform in the sky for a direct template placement so terrain
-    // and vanilla mobs cannot affect the villager and guardian checks.
-    int directX = (request.getX() >> 4) << 4;
-    int directZ = ((request.getZ() + 40) >> 4) << 4;
-    BlockPos origin = new BlockPos(directX, 100, directZ);
-    loadChunks(level, origin);
-    var platformSource =
-        level
-            .getServer()
-            .createCommandSourceStack()
-            .withLevel(level)
-            .withPosition(origin.getCenter())
-            .withSuppressedOutput();
-    for (String command :
-        new String[] {
-          "fill "
-              + (directX - 8)
-              + " 100 "
-              + (directZ - 8)
-              + " "
-              + (directX + 25)
-              + " 100 "
-              + (directZ + 25)
-              + " minecraft:stone",
-          "fill "
-              + (directX - 8)
-              + " 101 "
-              + (directZ - 8)
-              + " "
-              + (directX + 25)
-              + " 125 "
-              + (directZ + 25)
-              + " minecraft:air"
-        }) {
-      level.getServer().getCommands().performPrefixedCommand(platformSource, command);
-    }
-    AABB box = new AABB(origin).expandTowards(17.0, 11.0, 17.0).inflate(2.0);
-    return new VillagePlacement(culture, origin, box, variant);
-  }
-
-  private static void placeTemplate(GameTestHelper helper, VillagePlacement placement) {
-    ServerLevel level = helper.getLevel();
-    String name = placement.variant() == 0 ? "start" : "variant_2";
-    StructureTemplate template =
-        level
-            .getStructureManager()
-            .get(MythicVillagesFeature.data(placement.culture().villageStructureId() + "/" + name))
-            .orElseThrow();
-    boolean placed =
-        template.placeInWorld(
-            level,
-            placement.origin(),
-            placement.origin(),
-            new StructurePlaceSettings().setMirror(Mirror.NONE).setRotation(Rotation.NONE),
-            level.getRandom(),
-            2);
-    helper.assertTrue(placed, placement.culture() + " village template could not be placed");
-  }
-
-  private static void verifyVillageContents(GameTestHelper helper, VillagePlacement placement) {
-    ServerLevel level = helper.getLevel();
-    Culture culture = placement.culture();
-    BlockPos origin = placement.origin();
-    helper.assertTrue(
-        level.getBlockState(origin.offset(8, 0, 8)).is(ModBlocks.stall(culture)),
-        culture + " village has no culture stall at its plaza");
-    helper.assertTrue(!level.getBlockState(origin).isAir(), culture + " village has no foundation");
-    int roofBlocks = 0;
-    for (int x = 0; x < 17; x++) {
-      for (int z = 0; z < 17; z++) {
-        if (!level.getBlockState(origin.offset(x, 5, z)).isAir()) {
-          roofBlocks++;
-        }
-      }
-    }
-    helper.assertTrue(roofBlocks > 40, culture + " village has too few roof blocks: " + roofBlocks);
-
-    Block light = lightBlock(culture);
-    for (int[] corner : new int[][] {{4, 4}, {12, 4}, {4, 12}, {12, 12}}) {
-      helper.assertTrue(
-          level.getBlockState(origin.offset(corner[0], 2, corner[1])).is(light),
-          culture + " village has no lamp post at " + corner[0] + "," + corner[1]);
-    }
-
-    List<Villager> villagers = level.getEntitiesOfClass(Villager.class, placement.box());
-    long cultureVillagers =
-        villagers.stream()
-            .filter(villager ->
-                villager.getVillagerData().getProfession() == ModProfessions.profession(culture))
-            .count();
-    helper.assertTrue(
-        cultureVillagers == 3,
-        culture + " village should have three merchants, found " + cultureVillagers);
-    List<AbstractMythicCreature> creatures =
-        level.getEntitiesOfClass(AbstractMythicCreature.class, placement.box());
-    List<AbstractMythicCreature> cultureCreatures =
-        creatures.stream().filter(creature -> creature.culture() == culture).toList();
-    helper.assertTrue(
-        cultureCreatures.size() == 1,
-        culture + " village should have one guardian, found " + cultureCreatures.size());
-    AbstractMythicCreature guardian = cultureCreatures.getFirst();
-    int guardianZ = guardian.blockPosition().getZ() - origin.getZ();
-    int variant = guardianZ < 8 ? 0 : 1;
-    int shrineZ = variant == 0 ? 1 : 12;
-    helper.assertTrue(
-        guardian.blockPosition().getX() - origin.getX() == 8
-            && guardian.blockPosition().getY() - origin.getY() == 2
-            && guardianZ == shrineZ + 2,
-        culture + " guardian does not stand on its shrine plinth");
-    helper.assertTrue(
-        !level.getBlockState(origin.offset(8, 5, shrineZ)).isAir(),
-        culture + " shrine has no roof");
-
-    int[][] houses;
-    if (variant == 0) {
-      houses = new int[][] {{1, 1, 1}, {11, 11, 0}};
-    } else {
-      houses = new int[][] {{11, 1, 1}, {1, 11, 0}};
-    }
-    ResourceKey<LootTable> lootKey =
-        ResourceKey.create(
-            Registries.LOOT_TABLE, MythicVillagesFeature.data("chests/" + culture.id()));
-    for (int[] house : houses) {
-      int ox = house[0];
-      int oz = house[1];
-      boolean doorSouth = house[2] == 1;
-      int doorZ = doorSouth ? oz + 4 : oz;
-      helper.assertTrue(
-          !level.getBlockState(origin.offset(ox, 1, oz)).isAir(),
-          culture + " house is missing its wall corner");
-      helper.assertTrue(
-          level.getBlockState(origin.offset(ox + 2, 1, doorZ)).isAir()
-              && level.getBlockState(origin.offset(ox + 2, 2, doorZ)).isAir(),
-          culture + " house has no doorway");
-      int chestX = doorSouth ? ox + 1 : ox + 3;
-      int chestZ = doorSouth ? oz + 1 : oz + 3;
-      var blockEntity = level.getBlockEntity(origin.offset(chestX, 2, chestZ));
-      helper.assertTrue(
-          blockEntity instanceof ChestBlockEntity,
-          culture + " house has no supply chest at " + chestX + "," + chestZ);
-      ChestBlockEntity chest = (ChestBlockEntity) blockEntity;
-      helper.assertTrue(
-          lootKey.equals(chest.getLootTable()),
-          culture + " chest does not use its culture loot table");
-    }
-  }
-
   private static float baseHealth(Culture culture) {
     return switch (culture) {
       case HELLENIC -> 60.0f;
@@ -791,15 +529,6 @@ public final class MythicVillagesGameTest implements FabricGameTest {
       case NORSE -> 7.0;
       case EGYPTIAN -> 6.0;
       case JAPANESE -> 6.0;
-    };
-  }
-
-  private static Block lightBlock(Culture culture) {
-    return switch (culture) {
-      case HELLENIC -> Blocks.SEA_LANTERN;
-      case NORSE -> Blocks.LANTERN;
-      case EGYPTIAN -> Blocks.TORCH;
-      case JAPANESE -> Blocks.LANTERN;
     };
   }
 
@@ -819,20 +548,6 @@ public final class MythicVillagesGameTest implements FabricGameTest {
         level.getChunk(chunkX + dx, chunkZ + dz);
       }
     }
-  }
-
-  private static BlockPos findPlacedOrigin(ServerLevel level, Culture culture, BlockPos request) {
-    for (int dx = -32; dx <= 32; dx++) {
-      for (int dz = -32; dz <= 32; dz++) {
-        for (int dy = -40; dy <= 20; dy++) {
-          BlockPos candidate = request.offset(dx, dy, dz);
-          if (level.getBlockState(candidate).is(ModBlocks.stall(culture))) {
-            return candidate.offset(-8, 0, -8);
-          }
-        }
-      }
-    }
-    return null;
   }
 
   private static List<MerchantOffer> offersAtLevel(

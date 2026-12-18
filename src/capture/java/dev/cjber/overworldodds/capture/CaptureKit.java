@@ -62,6 +62,12 @@ public final class CaptureKit {
             "gamerule announceAdvancements false"));
   }
 
+  /** Sets a time with the sun just above the horizon the camera looks towards. */
+  public static void lowSun(MinecraftServer server, Sites.View view, int below) {
+    boolean west = view.at().x < view.eye().x;
+    run(server, List.of("time set " + (west ? 12300 + below : 23700 - below)));
+  }
+
   /** The first air block above the ground at x, z, loading the chunk if needed. */
   public static int surface(ServerLevel level, int x, int z) {
     level.getChunk(x >> 4, z >> 4);

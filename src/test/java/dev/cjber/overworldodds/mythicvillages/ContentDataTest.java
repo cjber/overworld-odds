@@ -69,39 +69,6 @@ class ContentDataTest {
   }
 
   @Test
-  void everyCultureHasTwoVillageLayoutsInItsTemplatePool() throws IOException {
-    for (Culture culture : Culture.values()) {
-      JsonObject pool =
-          json(
-              "/data/overworldodds/worldgen/template_pool/mythic_villages/"
-                  + culture.villageStructureId()
-                  + "/start.json");
-      JsonArray elements = pool.getAsJsonArray("elements");
-      assertNotNull(elements, "template pool has no elements");
-      assertEquals(2, elements.size(), culture + " should have two village layouts");
-      Set<String> locations = new java.util.HashSet<>();
-      for (JsonElement element : elements) {
-        String location =
-            element.getAsJsonObject().getAsJsonObject("element").get("location").getAsString();
-        locations.add(location);
-        String path = location.substring(location.indexOf(':') + 1);
-        try (InputStream stream = resource("/data/overworldodds/structure/" + path + ".nbt")) {
-          byte[] bytes = stream.readAllBytes();
-          assertTrue(bytes.length > 100, "empty village template " + path);
-          assertEquals(0x1f, bytes[0] & 0xff, "village template is not gzipped: " + path);
-          assertEquals(0x8b, bytes[1] & 0xff, "village template is not gzipped: " + path);
-        }
-      }
-      assertEquals(
-          Set.of(
-              "overworldodds:mythic_villages/" + culture.villageStructureId() + "/start",
-              "overworldodds:mythic_villages/" + culture.villageStructureId() + "/variant_2"),
-          locations,
-          culture + " template pool does not reference both layouts");
-    }
-  }
-
-  @Test
   void everyCultureHasAChestLootTableAndItemRecipes() throws IOException {
     for (Culture culture : Culture.values()) {
       JsonObject loot =
@@ -180,17 +147,13 @@ class ContentDataTest {
                 "minecraft:old_growth_spruce_taiga",
                 "minecraft:snowy_plains"),
             "egyptian",
-            List.of(
-                "minecraft:desert",
-                "minecraft:badlands",
-                "minecraft:eroded_badlands",
-                "minecraft:savanna"),
+            List.of("minecraft:desert", "minecraft:badlands", "minecraft:savanna"),
             "japanese",
             List.of(
                 "minecraft:cherry_grove",
                 "minecraft:birch_forest",
                 "minecraft:old_growth_birch_forest",
-                "minecraft:dark_forest"));
+                "minecraft:flower_forest"));
     for (Map.Entry<String, List<String>> entry : expected.entrySet()) {
       JsonObject tag =
           json(
@@ -241,17 +204,24 @@ class ContentDataTest {
   }
 
   @Test
-  void villageStructureSetsUseTheConfigurablePlacementAndHaveMapTags() throws IOException {
+  void villagesShareTheConfigurablePlacementAndHaveMapTags() throws IOException {
     JsonObject lang = json("/assets/overworldodds/lang/en_us.json");
+    JsonObject set =
+        json("/data/overworldodds/worldgen/structure_set/mythic_villages/villages.json");
+    JsonObject placement = set.getAsJsonObject("placement");
+    assertEquals("overworldodds:village_spread", placement.get("type").getAsString());
+    assertTrue(placement.get("separation").getAsInt() < placement.get("spacing").getAsInt());
+    Set<String> inSet = new java.util.HashSet<>();
+    set.getAsJsonArray("structures")
+        .forEach(entry -> inSet.add(entry.getAsJsonObject().get("structure").getAsString()));
     Set<String> all = new java.util.HashSet<>();
     for (Culture culture : Culture.values()) {
       String village = culture.villageStructureId();
-      JsonObject placement =
-          json("/data/overworldodds/worldgen/structure_set/mythic_villages/" + village + ".json")
-              .getAsJsonObject("placement");
-      assertEquals("overworldodds:culture_spread", placement.get("type").getAsString());
-      assertEquals(culture.id(), placement.get("culture").getAsString());
-      assertTrue(placement.get("separation").getAsInt() < placement.get("spacing").getAsInt());
+      assertEquals(
+          culture.id(),
+          json("/data/overworldodds/worldgen/structure/mythic_villages/" + village + ".json")
+              .get("culture")
+              .getAsString());
       assertEquals(
           Set.of("overworldodds:mythic_villages/" + village),
           tagValues(
@@ -263,6 +233,7 @@ class ContentDataTest {
           "map name for " + village);
       all.add("overworldodds:mythic_villages/" + village);
     }
+    assertEquals(all, inSet);
     assertEquals(
         all,
         tagValues("/data/overworldodds/tags/worldgen/structure/mythic_villages/villages.json"));
