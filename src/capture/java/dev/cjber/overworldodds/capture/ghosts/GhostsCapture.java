@@ -46,8 +46,6 @@ public final class GhostsCapture implements Capture {
     PLAYFUL_DOOR("playful-door", GhostEmotion.PLAYFUL),
     GRUMPY_LIGHTS("grumpy-lights", GhostEmotion.GRUMPY),
     SHY_HIDES("shy-hides", GhostEmotion.SHY),
-    CURIOUS_FOLLOWS("curious-follows", GhostEmotion.CURIOUS),
-    ADVANCEMENT("advancement", GhostEmotion.PLAYFUL),
     FRIEND_WARNS("friend-warns", GhostEmotion.CURIOUS);
 
     final String shot;
@@ -69,7 +67,6 @@ public final class GhostsCapture implements Capture {
   private final List<Corner> corners = new ArrayList<>();
   private Corner corner;
   private Stage door;
-  private Stage open;
   private Stage stage;
   private PhaseGhost ghost;
   private Mob companion;
@@ -117,40 +114,19 @@ public final class GhostsCapture implements Capture {
               "setup " + scene.shot,
               client -> {
                 CaptureKit.quiet(client);
-                client.options.hideGui = scene != Scene.ADVANCEMENT;
+                client.options.hideGui = true;
                 IntegratedServer server = client.getSingleplayerServer();
                 server.executeBlocking(() -> setup(server, scene));
               },
               SETTLE_TICKS));
-      if (scene == Scene.ADVANCEMENT) {
-        steps.add(
-            Step.run(
-                "grant " + scene.shot,
-                client -> {
-                  IntegratedServer server = client.getSingleplayerServer();
-                  server.executeBlocking(() -> frame(server, scene));
-                },
-                6));
-        steps.add(
-            Step.shot(
-                scene.shot,
-                client -> {
-                  client.gui.getChat().clearMessages(true);
-                  IntegratedServer server = client.getSingleplayerServer();
-                  server.executeBlocking(
-                      () -> particles(server.overworld(), ParticleTypes.HEART, 4, 0.02));
-                },
-                14));
-      } else {
-        steps.add(
-            Step.shot(
-                scene.shot,
-                client -> {
-                  IntegratedServer server = client.getSingleplayerServer();
-                  server.executeBlocking(() -> frame(server, scene));
-                },
-                FRAME_TICKS));
-      }
+      steps.add(
+          Step.shot(
+              scene.shot,
+              client -> {
+                IntegratedServer server = client.getSingleplayerServer();
+                server.executeBlocking(() -> frame(server, scene));
+              },
+              FRAME_TICKS));
     }
     return steps;
   }
@@ -181,7 +157,6 @@ public final class GhostsCapture implements Capture {
           case GRUMPY_LIGHTS -> walls.get(1);
           case SHY_HIDES -> walls.get(2);
           case FRIEND_WARNS -> walls.get(3);
-          case CURIOUS_FOLLOWS, ADVANCEMENT -> open;
         };
     switch (scene) {
       case PHASES_WALL -> {
@@ -217,12 +192,6 @@ public final class GhostsCapture implements Capture {
         level.setBlockAndUpdate(stage.block(0, 1, 0), Blocks.HAY_BLOCK.defaultBlockState());
         spawnGhost(level, stage.at(0.6, 0.7, 0.3), 20, scene.emotion);
       }
-      case CURIOUS_FOLLOWS -> {
-        companion = EntityType.VILLAGER.create(level);
-        place(level, companion, stage.at(0.9, 0, 0), -60);
-        spawnGhost(level, stage.at(-1.0, 0.9, 0.2), -60, scene.emotion);
-      }
-      case ADVANCEMENT -> spawnGhost(level, stage.at(-0.9, 0.9, 1.4), 10, scene.emotion);
       case FRIEND_WARNS -> {
         companion = EntityType.ZOMBIE.create(level);
         place(level, companion, stage.at(0.9, 0, -2), 0);
@@ -233,7 +202,7 @@ public final class GhostsCapture implements Capture {
     look(server, scene);
   }
 
-  /** Four walls, a door and an open spot from the nearest plains villages. */
+  /** Four walls, a door from the nearest plains villages. */
   private void findStages(ServerLevel level) {
     for (ChunkPos chunk : Sites.startChunks(level, VILLAGE, List.of(Biomes.PLAINS))) {
       StructureStart start =
@@ -246,11 +215,9 @@ public final class GhostsCapture implements Capture {
       Sites.load(level, AABB.of(box).inflate(32));
       walls.addAll(Sites.walls(level, box));
       if (door == null) door = Sites.door(level, box).orElse(null);
-      if (open == null) open = Sites.openGround(level, box).orElse(null);
-      if (walls.size() >= 10 && door != null && open != null) return;
+      if (walls.size() >= 10 && door != null) return;
     }
-    throw new IllegalStateException(
-        "villages gave " + walls.size() + " clear walls, door " + door + ", open ground " + open);
+    throw new IllegalStateException("villages gave " + walls.size() + " clear walls, door " + door);
   }
 
   private void mischief(ServerLevel level, BooleanSupplier done) {
@@ -281,8 +248,6 @@ public final class GhostsCapture implements Capture {
       case PLAYFUL_DOOR -> stage.look(server, new Vec3(1.2, 1.9, 4.2), new Vec3(-0.3, 1.2, 0));
       case GRUMPY_LIGHTS -> stage.look(server, new Vec3(0.6, 2.0, 4.6), new Vec3(0, 1.0, 0.4));
       case SHY_HIDES -> stage.look(server, new Vec3(1.6, 1.8, 3.8), new Vec3(0.2, 1.1, 0));
-      case CURIOUS_FOLLOWS -> stage.look(server, new Vec3(0, 1.8, 4.2), new Vec3(0, 1.1, 0));
-      case ADVANCEMENT -> stage.look(server, new Vec3(0.4, 1.7, 5.0), new Vec3(0, 1.4, 0));
       case FRIEND_WARNS -> stage.look(server, new Vec3(0.2, 1.8, 4.8), new Vec3(0, 1.2, -0.5));
     }
   }
@@ -311,10 +276,6 @@ public final class GhostsCapture implements Capture {
         smoke(level, candleCake);
       }
       case SHY_HIDES -> particles(level, ParticleTypes.CLOUD, 5, 0.01);
-      case CURIOUS_FOLLOWS -> particles(level, ParticleTypes.HAPPY_VILLAGER, 4, 0.0);
-      case ADVANCEMENT ->
-          CaptureKit.run(
-              server, List.of("advancement grant @a only overworldodds:ghosts/befriend_ghost"));
       case FRIEND_WARNS -> {
         particles(level, ParticleTypes.HEART, 3, 0.02);
         ghost.warnOfHostiles(level);

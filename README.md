@@ -64,14 +64,6 @@ A grumpy ghost snuffs a campfire and a candle cake.
 
 A shy ghost hides among hay bales.
 
-![A curious ghost following a villager, with sparkles above its head](docs/screenshots/ghosts-curious-follows.png)
-
-A curious ghost follows a villager.
-
-![The A Familiar Spirit advancement toast](docs/screenshots/ghosts-advancement.png)
-
-The advancement for feeding a ghost.
-
 Config section `ghosts`:
 
 | Key | Default | Meaning |
@@ -97,29 +89,13 @@ Zombie villagers that gather in a group can raise a Zombie Golem: a slow, tough,
 
 A zombie golem leading a pack of zombies into a village at sunset.
 
-![A zombie golem at dusk, with zombie villagers from the village around it](docs/screenshots/zombie-golems-golem.png)
-
-A zombie golem at dusk, with zombie villagers from the village around it.
-
-![A zombie golem rising in smoke among the zombie villagers that raised it](docs/screenshots/zombie-golems-rising.png)
-
-A zombie golem rising in smoke among the zombie villagers that raised it.
-
 ![A player holding golden apples in front of a weakened zombie golem](docs/screenshots/zombie-golems-curing.png)
 
 A golden apple used on a weakened zombie golem starts the cure.
 
-![An iron golem and a zombie golem facing each other](docs/screenshots/zombie-golems-iron-golem-vs-zombie-golem.png)
-
-An iron golem and a zombie golem facing each other.
-
 ![The Infected Core tooltip: it cuts hostile spawns within 32 blocks by 75% while carried](docs/screenshots/zombie-golems-infected-core-tooltip.png)
 
 The Infected Core tooltip: it cuts hostile spawns within 32 blocks by 75% while carried.
-
-![The Rust and Moss advancement tab, showing Core Collection](docs/screenshots/zombie-golems-advancements.png)
-
-The Rust and Moss advancement tab, showing Core Collection.
 
 - Every 5 seconds each adult zombie villager has a 1% chance to raise a golem, plus 1% for every other zombie villager within 16 blocks, up to 10%. At most 2 golems stand within 32 blocks of each other, and none rise on Peaceful.
 - A Zombie Golem drops an Infected Core, 2 to 4 iron ingots and up to 2 poppies.
@@ -166,29 +142,13 @@ The Minotaur guarding a Hellenic village, with its health bar at the top of the 
 
 A Norse village in the taiga at sunrise, its street with villagers out.
 
-![Fenrir guarding a Norse village](docs/screenshots/mythic-villages-norse-guardian.png)
-
-Fenrir guarding a Norse village.
-
 ![An Egyptian village in the desert at sunrise, its street with villagers out](docs/screenshots/mythic-villages-egyptian-village.png)
 
 An Egyptian village in the desert at sunrise, its street with villagers out.
 
-![The Sphinx guarding an Egyptian village](docs/screenshots/mythic-villages-egyptian-guardian.png)
-
-The Sphinx guarding an Egyptian village.
-
 ![A Japanese village in a cherry grove at sunset, seen from above the shrine](docs/screenshots/mythic-villages-japanese-village.png)
 
 A Japanese village in a cherry grove at sunset, seen from above the shrine.
-
-![A lantern-lit lane in a Japanese village at sunrise, a pagoda on one side and a thatched market hall on the other](docs/screenshots/mythic-villages-japanese-street.png)
-
-A lantern-lit lane in a Japanese village at sunrise, between a pagoda and the market hall.
-
-![The Kitsune guarding a Japanese village](docs/screenshots/mythic-villages-japanese-guardian.png)
-
-The Kitsune guarding a Japanese village.
 
 | Culture | Biomes | Coin | Weapon | Guardian | Trophy |
 |---|---|---|---|---|---|
@@ -203,6 +163,21 @@ Three merchants work at the market, down the street from the shrine. They buy co
 
 The guardian stands at the shrine in the centre of the village and stays near it. Iron golems leave it alone. Its health shows as a boss bar to anyone within 32 blocks. The Minotaur is slow and armoured, Fenrir is fast and fireproof, every Sphinx hit applies Weakness, and the Kitsune sometimes teleports when hurt. A beaten guardian drops its trophy and sometimes coins. Each guardian has an advancement, and holding all four trophies earns Trophy Hunter.
 
+### Guardian relics
+
+Each trophy forges into a relic: craft three of the culture's coins, the trophy and a gold ingot in a crafting table (coins on the sides and above, trophy in the middle, gold ingot below). Using a relic runs its ability, then it cools down for 8 seconds and loses one durability (32 uses).
+
+| Relic | Ability |
+|---|---|
+| Labrys of the Minotaur | Charges you 8 blocks forward and knocks back the mobs you hit |
+| Fenrir's Charm | Strength and Speed for 20 seconds, for 2 shanks of hunger |
+| Ankh of the Sphinx | Makes every creature within 24 blocks glow for 20 seconds |
+| Kitsune Fan | Blinks you up to 8 blocks along your sight line, stopping at walls |
+
+![Villagers glowing in an Egyptian village after the Ankh of the Sphinx is used](docs/screenshots/mythic-villages-egyptian-ankh.png)
+
+The Ankh of the Sphinx reveals everyone nearby. Forging a relic earns the Forged in Legend advancement.
+
 To add a village to an existing world, stand on dry, fairly level ground in one of its biomes and run `/place structure overworldodds:mythic_villages/hellenic_village` (or `norse_village`, `egyptian_village`, `japanese_village`). Elsewhere the command fails, because a village only starts where it could generate.
 
 Config section `mythic_villages`:
@@ -215,6 +190,7 @@ Config section `mythic_villages`:
 | `villageSpacingMultiplier` | `1.0` | Stretches or shrinks the distance between villages, 0.5 to 4.0 |
 | `guardianLeashRadius` | `24` | Blocks a guardian may roam from its spawn, 8 to 64 |
 | `guardianBossBar` | `true` | Shows the guardian boss bar |
+| `relicCooldownTicks` | `160` | Ticks between uses of a relic, 20 to 1200 |
 | `cultures` | all `true` | One switch per culture; `false` stops new villages of that culture |
 
 ## Holdfasts
@@ -224,10 +200,6 @@ Small walled forts built from vanilla blocks: stone brick forts in windswept hil
 ![A cobblestone holdfast on open plains against the sunrise](docs/screenshots/holdfasts-plains-fort.png)
 
 A cobblestone holdfast on open plains against the sunrise.
-
-![A stone brick holdfast in the hills](docs/screenshots/holdfasts-hill-fort.png)
-
-A stone brick holdfast in the hills.
 
 ![Inside a holdfast: the cache chest beside a crafting table and a barrel](docs/screenshots/holdfasts-cache-chest.png)
 
@@ -255,21 +227,9 @@ Ores and wild crops are locked to regions. The world is split into square region
 
 Iron ore in the wall of a cave in an iron region.
 
-![A wild pumpkin patch, with the find command in chat naming the pumpkin region and its distance](docs/screenshots/regional-resources-find-pumpkin.png)
-
-A wild pumpkin patch, with the find command in chat naming the pumpkin region and its distance.
-
-![A dense patch of wild sweet berry bushes in a sweet berry region](docs/screenshots/regional-resources-sweet-berry-patch.png)
-
-A dense patch of wild sweet berry bushes in a sweet berry region.
-
 ![A prospector's compass tuned to diamond, showing the distance and direction to the nearest diamond region](docs/screenshots/regional-resources-compass-reading.png)
 
 A prospector's compass tuned to diamond, showing the distance and direction to the nearest diamond region.
-
-![A cluster of Nether quartz ore in a quartz region of the Nether](docs/screenshots/regional-resources-nether-quartz.png)
-
-A cluster of Nether quartz ore in a quartz region of the Nether.
 
 Craft a Prospector's Compass from four copper ingots around a compass. Sneak and use it to pick the next resource, use it to read the direction and distance to the nearest region with that resource, and hold it to see nearby region borders drawn in dust.
 
@@ -304,14 +264,6 @@ The retrogen preview in chat: one plains village would be placed in an already g
 ![The same area with the plains village retrogen placed](docs/screenshots/retrogen-village.png)
 
 The same area after retrogen placed the village.
-
-![A pillager outpost placed by retrogen](docs/screenshots/retrogen-outpost.png)
-
-A pillager outpost placed by retrogen.
-
-![The list of structures retrogen can place](docs/screenshots/retrogen-list.png)
-
-The list of structures retrogen can place.
 
 Unloaded chunks are skipped, and so are structures that would reach into them, so no new terrain is created at the edge of explored land. A structure that would overlap any structure already there is skipped. Placed blocks replace what was there, so back up a world you care about first.
 
@@ -349,6 +301,14 @@ Switching a feature off stops its new generation, spawns, trades and commands. I
 ## Development
 
 Use JDK 21 and the Gradle wrapper. `./gradlew spotlessApply build runGametest` formats the code, compiles, runs the unit tests and the gametests, and writes the jar to `build/libs/`. `scripts/capture.sh <feature>` starts a client on its own Xvfb display and rewrites that feature's screenshots in `docs/screenshots/`. See [CONTRIBUTING.md](CONTRIBUTING.md) for details. Report security issues through the [security policy](https://github.com/cjber/.github/blob/main/SECURITY.md).
+
+## Support
+
+Free, with nothing locked behind it. If it saves you time, you can [sponsor me on GitHub](https://github.com/sponsors/cjber), which takes no fees, or [buy me a coffee on Ko-fi](https://ko-fi.com/cjber). For help or bug reports, [join me on Discord](https://discord.gg/FpHugGxRJY) or [open an issue](https://github.com/cjber/overworld-odds/issues).
+
+[![Join me on Discord](https://raw.githubusercontent.com/cjber/forever-core/main/docs/discord-button.png)](https://discord.gg/FpHugGxRJY) [![Sponsor me on GitHub](https://raw.githubusercontent.com/cjber/forever-core/main/docs/github-sponsors-button.png)](https://github.com/sponsors/cjber) [![Support me on Ko-fi](https://raw.githubusercontent.com/cjber/forever-core/main/docs/kofi-button.png)](https://ko-fi.com/cjber)
+
+Made by Cillian Berragan · [cillian.dev](https://cillian.dev/) · [GitHub](https://github.com/cjber)
 
 ## Licence
 

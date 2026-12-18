@@ -37,9 +37,29 @@
       "featured": true
     },
     {
-      "file": "docs/screenshots/mythic-villages-japanese-street.png",
-      "title": "A Japanese village street",
-      "description": "A lantern-lit lane between a pagoda and the market hall."
+      "file": "docs/screenshots/mythic-villages-hellenic-village.png",
+      "title": "A Hellenic village",
+      "description": "A Hellenic village at sunset, its temple and street with villagers out."
+    },
+    {
+      "file": "docs/screenshots/mythic-villages-hellenic-guardian.png",
+      "title": "The Minotaur",
+      "description": "The Minotaur guards a Hellenic village. Its health shows at the top of the screen."
+    },
+    {
+      "file": "docs/screenshots/mythic-villages-norse-village.png",
+      "title": "A Norse village",
+      "description": "A Norse village in the taiga at sunrise."
+    },
+    {
+      "file": "docs/screenshots/mythic-villages-egyptian-village.png",
+      "title": "An Egyptian village",
+      "description": "An Egyptian village in the desert at sunrise."
+    },
+    {
+      "file": "docs/screenshots/mythic-villages-egyptian-ankh.png",
+      "title": "Ankh of the Sphinx",
+      "description": "The Ankh of the Sphinx makes everyone nearby glow."
     },
     {
       "file": "docs/screenshots/ghosts-phases-blocks.png",
@@ -52,6 +72,21 @@
       "description": "A befriended ghost makes a zombie behind a wall glow."
     },
     {
+      "file": "docs/screenshots/ghosts-grumpy-lights.png",
+      "title": "A grumpy ghost",
+      "description": "A grumpy ghost snuffs a campfire and a candle cake."
+    },
+    {
+      "file": "docs/screenshots/ghosts-playful-door.png",
+      "title": "A playful ghost",
+      "description": "A playful ghost beside a village door it has opened."
+    },
+    {
+      "file": "docs/screenshots/ghosts-shy-hides.png",
+      "title": "A shy ghost",
+      "description": "A shy ghost tucked against hay bales by a house."
+    },
+    {
       "file": "docs/screenshots/zombie-golems-raid.png",
       "title": "Zombie Golems",
       "description": "A zombie golem leads a pack of zombies into a village at sunset."
@@ -59,17 +94,22 @@
     {
       "file": "docs/screenshots/zombie-golems-curing.png",
       "title": "Curing a zombie golem",
-      "description": "A golden apple used on a weakened zombie golem turns it back into an iron golem."
+      "description": "A golden apple used on a weakened zombie golem cures it."
     },
     {
-      "file": "docs/screenshots/mythic-villages-hellenic-guardian.png",
-      "title": "The Minotaur",
-      "description": "The Minotaur guards a Hellenic village. Its health shows at the top of the screen."
+      "file": "docs/screenshots/zombie-golems-infected-core-tooltip.png",
+      "title": "The Infected Core",
+      "description": "The Infected Core cuts hostile spawns while carried."
     },
     {
       "file": "docs/screenshots/holdfasts-plains-fort.png",
       "title": "Holdfasts",
       "description": "A small walled fort on the plains at sunrise."
+    },
+    {
+      "file": "docs/screenshots/holdfasts-cache-chest.png",
+      "title": "The cache chest",
+      "description": "The chest of supplies inside a holdfast."
     },
     {
       "file": "docs/screenshots/regional-resources-iron-cluster.png",
@@ -80,6 +120,11 @@
       "file": "docs/screenshots/regional-resources-compass-reading.png",
       "title": "Prospector's Compass",
       "description": "The compass reads out the way to the nearest diamond region."
+    },
+    {
+      "file": "docs/screenshots/retrogen-preview.png",
+      "title": "Retrogen preview",
+      "description": "The preview names what would be placed in an explored area."
     },
     {
       "file": "docs/screenshots/retrogen-village.png",

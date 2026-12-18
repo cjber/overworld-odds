@@ -35,7 +35,7 @@ import net.minecraft.world.phys.Vec3;
 
 /**
  * One generated village of each culture: its street and shrine with the people out at sunset or
- * sunrise, then its guardian close up. The Hellenic guardian is shown with its boss bar.
+ * sunrise, then the Hellenic guardian close up with its boss bar.
  */
 public final class MythicVillagesCapture implements Capture {
   private static final int WAIT = 400;
@@ -45,11 +45,7 @@ public final class MythicVillagesCapture implements Capture {
   @Override
   public List<Step> steps() {
     List<Step> steps = new ArrayList<>();
-    steps.addAll(
-        culture(
-            Culture.JAPANESE,
-            new Scene("village", 8, WEST, 600),
-            new Scene("street", 2.6, EAST, 600)));
+    steps.addAll(culture(Culture.JAPANESE, new Scene("village", 8, WEST, 600)));
     steps.addAll(culture(Culture.NORSE, new Scene("village", 8, EAST, 100)));
     steps.addAll(culture(Culture.HELLENIC, new Scene("village", 2.6, WEST, 100)));
     steps.addAll(
@@ -82,9 +78,9 @@ public final class MythicVillagesCapture implements Capture {
     for (Scene scene : scenes) {
       steps.add(Step.shot(shot + "-" + scene.name() + ".png", client -> scene(client, scene), 120));
     }
-    steps.add(
-        Step.shot(
-            shot + "-guardian.png", client -> guardian(client, culture == Culture.HELLENIC), 100));
+    if (culture == Culture.HELLENIC) {
+      steps.add(Step.shot(shot + "-guardian.png", this::guardian, 100));
+    }
     return steps;
   }
 
@@ -277,8 +273,8 @@ public final class MythicVillagesCapture implements Capture {
     });
   }
 
-  private void guardian(Minecraft client, boolean bossBar) {
-    client.options.hideGui = !bossBar;
+  private void guardian(Minecraft client) {
+    client.options.hideGui = false;
     IntegratedServer server = client.getSingleplayerServer();
     server.executeBlocking(() -> {
       ServerLevel level = server.overworld();
@@ -297,7 +293,7 @@ public final class MythicVillagesCapture implements Capture {
       creature.moveTo(at.x, at.y, at.z, yaw, 0.0f);
       creature.setYBodyRot(yaw);
       creature.setYHeadRot(yaw);
-      if (bossBar) creature.setHealth(creature.getMaxHealth() * 0.6f);
+      creature.setHealth(creature.getMaxHealth() * 0.6f);
       CaptureKit.look(server, eye, creature.getBoundingBox().getCenter());
     });
   }
