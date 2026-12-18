@@ -5,6 +5,8 @@ import java.util.Comparator;
 import java.util.IntSummaryStatistics;
 import java.util.List;
 import java.util.Optional;
+import java.util.function.DoublePredicate;
+import java.util.function.ToDoubleFunction;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.Holder;
@@ -37,31 +39,46 @@ import net.minecraft.world.phys.shapes.CollisionContext;
 /** Finds places in a generated world worth photographing, and where to stand to see them. */
 public final class Sites {
   private static final int SEARCH_CHUNKS = 500;
-  private static final int MAX_SITES = 12;
+
+  /** Candidate chunks to try: many come to nothing, as a village refuses wet or steep ground. */
+  private static final int MAX_CANDIDATES = 40;
+
+  private static final int MAX_SITES = 6;
   private static final double CLEAR_VIEW = 0.9;
 
   private Sites() {}
 
-  /** A camera position and the share of the subject it sees. */
-  public record View(Vec3 eye, double share) {}
+  /** A camera position, the middle of its subject and the share of the subject it sees. */
+  public record View(Vec3 eye, Vec3 at, double share) {}
 
   /** A generated structure and the best view of it. */
-  public record Site(ChunkPos chunk, BoundingBox box, View view) {
-    public Vec3 centre() {
-      return AABB.of(box).getCenter();
-    }
+  public record Site(StructureStart start, BoundingBox box, View view) {}
+
+  /** Chooses the best view of a generated structure. */
+  public interface Framing {
+    View frame(ServerLevel level, StructureStart start);
   }
 
   /** The nearest structure of a kind, in one of the biomes, on dry land with a clear view of it. */
   public static Site structure(
       ServerLevel level, ResourceLocation id, List<ResourceKey<Biome>> biomes) {
+    return structure(level, id, biomes, Sites::whole);
+  }
+
+  public static Site structure(
+      ServerLevel level, ResourceLocation id, List<ResourceKey<Biome>> biomes, Framing framing) {
     Structure structure = level.registryAccess().registryOrThrow(Registries.STRUCTURE).get(id);
     Site best = null;
+    int sites = 0;
     for (ChunkPos chunk : startChunks(level, id, biomes)) {
+      if (sites == MAX_SITES) break;
       StructureStart start = level.getChunk(chunk.x, chunk.z).getStartForStructure(structure);
       if (start == null || !start.isValid()) continue;
-      Site site = site(level, chunk, start);
-      if (flooded(level, site.box)) continue;
+      sites++;
+      BoundingBox box = bounds(start);
+      load(level, AABB.of(box));
+      if (flooded(level, box)) continue;
+      Site site = new Site(start, box, framing.frame(level, start));
       if (best == null || site.view.share > best.view.share) best = site;
       if (best.view.share >= CLEAR_VIEW) break;
     }
@@ -82,16 +99,19 @@ public final class Sites {
     return wet * 10 > ground.getXSpan() * ground.getZSpan();
   }
 
-  /** A structure that is already in the world, viewed from outside and above. */
-  public static Site site(ServerLevel level, ChunkPos chunk, StructureStart start) {
-    BoundingBox box =
-        BoundingBox.encapsulatingBoxes(
-                start.getPieces().stream().map(StructurePiece::getBoundingBox).toList())
-            .orElseThrow();
-    AABB subject = AABB.of(box);
+  /** The box around the pieces; the structure's own box also counts the ground it reshapes. */
+  public static BoundingBox bounds(StructureStart start) {
+    return BoundingBox.encapsulatingBoxes(
+            start.getPieces().stream().map(StructurePiece::getBoundingBox).toList())
+        .orElseThrow();
+  }
+
+  /** A whole structure, seen from outside and above. */
+  public static View whole(ServerLevel level, StructureStart start) {
+    AABB subject = AABB.of(bounds(start));
     load(level, subject.inflate(32));
     double size = Math.max(subject.getXsize(), subject.getZsize());
-    return new Site(chunk, box, viewpoint(level, subject, size * 0.5 + 8, 6 + size * 0.2, true));
+    return viewpoint(level, subject, size * 0.5 + 8, 6 + size * 0.2, true);
   }
 
   /**
@@ -103,7 +123,7 @@ public final class Sites {
     var state = level.getChunkSource().getGeneratorState();
     StructurePlacement placement = placement(level, id);
     List<ChunkPos> found = new ArrayList<>();
-    for (int ring = 0; ring < SEARCH_CHUNKS && found.size() < MAX_SITES; ring++) {
+    for (int ring = 0; ring < SEARCH_CHUNKS && found.size() < MAX_CANDIDATES; ring++) {
       for (int dx = -ring; dx <= ring; dx++) {
         int step = Math.abs(dx) == ring ? 1 : Math.max(1, 2 * ring);
         for (int dz = -ring; dz <= ring; dz += step) {
@@ -183,7 +203,7 @@ public final class Sites {
   public static View viewpoint(
       ServerLevel level, AABB subject, double distance, double height, boolean outdoors) {
     Vec3 centre = subject.getCenter();
-    View best = new View(centre.add(0, height, distance), 0);
+    View best = new View(centre.add(0, height, distance), centre, 0);
     for (double scale : new double[] {1.0, 1.25, 0.8}) {
       for (int step = 0; step < 24; step++) {
         double angle = Math.toRadians(step * 15.0);
@@ -197,15 +217,45 @@ public final class Sites {
         if (!open(level, eye, outdoors ? 1 : 0)) continue;
         double share = share(level, eye, subject);
         if (outdoors) share *= foreground(level, eye, centre, 0.6);
-        if (share > best.share) best = new View(eye, share);
+        if (share > best.share) best = new View(eye, centre, share);
       }
       if (best.share >= CLEAR_VIEW) break;
     }
     return best;
   }
 
+  /**
+   * The best scoring camera position on rings around a subject, a height above the ground there,
+   * that looks east or west so the sky behind has the low sun in it.
+   */
+  public static View lowSun(
+      ServerLevel level,
+      Vec3 subject,
+      double[] distances,
+      double[] heights,
+      DoublePredicate looking,
+      ToDoubleFunction<Vec3> score) {
+    View best = new View(subject.add(distances[0], heights[0], 0), subject, 0);
+    for (double distance : distances) {
+      for (int angle = 0; angle < 360; angle += 5) {
+        double x = Math.cos(Math.toRadians(angle));
+        if (Math.abs(x) < 0.75 || !looking.test(-x)) continue;
+        double z = Math.sin(Math.toRadians(angle));
+        Vec3 spot = subject.add(x * distance, 0, z * distance);
+        int ground = CaptureKit.surface(level, (int) Math.floor(spot.x), (int) Math.floor(spot.z));
+        for (double height : heights) {
+          Vec3 eye = new Vec3(spot.x, ground + height, spot.z);
+          if (!open(level, eye, 1)) continue;
+          double value = score.applyAsDouble(eye);
+          if (value > best.share) best = new View(eye, subject, value);
+        }
+      }
+    }
+    return best;
+  }
+
   /** The share of points across the subject with nothing in front of the subject itself. */
-  private static double share(ServerLevel level, Vec3 eye, AABB subject) {
+  public static double share(ServerLevel level, Vec3 eye, AABB subject) {
     AABB near = subject.inflate(0.6);
     int seen = 0;
     int points = 0;
@@ -227,7 +277,7 @@ public final class Sites {
   }
 
   /** The share of the frame with nothing nearer than a fraction of the distance to the subject. */
-  private static double foreground(ServerLevel level, Vec3 eye, Vec3 subject, double fraction) {
+  public static double foreground(ServerLevel level, Vec3 eye, Vec3 subject, double fraction) {
     Vec3 line = subject.subtract(eye);
     double reach = line.length() * fraction;
     float yaw = (float) Math.toDegrees(Math.atan2(-line.x, line.z));
@@ -266,7 +316,7 @@ public final class Sites {
     for (int x = box.minX() + 1; x < box.maxX(); x++) {
       for (int z = box.minZ() + 1; z < box.maxZ(); z++) {
         BlockPos pos = new BlockPos(x, CaptureKit.surface(level, x, z), z);
-        if (pos.getY() > box.minY() + 2 || !roomy(level, pos)) continue;
+        if (pos.getY() > creature.getBlockY() + 1 || !roomy(level, pos)) continue;
         Vec3 at = Vec3.atBottomCenterOf(pos);
         Vec3 middle = at.add(0, 1, 0);
         Vec3 houses = new Vec3(centre.x - at.x, 0, centre.z - at.z);
@@ -345,6 +395,30 @@ public final class Sites {
           bestHouses = houses;
           best = stage;
         }
+      }
+    }
+    return Optional.ofNullable(best);
+  }
+
+  /**
+   * Level ground in a village, room for a crowd behind it, seen from the east so the camera looks
+   * into the sunset with open sky over the scene.
+   */
+  public static Optional<Stage> sunsetGround(ServerLevel level, BoundingBox box) {
+    Stage best = null;
+    int bestSky = 0;
+    for (BlockPos pos : ground(level, box)) {
+      Stage stage = new Stage(pos, Direction.EAST);
+      if (!clearFront(level, stage, 2, -6, 4)) continue;
+      Vec3 eye = stage.at(0, 1.6, 4);
+      int sky = 0;
+      for (int right = -24; right <= 24; right += 4) {
+        if (clip(level, eye, stage.at(right, 14, -48)).getType() == HitResult.Type.MISS) sky++;
+      }
+      if (sky > bestSky) {
+        bestSky = sky;
+        best = stage;
+        if (sky == 13) break;
       }
     }
     return Optional.ofNullable(best);

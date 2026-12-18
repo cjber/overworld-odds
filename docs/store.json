@@ -31,10 +31,20 @@
   "body": "docs/store.md",
   "gallery": [
     {
+      "file": "docs/screenshots/mythic-villages-japanese-village.png",
+      "title": "Mythic Villages",
+      "description": "A Japanese village in a cherry grove at sunset, with its people out in the street before the shrine.",
+      "featured": true
+    },
+    {
+      "file": "docs/screenshots/mythic-villages-japanese-street.png",
+      "title": "A Japanese village street",
+      "description": "A lantern-lit lane between a pagoda and the market hall."
+    },
+    {
       "file": "docs/screenshots/ghosts-phases-blocks.png",
       "title": "Ghosts",
-      "description": "A playful ghost drifts through a village wall.",
-      "featured": true
+      "description": "A playful ghost halfway through a village wall at night."
     },
     {
       "file": "docs/screenshots/ghosts-friend-warns.png",
@@ -42,9 +52,9 @@
       "description": "A befriended ghost makes a zombie behind a wall glow."
     },
     {
-      "file": "docs/screenshots/zombie-golems-golem.png",
+      "file": "docs/screenshots/zombie-golems-raid.png",
       "title": "Zombie Golems",
-      "description": "A zombie golem and the zombie villagers that raised it."
+      "description": "A zombie golem leads a pack of zombies into a village at sunset."
     },
     {
       "file": "docs/screenshots/zombie-golems-curing.png",
@@ -57,14 +67,9 @@
       "description": "The Minotaur guards a Hellenic village. Its health shows at the top of the screen."
     },
     {
-      "file": "docs/screenshots/mythic-villages-japanese-village.png",
-      "title": "A Japanese village",
-      "description": "One of four village styles, in a cherry grove."
-    },
-    {
       "file": "docs/screenshots/holdfasts-plains-fort.png",
       "title": "Holdfasts",
-      "description": "A small walled fort on the plains."
+      "description": "A small walled fort on the plains at sunrise."
     },
     {
       "file": "docs/screenshots/regional-resources-iron-cluster.png",

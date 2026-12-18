@@ -9,7 +9,7 @@ Overworld Odds is one Fabric mod for Minecraft Java Edition 1.21.1 that adds six
 
 Download it from [GitHub Releases](https://github.com/cjber/overworld-odds/releases).
 
-![A playful ghost drifting out of the wall of a village house, with hearts above its head](docs/screenshots/ghosts-phases-blocks.png)
+![A Japanese village in a cherry grove at sunset, pagodas against the sky and villagers in the street before the shrine](docs/screenshots/mythic-villages-japanese-village.png)
 
 ## Install
 
@@ -28,6 +28,10 @@ Install it on the server and on every client. The mod adds mobs, items and block
 ## Ghosts
 
 A floating ghost that drifts through walls, floors and doors, and plays harmless pranks that change with its mood.
+
+![A playful ghost halfway through the wall of a village house at night, lit by a lantern beside it](docs/screenshots/ghosts-phases-blocks.png)
+
+A playful ghost halfway through the wall of a village house at night.
 
 ![A friendly ghost beside a village house, with the outline of a zombie glowing through the wall](docs/screenshots/ghosts-friend-warns.png)
 
@@ -89,6 +93,10 @@ Data pack tags: block tags `overworldodds:ghosts/openables`, `levers`, `bells`, 
 
 Zombie villagers that gather in a group can raise a Zombie Golem: a slow, tough, hostile cousin of the Iron Golem. It attacks villagers, players and Iron Golems.
 
+![A zombie golem leading a pack of zombies into a village at sunset](docs/screenshots/zombie-golems-raid.png)
+
+A zombie golem leading a pack of zombies into a village at sunset.
+
 ![A zombie golem at dusk, with zombie villagers from the village around it](docs/screenshots/zombie-golems-golem.png)
 
 A zombie golem at dusk, with zombie villagers from the village around it.
@@ -146,33 +154,37 @@ Data pack tags: entity type tags `overworldodds:zombie_golems/golem_raisers`, `g
 
 Four new villages: Hellenic, Norse, Egyptian and Japanese. Each has its own buildings, merchants who trade in its own coin, and a guardian from its myths. They add to vanilla villages and replace none.
 
-![A Hellenic village](docs/screenshots/mythic-villages-hellenic-village.png)
+![A Hellenic village at sunset, its temple and street with villagers out](docs/screenshots/mythic-villages-hellenic-village.png)
 
-A Hellenic village.
+A Hellenic village at sunset, its temple and street with villagers out.
 
 ![The Minotaur guarding a Hellenic village, with its health bar at the top of the screen](docs/screenshots/mythic-villages-hellenic-guardian.png)
 
 The Minotaur guarding a Hellenic village, with its health bar at the top of the screen.
 
-![A Norse village](docs/screenshots/mythic-villages-norse-village.png)
+![A Norse village in the taiga at sunrise, its street with villagers out](docs/screenshots/mythic-villages-norse-village.png)
 
-A Norse village.
+A Norse village in the taiga at sunrise, its street with villagers out.
 
 ![Fenrir guarding a Norse village](docs/screenshots/mythic-villages-norse-guardian.png)
 
 Fenrir guarding a Norse village.
 
-![An Egyptian village](docs/screenshots/mythic-villages-egyptian-village.png)
+![An Egyptian village in the desert at sunrise, its street with villagers out](docs/screenshots/mythic-villages-egyptian-village.png)
 
-An Egyptian village.
+An Egyptian village in the desert at sunrise, its street with villagers out.
 
 ![The Sphinx guarding an Egyptian village](docs/screenshots/mythic-villages-egyptian-guardian.png)
 
 The Sphinx guarding an Egyptian village.
 
-![A Japanese village](docs/screenshots/mythic-villages-japanese-village.png)
+![A Japanese village in a cherry grove at sunset, seen from above the shrine](docs/screenshots/mythic-villages-japanese-village.png)
 
-A Japanese village.
+A Japanese village in a cherry grove at sunset, seen from above the shrine.
+
+![A lantern-lit lane in a Japanese village at sunrise, a pagoda on one side and a thatched market hall on the other](docs/screenshots/mythic-villages-japanese-street.png)
+
+A lantern-lit lane in a Japanese village at sunrise, between a pagoda and the market hall.
 
 ![The Kitsune guarding a Japanese village](docs/screenshots/mythic-villages-japanese-guardian.png)
 
@@ -209,9 +221,9 @@ Config section `mythic_villages`:
 
 Small walled forts built from vanilla blocks: stone brick forts in windswept hills, windswept forests and meadows, and cobblestone forts on plains, sunflower plains and savanna.
 
-![A cobblestone holdfast on open plains](docs/screenshots/holdfasts-plains-fort.png)
+![A cobblestone holdfast on open plains against the sunrise](docs/screenshots/holdfasts-plains-fort.png)
 
-A cobblestone holdfast on open plains.
+A cobblestone holdfast on open plains against the sunrise.
 
 ![A stone brick holdfast in the hills](docs/screenshots/holdfasts-hill-fort.png)
 

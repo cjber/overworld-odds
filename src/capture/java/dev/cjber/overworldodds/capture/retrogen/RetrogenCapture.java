@@ -148,8 +148,8 @@ public final class RetrogenCapture implements Capture {
           level.registryAccess().registryOrThrow(Registries.STRUCTURE).get(OUTPOST);
       StructureStart start = level.getChunk(outpost.x, outpost.z).getStartForStructure(structure);
       if (start == null) throw new IllegalStateException("the outpost was not placed");
-      Sites.Site site = Sites.site(level, outpost, start);
-      CaptureKit.look(server, site.view().eye(), site.centre());
+      Sites.View view = Sites.whole(level, start);
+      CaptureKit.look(server, view.eye(), view.at());
     });
   }
 }

@@ -35,9 +35,11 @@ for feature in "$@"; do
   rm -f run/screenshots/"${prefix}"-*.png
   # Defaults for every setting, with the captured feature on even when it defaults to off.
   printf '{"%s": {"enabled": true}}' "$feature" > run/config/overworldodds.json
+  # Xvfb starts from a random display at :400 or above: plain -a races other sessions for :99,
+  # and -d can hand back the desktop's own display.
   setsid env OVERWORLDODDS_CAPTURE="$feature" LIBGL_ALWAYS_SOFTWARE=1 SDL_AUDIODRIVER=dummy ALSOFT_DRIVERS=null \
     timeout --signal=TERM --kill-after=15s 1500s \
-    xvfb-run -a -s "-screen 0 1600x900x24" nice ./gradlew --no-daemon runCaptureClient --console=plain \
+    xvfb-run -a -n "$((400 + RANDOM % 400))" -s "-screen 0 1600x900x24" nice ./gradlew --no-daemon runCaptureClient --console=plain \
     > "run/capture-${feature}.log" 2>&1 &
   pid=$!
   if ! wait "$pid"; then

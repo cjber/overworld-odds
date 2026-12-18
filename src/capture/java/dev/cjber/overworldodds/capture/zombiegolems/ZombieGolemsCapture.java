@@ -38,6 +38,8 @@ public final class ZombieGolemsCapture implements Capture {
   private static final int NOON = 6000;
 
   private Stage stage;
+  private Stage sunset;
+  private Stage home;
 
   @Override
   public List<Step> steps() {
@@ -45,6 +47,7 @@ public final class ZombieGolemsCapture implements Capture {
         Step.run("village", this::findVillage, 400),
         Step.shot(
             "zombie-golems-golem.png", client -> scene(client, DUSK, this::golemAndVillagers), 40),
+        Step.shot("zombie-golems-raid.png", this::raid, 40),
         Step.run("rising-scene", client -> scene(client, DUSK, this::rising), 40),
         Step.shot("zombie-golems-rising.png", this::raiseGolem, 5),
         Step.run("curing-scene", client -> scene(client, NOON, this::weakened), 20),
@@ -70,6 +73,8 @@ public final class ZombieGolemsCapture implements Capture {
               ResourceLocation.withDefaultNamespace("village_plains"),
               List.of(Biomes.PLAINS));
       stage = Sites.openGround(level, village.box()).orElseThrow();
+      home = stage;
+      sunset = Sites.sunsetGround(level, village.box()).orElseThrow();
       CaptureKit.calm(server, NOON);
       frame(server);
     });
@@ -103,7 +108,13 @@ public final class ZombieGolemsCapture implements Capture {
 
   /** An entity that stands still at a point of the stage, turned from the camera by degrees. */
   private String summon(String entity, double right, double towards, double turn, String nbt) {
-    Vec3 at = stage.at(right, 0, towards);
+    Vec3 spot = stage.at(right, 0, towards);
+    int ground =
+        CaptureKit.surface(
+            Minecraft.getInstance().getSingleplayerServer().overworld(),
+            (int) Math.floor(spot.x),
+            (int) Math.floor(spot.z));
+    Vec3 at = new Vec3(spot.x, Math.abs(ground - spot.y) <= 2 ? ground : spot.y, spot.z);
     return String.format(
         Locale.ROOT,
         "summon %s %.2f %.2f %.2f {NoAI:1b,Invulnerable:1b,PersistenceRequired:1b,Silent:1b,"
@@ -129,6 +140,29 @@ public final class ZombieGolemsCapture implements Capture {
         new double[][] {
           {-2.15, 0.45, -28.0}, {-1.45, -1.2, 12.0}, {1.45, -1.2, -12.0}, {2.15, 0.45, 28.0}
         });
+  }
+
+  /** A zombie golem leading a crowd of the undead through the village at sunset. */
+  private void raid(Minecraft client) {
+    stage = sunset;
+    scene(
+        client,
+        12650,
+        commands -> {
+          commands.add(summon("overworldodds:zombie_golem", 0, 0, -8, ""));
+          double[][] crowd = {
+            {-2.6, -0.8, 14}, {2.4, -1.4, -10}, {-1.5, -2.8, 4}, {1.2, -3.6, -6}, {3.9, -3.4, -16},
+            {-4.2, -3.0, 20}, {-3.0, -5.2, 10}, {0.1, -5.6, 0}, {3.0, -6.0, -8}, {5.2, -6.4, -14}
+          };
+          for (int i = 0; i < crowd.length; i++) {
+            String kind = i % 3 == 1 ? "minecraft:zombie" : "minecraft:zombie_villager";
+            commands.add(summon(kind, crowd[i][0], crowd[i][1], crowd[i][2], ""));
+          }
+        });
+    IntegratedServer server = client.getSingleplayerServer();
+    server.executeBlocking(
+        () -> stage.look(server, new Vec3(2.2, 1.2, 3.4), new Vec3(-0.77, 1.7, -3)));
+    stage = home;
   }
 
   /** The villagers stand ready; the golem itself is raised when the shot is taken. */
