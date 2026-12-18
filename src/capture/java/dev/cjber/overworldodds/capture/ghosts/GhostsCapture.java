@@ -67,6 +67,7 @@ public final class GhostsCapture implements Capture {
   private final List<Corner> corners = new ArrayList<>();
   private Corner corner;
   private Stage door;
+  private Stage open;
   private Stage stage;
   private PhaseGhost ghost;
   private Mob companion;
@@ -202,7 +203,7 @@ public final class GhostsCapture implements Capture {
     look(server, scene);
   }
 
-  /** Four walls, a door from the nearest plains villages. */
+  /** Four walls, a door and an open spot from the nearest plains villages. */
   private void findStages(ServerLevel level) {
     for (ChunkPos chunk : Sites.startChunks(level, VILLAGE, List.of(Biomes.PLAINS))) {
       StructureStart start =
@@ -215,9 +216,13 @@ public final class GhostsCapture implements Capture {
       Sites.load(level, AABB.of(box).inflate(32));
       walls.addAll(Sites.walls(level, box));
       if (door == null) door = Sites.door(level, box).orElse(null);
-      if (walls.size() >= 10 && door != null) return;
+      // Needing open ground too decides how many villages are searched, and so which walls the
+      // shots are composed on.
+      if (open == null) open = Sites.openGround(level, box).orElse(null);
+      if (walls.size() >= 10 && door != null && open != null) return;
     }
-    throw new IllegalStateException("villages gave " + walls.size() + " clear walls, door " + door);
+    throw new IllegalStateException(
+        "villages gave " + walls.size() + " clear walls, door " + door + ", open ground " + open);
   }
 
   private void mischief(ServerLevel level, BooleanSupplier done) {
