@@ -1,5 +1,6 @@
 package dev.cjber.overworldodds.regionalresources;
 
+import dev.cjber.overworldodds.compat.Compat;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 import dev.cjber.overworldodds.Feature;
@@ -41,7 +42,8 @@ public final class RegionalResourcesFeature extends Feature<Settings> {
   public static final Identifier PROSPECTORS_COMPASS_ID =
       OverworldOdds.id("prospectors_compass");
   public static final Item PROSPECTORS_COMPASS =
-      new ProspectorsCompassItem(new Item.Properties().stacksTo(1));
+      new ProspectorsCompassItem(
+          Compat.itemProperties(new Item.Properties().stacksTo(1), PROSPECTORS_COMPASS_ID));
 
   private RegionalResourcesFeature() {
     super(ID, false);

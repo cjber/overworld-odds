@@ -28,13 +28,20 @@ public final class ModItems {
         Platform.get()
             .registerItem(
                 OverworldOdds.id("infected_core"),
-                new InfectedCoreItem(new Item.Properties().stacksTo(16)));
+                new InfectedCoreItem(
+                    Compat.itemProperties(
+                        new Item.Properties().stacksTo(16), OverworldOdds.id("infected_core"))));
     ZOMBIE_GOLEM_SPAWN_EGG =
         Platform.get()
             .registerItem(
                 OverworldOdds.id("zombie_golem_spawn_egg"),
 //? if >=1.21.11 {
-                new SpawnEggItem(Compat.spawnEgg(new Item.Properties(), ModEntities.ZOMBIE_GOLEM)));
+                new SpawnEggItem(
+                    Compat.spawnEgg(
+                        Compat.itemProperties(
+                            new Item.Properties(),
+                            OverworldOdds.id("zombie_golem_spawn_egg")),
+                        ModEntities.ZOMBIE_GOLEM)));
 //?} else {
 /*                new SpawnEggItem(ModEntities.ZOMBIE_GOLEM, 0x4F7A3A, 0x1B2E1A, new Item.Properties()));
 *///?}

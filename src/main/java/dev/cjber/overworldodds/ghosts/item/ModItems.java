@@ -26,7 +26,11 @@ public final class ModItems {
             .registerItem(
                 OverworldOdds.id("ghost_spawn_egg"),
 //? if >=1.21.11 {
-                new SpawnEggItem(Compat.spawnEgg(new Item.Properties(), ModEntities.GHOST)));
+                new SpawnEggItem(
+                    Compat.spawnEgg(
+                        Compat.itemProperties(
+                            new Item.Properties(), OverworldOdds.id("ghost_spawn_egg")),
+                        ModEntities.GHOST)));
 //?} else {
 /*                new SpawnEggItem(ModEntities.GHOST, 0xE6F2FF, 0x7C9CC9, new Item.Properties()));
 *///?}

@@ -31,12 +31,8 @@
     " C "
   ],
   "key": {
-    "C": {
-      "item": "minecraft:copper_ingot"
-    },
-    "K": {
-      "item": "minecraft:compass"
-    }
+    "C": "minecraft:copper_ingot",
+    "K": "minecraft:compass"
   },
   "result": {
     "id": "overworldodds:prospectors_compass",

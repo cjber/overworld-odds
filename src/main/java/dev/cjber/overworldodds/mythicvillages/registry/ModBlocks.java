@@ -1,5 +1,6 @@
 package dev.cjber.overworldodds.mythicvillages.registry;
 
+import dev.cjber.overworldodds.compat.Compat;
 import dev.cjber.overworldodds.OverworldOdds;
 import dev.cjber.overworldodds.mythicvillages.culture.Culture;
 import dev.cjber.overworldodds.platform.Platform;
@@ -23,7 +24,10 @@ public final class ModBlocks {
           Platform.get()
               .registerBlock(
                   OverworldOdds.id(culture.stallId()),
-                  new Block(BlockBehaviour.Properties.of().strength(2.5f).sound(SoundType.WOOD)));
+                  new Block(
+                      Compat.blockProperties(
+                          BlockBehaviour.Properties.of().strength(2.5f).sound(SoundType.WOOD),
+                          OverworldOdds.id(culture.stallId()))));
       STALLS.put(culture, block);
     }
   }

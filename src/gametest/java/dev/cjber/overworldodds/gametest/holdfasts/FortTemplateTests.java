@@ -39,10 +39,18 @@ public final class FortTemplateTests {
   private static final int SIZE = 17;
 
   /**
-   * The gametest framework places a test template one block above the test origin, so template
-   * position (x, y, z) is test position (x, y + 1, z). Every helper below takes template positions.
+   * The gametest framework places a template relative to the test origin; older versions add one
+   * block of height. Every helper below takes template positions.
    */
-  private static final BlockPos PLACED = new BlockPos(0, 1, 0);
+  private static final BlockPos PLACED;
+
+  static {
+//? if >=1.21.11 {
+    PLACED = BlockPos.ZERO;
+//?} else {
+/*    PLACED = new BlockPos(0, 1, 0);
+*///?}
+  }
 
   private static final int LAST = SIZE - 1;
   private static final int WALL_TOP = 5;

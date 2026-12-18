@@ -6,15 +6,15 @@
   "environment": "*",
   "entrypoints": {
     "fabric-gametest": [
-      "dev.cjber.overworldodds.gametest.fabric.ConfigGameTest"
-      "dev.cjber.overworldodds.gametest.fabric.GhostsGameTest"
-      "dev.cjber.overworldodds.gametest.fabric.FortTemplateTests"
-      "dev.cjber.overworldodds.gametest.fabric.FortWorldgenTests"
-      "dev.cjber.overworldodds.gametest.fabric.MythicVillagesGameTest"
-      "dev.cjber.overworldodds.gametest.fabric.RelicGameTest"
-      "dev.cjber.overworldodds.gametest.fabric.VillageWorldgenTests"
-      "dev.cjber.overworldodds.gametest.fabric.RegionalGameTest"
-      "dev.cjber.overworldodds.gametest.fabric.RetrogenGameTest"
+      "dev.cjber.overworldodds.gametest.fabric.ConfigGameTest",
+      "dev.cjber.overworldodds.gametest.fabric.GhostsGameTest",
+      "dev.cjber.overworldodds.gametest.fabric.FortTemplateTests",
+      "dev.cjber.overworldodds.gametest.fabric.FortWorldgenTests",
+      "dev.cjber.overworldodds.gametest.fabric.MythicVillagesGameTest",
+      "dev.cjber.overworldodds.gametest.fabric.RelicGameTest",
+      "dev.cjber.overworldodds.gametest.fabric.VillageWorldgenTests",
+      "dev.cjber.overworldodds.gametest.fabric.RegionalGameTest",
+      "dev.cjber.overworldodds.gametest.fabric.RetrogenGameTest",
       "dev.cjber.overworldodds.gametest.fabric.ZombieGolemsGameTest"
     ]
   },

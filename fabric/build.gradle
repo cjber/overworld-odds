@@ -104,10 +104,18 @@ loom {
 
 tasks.withType(JavaExec).configureEach {
     if (name == 'runGameTest') {
+        if (rootProject.hasProperty('gametestFilter')) {
+            systemProperty 'fabric-api.gametest.filter', rootProject.property('gametestFilter')
+        }
         doFirst {
-            def eula = layout.buildDirectory.file('run/gametest/eula.txt').get().asFile
+            def runDir = layout.buildDirectory.dir('run/gametest').get().asFile
+            def eula = new File(runDir, 'eula.txt')
             eula.parentFile.mkdirs()
             eula.text = 'eula=true\n'
+            def config = new File(runDir, 'config/overworldodds.json')
+            config.parentFile.mkdirs()
+            config.text = '{"regional_resources": {"enabled": true}}\n'
+            delete new File(runDir, 'world')
         }
     }
 }

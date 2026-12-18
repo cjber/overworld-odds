@@ -40,53 +40,66 @@ public final class ModItems {
     for (Culture culture : Culture.values()) {
       Item currency =
           Platform.get()
-              .registerItem(OverworldOdds.id(culture.currencyItem()), new Item(new Item.Properties()));
+              .registerItem(OverworldOdds.id(culture.currencyItem()), new Item(
+                  Compat.itemProperties(
+                      new Item.Properties(), OverworldOdds.id(culture.currencyItem()))));
       Item weapon =
           Platform.get()
               .registerItem(
                   OverworldOdds.id(culture.weaponItem()),
 //? if >=26.4.1 {
 /*              culture == Culture.NORSE
-                  ? new Item(new Item.Properties().axe(ToolMaterial.IRON, 5.0f, -3.0f))
-                  : new Item(new Item.Properties().sword(ToolMaterial.IRON, 3.0f, -2.4f)));
+                  ? new Item(Compat.itemProperties(new Item.Properties(), OverworldOdds.id(culture.weaponItem())).axe(ToolMaterial.IRON, 5.0f, -3.0f))
+                  : new Item(Compat.itemProperties(new Item.Properties(), OverworldOdds.id(culture.weaponItem())).sword(ToolMaterial.IRON, 3.0f, -2.4f)));
 *///?} else if >=1.21.11 {
               culture == Culture.NORSE
-                  ? new AxeItem(ToolMaterial.IRON, 5.0f, -3.0f, new Item.Properties())
-                  : new Item(new Item.Properties().sword(ToolMaterial.IRON, 3.0f, -2.4f)));
+                  ? new AxeItem(ToolMaterial.IRON, 5.0f, -3.0f, Compat.itemProperties(new Item.Properties(), OverworldOdds.id(culture.weaponItem())))
+                  : new Item(Compat.itemProperties(new Item.Properties(), OverworldOdds.id(culture.weaponItem())).sword(ToolMaterial.IRON, 3.0f, -2.4f)));
 //?} else if >=1.21 {
 /*              culture == Culture.NORSE
                   ? new AxeItem(
                       Tiers.IRON,
-                      new Item.Properties()
+                      Compat.itemProperties(new Item.Properties(), OverworldOdds.id(culture.weaponItem()))
                           .durability(Tiers.IRON.getUses())
                           .attributes(AxeItem.createAttributes(Tiers.IRON, 5.0f, -3.0f)))
                   : new SwordItem(
                       Tiers.IRON,
-                      new Item.Properties()
+                      Compat.itemProperties(new Item.Properties(), OverworldOdds.id(culture.weaponItem()))
                           .durability(Tiers.IRON.getUses())
                           .attributes(SwordItem.createAttributes(Tiers.IRON, 3, -2.4f))));
 *///?} else {
 /*              culture == Culture.NORSE
-                  ? new IronAxe(new Item.Properties())
-                  : new IronSword(new Item.Properties()));
+                  ? new IronAxe(Compat.itemProperties(new Item.Properties(), OverworldOdds.id(culture.weaponItem())))
+                  : new IronSword(Compat.itemProperties(new Item.Properties(), OverworldOdds.id(culture.weaponItem()))));
 *///?}
       Item trophy =
           Platform.get()
               .registerItem(
                   OverworldOdds.id(culture.trophyItem()),
-                  new Item(new Item.Properties().fireResistant()));
+                  new Item(
+                  Compat.itemProperties(
+                      new Item.Properties().fireResistant(),
+                      OverworldOdds.id(culture.trophyItem()))));
       Item relic =
           Platform.get()
               .registerItem(
                   OverworldOdds.id(culture.relicItem()),
-                  new RelicItem(culture, new Item.Properties().durability(32).fireResistant()));
+                  new RelicItem(
+                  culture,
+                  Compat.itemProperties(
+                      new Item.Properties().durability(32).fireResistant(),
+                      OverworldOdds.id(culture.relicItem()))));
       SpawnEggItem spawnEgg =
           Platform.get()
               .registerItem(
                   OverworldOdds.id(culture.creatureId() + "_spawn_egg"),
 //? if >=1.21.11 {
                   new SpawnEggItem(
-                      Compat.spawnEgg(new Item.Properties(), ModEntities.creature(culture))));
+                      Compat.spawnEgg(
+                          Compat.itemProperties(
+                              new Item.Properties(),
+                              OverworldOdds.id(culture.creatureId() + "_spawn_egg")),
+                          ModEntities.creature(culture))));
 //?} else {
 /*                  new SpawnEggItem(
                       ModEntities.creature(culture),
@@ -97,7 +110,10 @@ public final class ModItems {
       Platform.get()
           .registerItem(
               OverworldOdds.id(culture.stallId()),
-              new BlockItem(ModBlocks.stall(culture), new Item.Properties()));
+              new BlockItem(
+                  ModBlocks.stall(culture),
+                  Compat.itemProperties(
+                      new Item.Properties(), OverworldOdds.id(culture.stallId()))));
       ITEMS.put(culture, new CultureItems(currency, weapon, trophy, relic, spawnEgg));
     }
 

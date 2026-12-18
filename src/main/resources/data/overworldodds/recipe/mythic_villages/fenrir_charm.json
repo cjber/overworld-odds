@@ -31,15 +31,9 @@
     " G "
   ],
   "key": {
-    "C": {
-      "item": "overworldodds:silver_arm_ring"
-    },
-    "T": {
-      "item": "overworldodds:fenrir_fang"
-    },
-    "G": {
-      "item": "minecraft:gold_ingot"
-    }
+    "C": "overworldodds:silver_arm_ring",
+    "T": "overworldodds:fenrir_fang",
+    "G": "minecraft:gold_ingot"
   },
   "result": {
     "count": 1,

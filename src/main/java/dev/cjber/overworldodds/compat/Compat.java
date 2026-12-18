@@ -9,6 +9,10 @@ import net.minecraft.network.chat.HoverEvent;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.entity.LivingEntity;
@@ -270,5 +274,22 @@ public final class Compat {
 *///?} else {
     target.knockback(strength, xRatio, zRatio);
 //?}
+  }
+
+  public static Item.Properties itemProperties(Item.Properties properties, Identifier id) {
+//? if >=1.21.11 {
+    return properties.setId(ResourceKey.create(Registries.ITEM, id));
+//?} else {
+/*    return properties;
+*///?}
+  }
+
+  public static BlockBehaviour.Properties blockProperties(
+      BlockBehaviour.Properties properties, Identifier id) {
+//? if >=1.21.11 {
+    return properties.setId(ResourceKey.create(Registries.BLOCK, id));
+//?} else {
+/*    return properties;
+*///?}
   }
 }

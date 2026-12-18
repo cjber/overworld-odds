@@ -31,15 +31,9 @@
     " G "
   ],
   "key": {
-    "C": {
-      "item": "overworldodds:scarab_talisman"
-    },
-    "T": {
-      "item": "overworldodds:sphinx_riddle_stone"
-    },
-    "G": {
-      "item": "minecraft:gold_ingot"
-    }
+    "C": "overworldodds:scarab_talisman",
+    "T": "overworldodds:sphinx_riddle_stone",
+    "G": "minecraft:gold_ingot"
   },
   "result": {
     "count": 1,

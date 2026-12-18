@@ -31,12 +31,8 @@
     "S  "
   ],
   "key": {
-    "I": {
-      "item": "minecraft:iron_ingot"
-    },
-    "S": {
-      "item": "minecraft:stick"
-    }
+    "I": "minecraft:iron_ingot",
+    "S": "minecraft:stick"
   },
   "result": {
     "count": 1,

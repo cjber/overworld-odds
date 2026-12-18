@@ -31,15 +31,9 @@
     " G "
   ],
   "key": {
-    "C": {
-      "item": "overworldodds:koban"
-    },
-    "T": {
-      "item": "overworldodds:kitsune_tail"
-    },
-    "G": {
-      "item": "minecraft:gold_ingot"
-    }
+    "C": "overworldodds:koban",
+    "T": "overworldodds:kitsune_tail",
+    "G": "minecraft:gold_ingot"
   },
   "result": {
     "count": 1,
