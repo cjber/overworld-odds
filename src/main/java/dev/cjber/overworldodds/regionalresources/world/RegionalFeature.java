@@ -247,7 +247,7 @@ public final class RegionalFeature extends Feature<NoneFeatureConfiguration> {
         }
         BlockPos below = pos.below();
         BlockState ground = level.getBlockState(below);
-        if (!ground.is(BlockTags.DIRT)) {
+        if (!Compat.isSoil(ground)) {
           continue;
         }
         BlockState target = agedCrop;

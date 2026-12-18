@@ -1,7 +1,6 @@
 package dev.cjber.overworldodds.retrogen;
 
 import com.mojang.brigadier.CommandDispatcher;
-import com.mojang.brigadier.arguments.IntegerArgumentType;
 import com.mojang.brigadier.builder.ArgumentBuilder;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import com.mojang.brigadier.context.CommandContext;
@@ -47,17 +46,17 @@ final class RetrogenCommand {
         Commands.literal("odds")
             .then(
                 Commands.literal("retrogen")
-                    .requires(source -> feature.enabled() && Compat.hasPermission(source, 2))
+                    .requires(Compat.commandRequirement(2, feature::enabled))
                     .executes(this::showHelp)
                     .then(
                         Commands.literal("list")
                             .executes(context -> list(context, 1))
                             .then(
-                                Commands.argument("page", IntegerArgumentType.integer(1))
+                                Commands.argument("page", Compat.integerArgument(1))
                                     .executes(context ->
                                         list(
                                             context,
-                                            IntegerArgumentType.getInteger(context, "page")))))
+                                            Compat.getIntegerArgument(context, "page")))))
                     .then(Commands.literal("status").executes(this::status))
                     .then(placement("run", false))
                     .then(placement("preview", true))));
@@ -85,12 +84,12 @@ final class RetrogenCommand {
     return node.executes(
             context -> run(context, target.of(context), feature.config().defaultRadius(), preview))
         .then(
-            Commands.argument("radius", IntegerArgumentType.integer(0, Settings.MAX_RADIUS))
+            Commands.argument("radius", Compat.integerArgument(0, Settings.MAX_RADIUS))
                 .executes(context ->
                     run(
                         context,
                         target.of(context),
-                        IntegerArgumentType.getInteger(context, "radius"),
+                        Compat.getIntegerArgument(context, "radius"),
                         preview)));
   }
 

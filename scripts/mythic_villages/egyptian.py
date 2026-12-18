@@ -640,7 +640,7 @@ def farm_plot():
     p.fill(10, 1, 3, 10, 3, 3, "acacia_log")
     p.fill(10, 4, 2, 10, 4, 6, "acacia_log[axis=z]")
     p.fill(10, 2, 2, 10, 3, 2, "mud_bricks")
-    p.fill(10, 2, 6, 10, 3, 6, "chain")
+    p.fill(10, 2, 6, 10, 3, 6, "iron_chain")
     p.set(10, 1, 6, "jungle_trapdoor[half=top]")
     for x, z in ((0, 1), (12, 1), (0, 10), (12, 10)):
         lamp_post(p, x, 1, z)

@@ -55,8 +55,9 @@ def converted = tasks.register('legacyResources', Sync) {
     }
 }
 
+sourceSets.main.resources.exclude 'data/*/recipe/**'
+sourceSets.main.resources.exclude 'data/*/structure/**/*.nbt'
+
 processResources {
-    exclude 'data/*/recipe/**'
-    exclude 'data/*/structure/**/*.nbt'
     from(converted)
 }

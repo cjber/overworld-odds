@@ -1,0 +1,78 @@
+// Converts the shared 1.21.11 data files to the 26.4.1 registry formats.
+import groovy.json.JsonOutput
+import groovy.json.JsonSlurper
+
+def convertState = { state ->
+    if (state instanceof Map && state.Name) {
+        if (state.Properties) {
+            return [id: state.Name, properties: state.Properties]
+        }
+        return state.Name
+    }
+    return state
+}
+
+def convertAdvancement = { root ->
+    def criteria = root['criteria']
+    if (!(criteria instanceof Map)) return
+    criteria.values().each { criterion ->
+        def conditions = criterion instanceof Map ? criterion['conditions'] : null
+        if (!(conditions instanceof Map)) return
+        def entity = conditions['entity']
+        if (entity instanceof List && entity.size() == 1) {
+            def converted = new LinkedHashMap(entity[0])
+            def condition = converted.remove('condition')
+            if (condition != null) {
+                converted.put('type', condition)
+            }
+            def predicate = converted['predicate']
+            if (predicate instanceof Map && predicate.containsKey('type')) {
+                def type = predicate.remove('type')
+                predicate.put('minecraft:entity_type', type)
+            }
+            conditions['entity'] = converted
+        }
+        if (conditions.containsKey('recipe')) {
+            conditions['recipes'] = conditions.remove('recipe')
+        }
+    }
+}
+
+def converted = tasks.register('resources26', Sync) {
+    from(rootProject.file('src/main/resources')) {
+        include 'data/**/worldgen/processor_list/**/*.json'
+        include 'data/**/advancement/**/*.json'
+    }
+    into layout.buildDirectory.dir('resources-26')
+    doLast {
+        def slurper = new JsonSlurper()
+        destinationDir.eachFileRecurse { f ->
+            if (!f.name.endsWith('.json')) return
+            def json = slurper.parse(f)
+            if (f.path.replace('\\', '/').contains('/advancement/')) {
+                convertAdvancement(json)
+            }
+            def processors = json['processors']
+            if (processors instanceof List) {
+                processors.each { processor ->
+                    def rules = processor['rules']
+                    if (rules instanceof List) {
+                        rules.each { rule ->
+                            if (rule instanceof Map && rule.containsKey('output_state')) {
+                                rule.output_state = convertState(rule.output_state)
+                            }
+                        }
+                    }
+                }
+            }
+            f.text = JsonOutput.prettyPrint(JsonOutput.toJson(json)) + '\n'
+        }
+    }
+}
+
+sourceSets.main.resources.exclude 'data/*/worldgen/processor_list/**'
+sourceSets.main.resources.exclude 'data/*/advancement/**'
+
+processResources {
+    from(converted)
+}

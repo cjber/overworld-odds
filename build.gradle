@@ -49,6 +49,10 @@ if (minecraftVersion == '1.21.1') {
     apply from: rootProject.file('gradle/legacy_recipes.gradle')
 }
 
+if (minecraftVersion == '26.4.1') {
+    apply from: rootProject.file('gradle/resources_26.gradle')
+}
+
 tasks.withType(JavaCompile).configureEach {
     options.release = Integer.parseInt(versionProps.java_version)
     options.compilerArgs += ['-Xlint:all,-classfile,-processing', '-Werror', '-Xmaxerrs', '300']

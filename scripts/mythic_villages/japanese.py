@@ -112,11 +112,11 @@ def centre():
     fox(p, 11, 5, "south")
     fox(p, 15, 5, "south")
     torii(p, cx, 14, 2, 4, "deepslate_tile")
-    p.fill(cx - 1, 3, 14, cx + 1, 3, 14, "chain[axis=x]")
+    p.fill(cx - 1, 3, 14, cx + 1, 3, 14, "iron_chain[axis=x]")
     tree(p, 5, 6, 4)
     tree(p, 21, 11, 4)
-    p.set(21, 3, 10, "chain[axis=z]")
-    p.set(21, 2, 10, "chain[axis=z]")
+    p.set(21, 3, 10, "iron_chain[axis=z]")
+    p.set(21, 2, 10, "iron_chain[axis=z]")
     # Platform, steps and the hall.
     p.fill(3, 0, 16, 23, 0, 27, "stone_bricks")
     p.fill(3, -3, 16, 23, -1, 27, "stone_bricks")
@@ -734,8 +734,8 @@ def market():
     # Strings of paper lanterns on tall poles.
     for x, z in ((6, 4), (10, 4), (3, 14), (4, 10)):
         post(p, x, z, 1, 5, "spruce_fence")
-    p.fill(7, 5, 4, 9, 5, 4, "chain[axis=x]")
-    p.fill(4, 5, 11, 4, 5, 13, "chain[axis=z]")
+    p.fill(7, 5, 4, 9, 5, 4, "iron_chain[axis=x]")
+    p.fill(4, 5, 11, 4, 5, 13, "iron_chain[axis=z]")
     for x in (7, 8, 9):
         p.set(x, 4, 4, "lantern[hanging=true]")
     p.jigsaw(16, 1, 8, "east", "street", "street", pool_id("japanese", "streets"))

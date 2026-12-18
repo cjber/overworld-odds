@@ -1,5 +1,9 @@
 package dev.cjber.overworldodds.compat;
 
+import com.mojang.brigadier.arguments.ArgumentType;
+import com.mojang.brigadier.context.CommandContext;
+import com.mojang.brigadier.suggestion.SuggestionProvider;
+import java.util.function.Supplier;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.DustParticleOptions;
@@ -30,6 +34,14 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
 //? if >=1.21.11 {
 import net.minecraft.server.permissions.Permissions;
+//? if >=26.4.1 {
+/*import com.mojang.serialization.MapCodec;
+import java.util.function.BooleanSupplier;
+import java.util.function.Predicate;
+import net.minecraft.server.permissions.Permission;
+import net.minecraft.server.permissions.PermissionCheck;
+import net.minecraft.server.permissions.PermissionProviderCheck;
+*///?}
 import net.minecraft.world.entity.ConversionParams;
 import net.minecraft.world.entity.EntitySpawnReason;
 //?}
@@ -151,6 +163,110 @@ public final class Compat {
 /*    return target.hurt(source, amount);
 *///?}
   }
+
+  public static boolean isSoil(BlockState state) {
+//? if >=26.4.1 {
+/*    return state.is(BlockTags.DIRT) || state.is(BlockTags.GRASS_BLOCKS);
+*///?} else {
+    return state.is(BlockTags.DIRT);
+//?}
+  }
+
+  public static SuggestionProvider<CommandSourceStack> stringSuggestions(
+      Supplier<Iterable<String>> values) {
+//? if >=26.4.1 {
+/*    return net.minecraft.commands.suggestions.SuggestionProviders.serverOnly(
+        (server, context, builder) -> {
+          for (String value : values.get()) {
+            builder.suggest(value);
+          }
+          return builder.buildFuture();
+        });
+*///?} else {
+    return (context, builder) -> {
+      for (String value : values.get()) {
+        builder.suggest(value);
+      }
+      return builder.buildFuture();
+    };
+//?}
+  }
+
+  public static ArgumentType<String> wordArgument() {
+//? if >=26.4.1 {
+/*    return net.minecraft.commands.arguments.StringArgument.word();
+*///?} else {
+    return com.mojang.brigadier.arguments.StringArgumentType.word();
+//?}
+  }
+
+  public static ArgumentType<Integer> integerArgument(int min) {
+//? if >=26.4.1 {
+/*    return net.minecraft.commands.arguments.IntegerArgument.integer(min);
+*///?} else {
+    return com.mojang.brigadier.arguments.IntegerArgumentType.integer(min);
+//?}
+  }
+
+  public static ArgumentType<Integer> integerArgument(int min, int max) {
+//? if >=26.4.1 {
+/*    return net.minecraft.commands.arguments.IntegerArgument.integer(min, max);
+*///?} else {
+    return com.mojang.brigadier.arguments.IntegerArgumentType.integer(min, max);
+//?}
+  }
+
+  public static String getStringArgument(CommandContext<?> context, String name) {
+//? if >=26.4.1 {
+/*    return net.minecraft.commands.arguments.StringArgument.getString(context, name);
+*///?} else {
+    return com.mojang.brigadier.arguments.StringArgumentType.getString(context, name);
+//?}
+  }
+
+  public static int getIntegerArgument(CommandContext<?> context, String name) {
+//? if >=26.4.1 {
+/*    return net.minecraft.commands.arguments.IntegerArgument.getInteger(context, name);
+*///?} else {
+    return com.mojang.brigadier.arguments.IntegerArgumentType.getInteger(context, name);
+//?}
+  }
+
+  /** A command requirement that checks the feature is on and the caller has {@code level}. */
+  public static Predicate<CommandSourceStack> commandRequirement(
+      int level, BooleanSupplier enabled) {
+//? if >=26.4.1 {
+/*    return new PermissionProviderCheck<CommandSourceStack>(
+        new EnabledPermissionCheck(level, enabled));
+*///?} else {
+    return source -> enabled.getAsBoolean() && hasPermission(source, level);
+//?}
+  }
+
+//? if >=26.4.1 {
+/*  private record EnabledPermissionCheck(int level, BooleanSupplier enabled)
+      implements PermissionCheck {
+    @Override
+    public boolean check(net.minecraft.server.permissions.PermissionSet permissions) {
+      if (!enabled.getAsBoolean()) return false;
+      Permission permission =
+          switch (level) {
+            case 0 -> null;
+            case 1 -> Permissions.COMMANDS_MODERATOR;
+            case 2 -> Permissions.COMMANDS_GAMEMASTER;
+            case 3 -> Permissions.COMMANDS_ADMIN;
+            default -> Permissions.COMMANDS_OWNER;
+          };
+      return permission == null || permissions.hasPermission(permission);
+    }
+
+    @Override
+    @SuppressWarnings("unchecked")
+    public MapCodec<? extends PermissionCheck> codec() {
+      return (MapCodec<? extends PermissionCheck>) (MapCodec<?>) PermissionCheck.AlwaysPass.MAP_CODEC;
+    }
+  }
+*///?}
 
   public static boolean hasPermission(CommandSourceStack source, int level) {
 //? if >=1.21.11 {

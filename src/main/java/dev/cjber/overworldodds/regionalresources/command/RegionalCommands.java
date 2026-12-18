@@ -1,8 +1,6 @@
 package dev.cjber.overworldodds.regionalresources.command;
 
 import com.mojang.brigadier.CommandDispatcher;
-import com.mojang.brigadier.arguments.IntegerArgumentType;
-import com.mojang.brigadier.arguments.StringArgumentType;
 import com.mojang.brigadier.context.CommandContext;
 import dev.cjber.overworldodds.compat.Compat;
 import dev.cjber.overworldodds.regionalresources.RegionalResourcesFeature;
@@ -32,23 +30,23 @@ public final class RegionalCommands {
         Commands.literal("odds")
             .then(
                 Commands.literal("regional_resources")
-                    .requires(source -> RegionalResourcesFeature.INSTANCE.enabled())
+                    .requires(Compat.commandRequirement(0, RegionalResourcesFeature.INSTANCE::enabled))
                     .then(
                         Commands.literal("reload")
-                            .requires(source -> Compat.hasPermission(source, 2))
+                            .requires(Compat.commandRequirement(2, () -> true))
                             .executes(context -> reload(context)))
                     .then(Commands.literal("info").executes(context -> info(context)))
                     .then(
                         Commands.literal("find")
                             .then(
-                                Commands.argument("resource", StringArgumentType.word())
-                                    .suggests((context, builder) -> {
-                                      for (ResourceConfig resource :
-                                          RegionalResourcesFeature.INSTANCE.config().resources) {
-                                        builder.suggest(resource.id);
-                                      }
-                                      return builder.buildFuture();
-                                    })
+                                Commands.argument("resource", Compat.wordArgument())
+                                    .suggests(
+                                        Compat.stringSuggestions(
+                                            () ->
+                                                RegionalResourcesFeature.INSTANCE
+                                                    .config().resources.stream()
+                                                    .map(resource -> resource.id)
+                                                    .toList()))
                                     .executes(context ->
                                         find(
                                             context,
@@ -57,11 +55,11 @@ public final class RegionalCommands {
                                                 RegionalResourcesFeature.INSTANCE.config()
                                                     .maxFindRadius)))
                                     .then(
-                                        Commands.argument("radius", IntegerArgumentType.integer(1))
+                                        Commands.argument("radius", Compat.integerArgument(1))
                                             .executes(context ->
                                                 find(
                                                     context,
-                                                    IntegerArgumentType.getInteger(
+                                                    Compat.getIntegerArgument(
                                                         context, "radius"))))))));
   }
 
@@ -133,7 +131,7 @@ public final class RegionalCommands {
 
   private static int find(CommandContext<CommandSourceStack> context, int radius) {
     CommandSourceStack source = context.getSource();
-    String resourceId = StringArgumentType.getString(context, "resource");
+    String resourceId = Compat.getStringArgument(context, "resource");
     Settings config = RegionalResourcesFeature.INSTANCE.config();
     ResourceConfig chosen = null;
     for (ResourceConfig resource : config.resources) {

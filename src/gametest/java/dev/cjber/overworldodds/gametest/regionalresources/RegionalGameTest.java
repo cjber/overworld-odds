@@ -443,7 +443,7 @@ public final class RegionalGameTest {
     require(found != null, "pumpkin patch is present");
     BlockState ground = level.getBlockState(found.below());
     require(
-        ground.is(BlockTags.DIRT) || ground.is(Blocks.FARMLAND),
+        Compat.isSoil(ground) || ground.is(Blocks.FARMLAND),
         "pumpkins sit on dirt or farmland");
   }
 
@@ -552,7 +552,7 @@ public final class RegionalGameTest {
         state.getValue(SweetBerryBushBlock.AGE) == 3, "sweet berry bushes are placed fully grown");
     BlockState ground = level.getBlockState(found.below());
     require(
-        ground.is(BlockTags.DIRT) || ground.is(Blocks.FARMLAND),
+        Compat.isSoil(ground) || ground.is(Blocks.FARMLAND),
         "sweet berry bushes sit on dirt or farmland");
   }
 
