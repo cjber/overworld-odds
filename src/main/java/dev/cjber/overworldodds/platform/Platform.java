@@ -59,11 +59,11 @@ public interface Platform {
 
   Path configDir();
 
-  <T extends Item> T registerItem(Identifier id, T item);
+  <T extends Item> void registerItem(Identifier id, Supplier<T> item);
 
-  <T extends Block> T registerBlock(Identifier id, T block);
+  <T extends Block> void registerBlock(Identifier id, Supplier<T> block);
 
-  <T extends Entity> EntityType<T> registerEntityType(Identifier id, EntityType<T> type);
+  <T extends Entity> void registerEntityType(Identifier id, Supplier<EntityType<T>> type);
 
 //? if >=26.4.1 {
 /*  void registerStructurePlacement(
@@ -80,14 +80,15 @@ public interface Platform {
   void registerFeature(Identifier id, Feature<?> feature);
 //?}
 
-  void registerPoi(Identifier id, int maxTickets, int validRange, Block... blocks);
+  void registerPoi(Identifier id, int maxTickets, int validRange, Supplier<? extends Block> block);
 
-  VillagerProfession registerProfession(Identifier id, VillagerProfession profession);
+  void registerProfession(Identifier id, VillagerProfession profession);
 
   void registerCreativeTab(Identifier id, Component title, Supplier<ItemStack> icon);
 
   void registerAttributes(
-      EntityType<? extends LivingEntity> type, AttributeSupplier.Builder attributes);
+      Supplier<EntityType<? extends LivingEntity>> type,
+      Supplier<AttributeSupplier.Builder> attributes);
 
   void registerFeatureCondition();
 
@@ -139,7 +140,10 @@ public interface Platform {
   }
 
   <T extends Entity> void registerEntityRenderer(
-      EntityType<? extends T> type, EntityRendererProvider<T> provider);
+      Supplier<EntityType<? extends T>> type, EntityRendererProvider<T> provider);
 
   void registerModelLayer(ModelLayerLocation location, Supplier<LayerDefinition> definition);
+
+  /** Runs work once every loader registration event is complete. */
+  void runAfterContentRegistered(Runnable action);
 }

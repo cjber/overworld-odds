@@ -29,92 +29,39 @@ import net.minecraft.world.item.Tiers;
 public final class ModItems {
   public static final ResourceKey<CreativeModeTab> TAB =
       ResourceKey.create(Registries.CREATIVE_MODE_TAB, OverworldOdds.id("mythic_villages"));
-  private static final Map<Culture, CultureItems> ITEMS = new EnumMap<>(Culture.class);
+  private static final Map<Culture, Slots> SLOTS = new EnumMap<>(Culture.class);
 
   public record CultureItems(
       Item currency, Item weapon, Item trophy, Item relic, SpawnEggItem spawnEgg) {}
+
+  private static final class Slots {
+    Item currency;
+    Item weapon;
+    Item trophy;
+    Item relic;
+    SpawnEggItem spawnEgg;
+  }
 
   private ModItems() {}
 
   public static void register() {
     for (Culture culture : Culture.values()) {
-      Item currency =
-          Platform.get()
-              .registerItem(OverworldOdds.id(culture.currencyItem()), new Item(
-                  Compat.itemProperties(
-                      new Item.Properties(), OverworldOdds.id(culture.currencyItem()))));
-      Item weapon =
-          Platform.get()
-              .registerItem(
-                  OverworldOdds.id(culture.weaponItem()),
-//? if >=26.4.1 {
-/*              culture == Culture.NORSE
-                  ? new Item(Compat.itemProperties(new Item.Properties(), OverworldOdds.id(culture.weaponItem())).axe(ToolMaterial.IRON, 5.0f, -3.0f))
-                  : new Item(Compat.itemProperties(new Item.Properties(), OverworldOdds.id(culture.weaponItem())).sword(ToolMaterial.IRON, 3.0f, -2.4f)));
-*///?} else if >=1.21.11 {
-              culture == Culture.NORSE
-                  ? new AxeItem(ToolMaterial.IRON, 5.0f, -3.0f, Compat.itemProperties(new Item.Properties(), OverworldOdds.id(culture.weaponItem())))
-                  : new Item(Compat.itemProperties(new Item.Properties(), OverworldOdds.id(culture.weaponItem())).sword(ToolMaterial.IRON, 3.0f, -2.4f)));
-//?} else if >=1.21 {
-/*              culture == Culture.NORSE
-                  ? new AxeItem(
-                      Tiers.IRON,
-                      Compat.itemProperties(new Item.Properties(), OverworldOdds.id(culture.weaponItem()))
-                          .durability(Tiers.IRON.getUses())
-                          .attributes(AxeItem.createAttributes(Tiers.IRON, 5.0f, -3.0f)))
-                  : new SwordItem(
-                      Tiers.IRON,
-                      Compat.itemProperties(new Item.Properties(), OverworldOdds.id(culture.weaponItem()))
-                          .durability(Tiers.IRON.getUses())
-                          .attributes(SwordItem.createAttributes(Tiers.IRON, 3, -2.4f))));
-*///?} else {
-/*              culture == Culture.NORSE
-                  ? new IronAxe(Compat.itemProperties(new Item.Properties(), OverworldOdds.id(culture.weaponItem())))
-                  : new IronSword(Compat.itemProperties(new Item.Properties(), OverworldOdds.id(culture.weaponItem()))));
-*///?}
-      Item trophy =
-          Platform.get()
-              .registerItem(
-                  OverworldOdds.id(culture.trophyItem()),
-                  new Item(
-                  Compat.itemProperties(
-                      new Item.Properties().fireResistant(),
-                      OverworldOdds.id(culture.trophyItem()))));
-      Item relic =
-          Platform.get()
-              .registerItem(
-                  OverworldOdds.id(culture.relicItem()),
-                  new RelicItem(
-                  culture,
-                  Compat.itemProperties(
-                      new Item.Properties().durability(32).fireResistant(),
-                      OverworldOdds.id(culture.relicItem()))));
-      SpawnEggItem spawnEgg =
-          Platform.get()
-              .registerItem(
-                  OverworldOdds.id(culture.creatureId() + "_spawn_egg"),
-//? if >=1.21.11 {
-                  new SpawnEggItem(
-                      Compat.spawnEgg(
-                          Compat.itemProperties(
-                              new Item.Properties(),
-                              OverworldOdds.id(culture.creatureId() + "_spawn_egg")),
-                          ModEntities.creature(culture))));
-//?} else {
-/*                  new SpawnEggItem(
-                      ModEntities.creature(culture),
-                      spawnEggColor(culture),
-                      spawnEggSpot(culture),
-                      new Item.Properties()));
-*///?}
+      SLOTS.put(culture, new Slots());
       Platform.get()
           .registerItem(
-              OverworldOdds.id(culture.stallId()),
-              new BlockItem(
-                  ModBlocks.stall(culture),
-                  Compat.itemProperties(
-                      new Item.Properties(), OverworldOdds.id(culture.stallId()))));
-      ITEMS.put(culture, new CultureItems(currency, weapon, trophy, relic, spawnEgg));
+              OverworldOdds.id(culture.currencyItem()), () -> createCurrency(culture));
+      Platform.get()
+          .registerItem(OverworldOdds.id(culture.weaponItem()), () -> createWeapon(culture));
+      Platform.get()
+          .registerItem(OverworldOdds.id(culture.trophyItem()), () -> createTrophy(culture));
+      Platform.get()
+          .registerItem(OverworldOdds.id(culture.relicItem()), () -> createRelic(culture));
+      Platform.get()
+          .registerItem(
+              OverworldOdds.id(culture.creatureId() + "_spawn_egg"),
+              () -> createSpawnEgg(culture));
+      Platform.get()
+          .registerItem(OverworldOdds.id(culture.stallId()), () -> createStallItem(culture));
     }
 
     Platform.get()
@@ -122,6 +69,107 @@ public final class ModItems {
             TAB.identifier(),
             Component.translatable("itemGroup.overworldodds.mythic_villages"),
             () -> new ItemStack(currency(Culture.HELLENIC)));
+  }
+
+  private static Slots slots(Culture culture) {
+    return SLOTS.get(culture);
+  }
+
+  private static Item createCurrency(Culture culture) {
+    return slots(culture).currency =
+        new Item(
+            Compat.itemProperties(
+                new Item.Properties(), OverworldOdds.id(culture.currencyItem())));
+  }
+
+  private static Item createWeapon(Culture culture) {
+    return slots(culture).weapon =
+//? if >=26.4.1 {
+/*        culture == Culture.NORSE
+            ? new Item(
+                Compat.itemProperties(
+                        new Item.Properties(), OverworldOdds.id(culture.weaponItem()))
+                    .axe(ToolMaterial.IRON, 5.0f, -3.0f))
+            : new Item(
+                Compat.itemProperties(
+                        new Item.Properties(), OverworldOdds.id(culture.weaponItem()))
+                    .sword(ToolMaterial.IRON, 3.0f, -2.4f));
+*///?} else if >=1.21.11 {
+        culture == Culture.NORSE
+            ? new AxeItem(
+                ToolMaterial.IRON,
+                5.0f,
+                -3.0f,
+                Compat.itemProperties(
+                    new Item.Properties(), OverworldOdds.id(culture.weaponItem())))
+            : new Item(
+                Compat.itemProperties(
+                        new Item.Properties(), OverworldOdds.id(culture.weaponItem()))
+                    .sword(ToolMaterial.IRON, 3.0f, -2.4f));
+//?} else if >=1.21 {
+/*        culture == Culture.NORSE
+            ? new AxeItem(
+                Tiers.IRON,
+                Compat.itemProperties(
+                    new Item.Properties(), OverworldOdds.id(culture.weaponItem()))
+                    .durability(Tiers.IRON.getUses())
+                    .attributes(AxeItem.createAttributes(Tiers.IRON, 5.0f, -3.0f)))
+            : new SwordItem(
+                Tiers.IRON,
+                Compat.itemProperties(
+                    new Item.Properties(), OverworldOdds.id(culture.weaponItem()))
+                    .durability(Tiers.IRON.getUses())
+                    .attributes(SwordItem.createAttributes(Tiers.IRON, 3, -2.4f)));
+*///?} else {
+/*        culture == Culture.NORSE
+            ? new IronAxe(
+                Compat.itemProperties(
+                    new Item.Properties(), OverworldOdds.id(culture.weaponItem())))
+            : new IronSword(
+                Compat.itemProperties(
+                    new Item.Properties(), OverworldOdds.id(culture.weaponItem())));
+*///?}
+  }
+
+  private static Item createTrophy(Culture culture) {
+    return slots(culture).trophy =
+        new Item(
+            Compat.itemProperties(
+                new Item.Properties().fireResistant(),
+                OverworldOdds.id(culture.trophyItem())));
+  }
+
+  private static Item createRelic(Culture culture) {
+    return slots(culture).relic =
+        new RelicItem(
+            culture,
+            Compat.itemProperties(
+                new Item.Properties().durability(32).fireResistant(),
+                OverworldOdds.id(culture.relicItem())));
+  }
+
+  private static SpawnEggItem createSpawnEgg(Culture culture) {
+    return slots(culture).spawnEgg =
+//? if >=1.21.11 {
+        new SpawnEggItem(
+            Compat.spawnEgg(
+                Compat.itemProperties(
+                    new Item.Properties(),
+                    OverworldOdds.id(culture.creatureId() + "_spawn_egg")),
+                ModEntities.creature(culture)));
+//?} else {
+/*        new SpawnEggItem(
+            ModEntities.creature(culture),
+            spawnEggColor(culture),
+            spawnEggSpot(culture),
+            new Item.Properties());
+*///?}
+  }
+
+  private static BlockItem createStallItem(Culture culture) {
+    return new BlockItem(
+        ModBlocks.stall(culture),
+        Compat.itemProperties(new Item.Properties(), OverworldOdds.id(culture.stallId())));
   }
 
   /** Fills the creative tab; called only while the feature is on. */
@@ -174,26 +222,28 @@ public final class ModItems {
   }
 
   public static CultureItems items(Culture culture) {
-    return ITEMS.get(culture);
+    Slots slots = slots(culture);
+    return new CultureItems(
+        slots.currency, slots.weapon, slots.trophy, slots.relic, slots.spawnEgg);
   }
 
   public static Item currency(Culture culture) {
-    return items(culture).currency();
+    return slots(culture).currency;
   }
 
   public static Item weapon(Culture culture) {
-    return items(culture).weapon();
+    return slots(culture).weapon;
   }
 
   public static Item trophy(Culture culture) {
-    return items(culture).trophy();
+    return slots(culture).trophy;
   }
 
   public static Item relic(Culture culture) {
-    return items(culture).relic();
+    return slots(culture).relic;
   }
 
   public static SpawnEggItem spawnEgg(Culture culture) {
-    return items(culture).spawnEgg();
+    return slots(culture).spawnEgg;
   }
 }

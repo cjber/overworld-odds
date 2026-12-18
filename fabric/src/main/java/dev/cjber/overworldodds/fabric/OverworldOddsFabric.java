@@ -7,8 +7,9 @@ import net.fabricmc.api.ModInitializer;
 public final class OverworldOddsFabric implements ModInitializer {
   @Override
   public void onInitialize() {
-    OverworldOdds.init(new FabricPlatform());
+    FabricPlatform platform = new FabricPlatform();
+    OverworldOdds.init(platform);
     OverworldOdds.registerContent();
-    OverworldOdds.enableFeatures();
+    platform.runAfterContentRegistered(OverworldOdds::enableFeatures);
   }
 }

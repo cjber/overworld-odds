@@ -13,7 +13,7 @@ public final class OverworldOddsNeoForge {
     NeoForgePlatform platform = new NeoForgePlatform(modBus);
     OverworldOdds.init(platform);
     OverworldOdds.registerContent();
-    OverworldOdds.enableFeatures();
+    platform.runAfterContentRegistered(OverworldOdds::enableFeatures);
 //? if >=1.21.11 {
     if (FMLEnvironment.getDist().isClient()) {
 //?} else {

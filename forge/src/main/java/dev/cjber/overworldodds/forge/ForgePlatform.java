@@ -67,6 +67,7 @@ import net.minecraftforge.event.entity.EntityAttributeCreationEvent;
 import net.minecraftforge.event.entity.living.LivingDeathEvent;
 import net.minecraftforge.event.village.VillagerTradesEvent;
 import net.minecraftforge.eventbus.api.IEventBus;
+import net.minecraftforge.fml.event.lifecycle.FMLCommonSetupEvent;
 import net.minecraftforge.fml.loading.FMLPaths;
 import net.minecraftforge.registries.DeferredRegister;
 import net.minecraftforge.registries.ForgeRegistries;
@@ -84,8 +85,11 @@ public final class ForgePlatform implements Platform {
   private final DeferredRegister<CreativeModeTab> creativeTabs;
   private final DeferredRegister<Codec<? extends BiomeModifier>> biomeModifierCodecs;
 
-  private final Map<EntityType<? extends LivingEntity>, AttributeSupplier.Builder> attributes =
-      new HashMap<>();
+  private record AttributeRegistration(
+      Supplier<EntityType<? extends LivingEntity>> type,
+      Supplier<AttributeSupplier.Builder> attributes) {}
+
+  private final List<AttributeRegistration> attributes = new ArrayList<>();
   private final Map<ResourceKey<CreativeModeTab>, List<Consumer<CreativeTabEntries>>> tabEntries =
       new HashMap<>();
   private final List<OfferRegistration> offers = new ArrayList<>();
@@ -94,6 +98,7 @@ public final class ForgePlatform implements Platform {
   private final List<AfterKilledOther> afterKills = new ArrayList<>();
   private final List<Consumer<EntityRenderersEvent.RegisterRenderers>> renderers =
       new ArrayList<>();
+  private final IEventBus modBus;
   private final List<Consumer<EntityRenderersEvent.RegisterLayerDefinitions>> layers =
       new ArrayList<>();
 
@@ -103,6 +108,7 @@ public final class ForgePlatform implements Platform {
       Consumer<List<VillagerTrades.ItemListing>> listener) {}
 
   public ForgePlatform(IEventBus modBus) {
+    this.modBus = modBus;
     items = DeferredRegister.create(ForgeRegistries.ITEMS, OverworldOdds.MOD_ID);
     blocks = DeferredRegister.create(ForgeRegistries.BLOCKS, OverworldOdds.MOD_ID);
     entityTypes = DeferredRegister.create(ForgeRegistries.ENTITY_TYPES, OverworldOdds.MOD_ID);
@@ -138,7 +144,10 @@ public final class ForgePlatform implements Platform {
 
     modBus.addListener(
         (EntityAttributeCreationEvent event) ->
-            attributes.forEach((type, builder) -> event.put(type, builder.build())));
+            attributes.forEach(
+                registration ->
+                    event.put(
+                        registration.type().get(), registration.attributes().get().build())));
     modBus.addListener(
         (BuildCreativeModeTabContentsEvent event) -> {
           for (Consumer<CreativeTabEntries> modifier :
@@ -182,22 +191,19 @@ public final class ForgePlatform implements Platform {
   }
 
   @Override
-  public <T extends Item> T registerItem(ResourceLocation id, T item) {
-    items.register(id.getPath(), () -> item);
-    return item;
+  public <T extends Item> void registerItem(ResourceLocation id, Supplier<T> item) {
+    items.register(id.getPath(), item);
   }
 
   @Override
-  public <T extends Block> T registerBlock(ResourceLocation id, T block) {
-    blocks.register(id.getPath(), () -> block);
-    return block;
+  public <T extends Block> void registerBlock(ResourceLocation id, Supplier<T> block) {
+    blocks.register(id.getPath(), block);
   }
 
   @Override
-  public <T extends Entity> EntityType<T> registerEntityType(
-      ResourceLocation id, EntityType<T> type) {
-    entityTypes.register(id.getPath(), () -> type);
-    return type;
+  public <T extends Entity> void registerEntityType(
+      ResourceLocation id, Supplier<EntityType<T>> type) {
+    entityTypes.register(id.getPath(), type);
   }
 
   @Override
@@ -216,32 +222,34 @@ public final class ForgePlatform implements Platform {
   }
 
   @Override
-  public void registerPoi(ResourceLocation id, int maxTickets, int validRange, Block... blocks) {
-    Set<BlockState> states = new HashSet<>();
-    for (Block block : blocks) {
-      states.addAll(block.getStateDefinition().getPossibleStates());
-    }
+  public void registerPoi(
+      ResourceLocation id, int maxTickets, int validRange, Supplier<? extends Block> block) {
     poiTypes.register(
         id.getPath(),
-        () -> new net.minecraft.world.entity.ai.village.poi.PoiType(states, maxTickets, validRange));
+        () -> {
+          Set<BlockState> states = new HashSet<>();
+          states.addAll(block.get().getStateDefinition().getPossibleStates());
+          return new net.minecraft.world.entity.ai.village.poi.PoiType(
+              states, maxTickets, validRange);
+        });
   }
 
   @Override
-  public VillagerProfession registerProfession(ResourceLocation id, VillagerProfession profession) {
+  public void registerProfession(ResourceLocation id, VillagerProfession profession) {
     professions.register(id.getPath(), () -> profession);
-    return profession;
   }
 
   @Override
   public void registerCreativeTab(ResourceLocation id, Component title, Supplier<ItemStack> icon) {
-    CreativeModeTab tab = CreativeModeTab.builder().title(title).icon(icon).build();
-    creativeTabs.register(id.getPath(), () -> tab);
+    creativeTabs.register(
+        id.getPath(), () -> CreativeModeTab.builder().title(title).icon(icon).build());
   }
 
   @Override
   public void registerAttributes(
-      EntityType<? extends LivingEntity> type, AttributeSupplier.Builder attributes) {
-    this.attributes.put(type, attributes);
+      Supplier<EntityType<? extends LivingEntity>> type,
+      Supplier<AttributeSupplier.Builder> attributes) {
+    this.attributes.add(new AttributeRegistration(type, attributes));
   }
 
   @Override
@@ -294,8 +302,8 @@ public final class ForgePlatform implements Platform {
 
   @Override
   public <T extends Entity> void registerEntityRenderer(
-      EntityType<? extends T> type, EntityRendererProvider<T> provider) {
-    renderers.add(event -> event.registerEntityRenderer(type, provider));
+      Supplier<EntityType<? extends T>> type, EntityRendererProvider<T> provider) {
+    renderers.add(event -> event.registerEntityRenderer(type.get(), provider));
   }
 
   @Override
@@ -427,5 +435,10 @@ public final class ForgePlatform implements Platform {
     public Codec<? extends BiomeModifier> codec() {
       return CODEC;
     }
+  }
+
+  @Override
+  public void runAfterContentRegistered(Runnable action) {
+    modBus.addListener((FMLCommonSetupEvent event) -> event.enqueueWork(action));
   }
 }

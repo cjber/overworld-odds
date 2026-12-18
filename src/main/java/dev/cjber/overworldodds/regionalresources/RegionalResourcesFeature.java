@@ -41,9 +41,7 @@ public final class RegionalResourcesFeature extends Feature<Settings> {
       ResourceKey.create(Registries.CREATIVE_MODE_TAB, Ids.minecraft("tools_and_utilities"));
   public static final Identifier PROSPECTORS_COMPASS_ID =
       OverworldOdds.id("prospectors_compass");
-  public static final Item PROSPECTORS_COMPASS =
-      new ProspectorsCompassItem(
-          Compat.itemProperties(new Item.Properties().stacksTo(1), PROSPECTORS_COMPASS_ID));
+  public static Item PROSPECTORS_COMPASS;
 
   private RegionalResourcesFeature() {
     super(ID, false);
@@ -70,7 +68,13 @@ public final class RegionalResourcesFeature extends Feature<Settings> {
         .registerFeature(OverworldOdds.id("regional_ore"), new RegionalFeature(RegionalFeature.Kind.ORE));
     Platform.get()
         .registerFeature(OverworldOdds.id("regional_crop"), new RegionalFeature(RegionalFeature.Kind.CROP));
-    Platform.get().registerItem(PROSPECTORS_COMPASS_ID, PROSPECTORS_COMPASS);
+    Platform.get().registerItem(PROSPECTORS_COMPASS_ID, RegionalResourcesFeature::createCompass);
+  }
+
+  private static Item createCompass() {
+    return PROSPECTORS_COMPASS =
+        new ProspectorsCompassItem(
+            Compat.itemProperties(new Item.Properties().stacksTo(1), PROSPECTORS_COMPASS_ID));
   }
 
   @Override

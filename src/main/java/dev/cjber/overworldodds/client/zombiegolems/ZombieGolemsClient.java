@@ -7,6 +7,6 @@ public final class ZombieGolemsClient {
   private ZombieGolemsClient() {}
 
   public static void init() {
-    Platform.get().registerEntityRenderer(ModEntities.ZOMBIE_GOLEM, ZombieGolemRenderer::new);
+    Platform.get().registerEntityRenderer(() -> ModEntities.ZOMBIE_GOLEM, ZombieGolemRenderer::new);
   }
 }

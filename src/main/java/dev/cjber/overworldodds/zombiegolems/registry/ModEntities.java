@@ -14,21 +14,23 @@ public final class ModEntities {
   private ModEntities() {}
 
   public static void register() {
-    ZOMBIE_GOLEM =
-        Platform.get()
-            .registerEntityType(
-                OverworldOdds.id("zombie_golem"),
-                EntityType.Builder.of(ZombieGolemEntity::new, MobCategory.MONSTER)
-                    .sized(1.4F, 2.7F)
-                    .clientTrackingRange(10)
-//? if >=1.21.11 {
-                    .build(
-                        ResourceKey.create(
-                            Registries.ENTITY_TYPE, OverworldOdds.id("zombie_golem"))));
-//?} else {
-/*                    .build("zombie_golem"));
-*///?}
     Platform.get()
-        .registerAttributes(ZOMBIE_GOLEM, ZombieGolemEntity.createZombieGolemAttributes());
+        .registerEntityType(OverworldOdds.id("zombie_golem"), ModEntities::createZombieGolem);
+    Platform.get()
+        .registerAttributes(
+            () -> ZOMBIE_GOLEM, ZombieGolemEntity::createZombieGolemAttributes);
+  }
+
+  private static EntityType<ZombieGolemEntity> createZombieGolem() {
+    return ZOMBIE_GOLEM =
+        EntityType.Builder.of(ZombieGolemEntity::new, MobCategory.MONSTER)
+            .sized(1.4F, 2.7F)
+            .clientTrackingRange(10)
+//? if >=1.21.11 {
+            .build(
+                ResourceKey.create(Registries.ENTITY_TYPE, OverworldOdds.id("zombie_golem")));
+//?} else {
+/*            .build("zombie_golem");
+*///?}
   }
 }

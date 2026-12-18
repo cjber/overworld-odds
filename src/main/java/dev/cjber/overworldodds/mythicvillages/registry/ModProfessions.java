@@ -37,7 +37,9 @@ public final class ModProfessions {
 
   public static void register() {
     for (Culture culture : Culture.values()) {
-      Platform.get().registerPoi(OverworldOdds.id(culture.stallId()), 1, 1, ModBlocks.stall(culture));
+      Platform.get()
+          .registerPoi(
+              OverworldOdds.id(culture.stallId()), 1, 1, () -> ModBlocks.stall(culture));
       ResourceKey<PoiType> poiKey =
           ResourceKey.create(
               Registries.POINT_OF_INTEREST_TYPE, OverworldOdds.id(culture.stallId()));

@@ -9,6 +9,6 @@ public final class GhostsClient {
 
   public static void init() {
     Platform.get().registerModelLayer(GhostModel.LAYER, GhostModel::createBodyLayer);
-    Platform.get().registerEntityRenderer(ModEntities.GHOST, GhostRenderer::new);
+    Platform.get().registerEntityRenderer(() -> ModEntities.GHOST, GhostRenderer::new);
   }
 }

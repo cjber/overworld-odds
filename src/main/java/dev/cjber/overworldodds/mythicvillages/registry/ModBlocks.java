@@ -20,16 +20,18 @@ public final class ModBlocks {
 
   public static void register() {
     for (Culture culture : Culture.values()) {
-      Block block =
-          Platform.get()
-              .registerBlock(
-                  OverworldOdds.id(culture.stallId()),
-                  new Block(
-                      Compat.blockProperties(
-                          BlockBehaviour.Properties.of().strength(2.5f).sound(SoundType.WOOD),
-                          OverworldOdds.id(culture.stallId()))));
-      STALLS.put(culture, block);
+      Platform.get()
+          .registerBlock(
+              OverworldOdds.id(culture.stallId()),
+              () -> STALLS.put(culture, createStall(culture)));
     }
+  }
+
+  private static Block createStall(Culture culture) {
+    return new Block(
+        Compat.blockProperties(
+            BlockBehaviour.Properties.of().strength(2.5f).sound(SoundType.WOOD),
+            OverworldOdds.id(culture.stallId())));
   }
 
   public static Block stall(Culture culture) {

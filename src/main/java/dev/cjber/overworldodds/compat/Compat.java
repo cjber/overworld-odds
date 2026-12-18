@@ -3,6 +3,8 @@ package dev.cjber.overworldodds.compat;
 import com.mojang.brigadier.arguments.ArgumentType;
 import com.mojang.brigadier.context.CommandContext;
 import com.mojang.brigadier.suggestion.SuggestionProvider;
+import java.util.function.BooleanSupplier;
+import java.util.function.Predicate;
 import java.util.function.Supplier;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.core.BlockPos;
@@ -36,8 +38,6 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.server.permissions.Permissions;
 //? if >=26.4.1 {
 /*import com.mojang.serialization.MapCodec;
-import java.util.function.BooleanSupplier;
-import java.util.function.Predicate;
 import net.minecraft.server.permissions.Permission;
 import net.minecraft.server.permissions.PermissionCheck;
 import net.minecraft.server.permissions.PermissionProviderCheck;

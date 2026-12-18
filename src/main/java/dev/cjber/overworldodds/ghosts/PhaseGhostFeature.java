@@ -42,7 +42,7 @@ public final class PhaseGhostFeature extends Feature<Settings> {
   public void register() {
     ModEntities.register();
     ModItems.register();
-    Platform.get().registerAttributes(ModEntities.GHOST, PhaseGhost.createAttributes());
+    Platform.get().registerAttributes(() -> ModEntities.GHOST, PhaseGhost::createAttributes);
   }
 
   @Override

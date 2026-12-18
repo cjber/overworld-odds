@@ -18,7 +18,7 @@ public final class OverworldOddsForge {
     ForgePlatform platform = new ForgePlatform(modBus);
     OverworldOdds.init(platform);
     OverworldOdds.registerContent();
-    OverworldOdds.enableFeatures();
+    platform.runAfterContentRegistered(OverworldOdds::enableFeatures);
     if (FMLEnvironment.dist == Dist.CLIENT) {
       OverworldOddsClient.init();
       modBus.addListener(

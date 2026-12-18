@@ -13,18 +13,19 @@ public final class ModEntities {
   private ModEntities() {}
 
   public static void register() {
-    GHOST =
-        Platform.get()
-            .registerEntityType(
-                OverworldOdds.id("ghost"),
-                EntityType.Builder.of(PhaseGhost::new, MobCategory.AMBIENT)
-                    .sized(0.7F, 1.3F)
-                    .fireImmune()
-                    .clientTrackingRange(8)
+    Platform.get().registerEntityType(OverworldOdds.id("ghost"), ModEntities::createGhost);
+  }
+
+  private static EntityType<PhaseGhost> createGhost() {
+    return GHOST =
+        EntityType.Builder.of(PhaseGhost::new, MobCategory.AMBIENT)
+            .sized(0.7F, 1.3F)
+            .fireImmune()
+            .clientTrackingRange(8)
 //? if >=1.21.11 {
-                    .build(ResourceKey.create(Registries.ENTITY_TYPE, OverworldOdds.id("ghost"))));
+            .build(ResourceKey.create(Registries.ENTITY_TYPE, OverworldOdds.id("ghost")));
 //?} else {
-/*                    .build(OverworldOdds.id("ghost").toString()));
+/*            .build(OverworldOdds.id("ghost").toString());
 *///?}
   }
 }

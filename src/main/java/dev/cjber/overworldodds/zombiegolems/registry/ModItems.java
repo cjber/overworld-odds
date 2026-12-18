@@ -22,28 +22,33 @@ public final class ModItems {
 
   private ModItems() {}
 
-  /** Registers the items; call after {@link ModEntities#register()}. */
+  /** Registers the items; call after {@link dev.cjber.overworldodds.zombiegolems.registry.ModEntities#register()}. */
   public static void register() {
-    INFECTED_CORE =
-        Platform.get()
-            .registerItem(
-                OverworldOdds.id("infected_core"),
-                new InfectedCoreItem(
-                    Compat.itemProperties(
-                        new Item.Properties().stacksTo(16), OverworldOdds.id("infected_core"))));
-    ZOMBIE_GOLEM_SPAWN_EGG =
-        Platform.get()
-            .registerItem(
-                OverworldOdds.id("zombie_golem_spawn_egg"),
+    Platform.get()
+        .registerItem(OverworldOdds.id("infected_core"), ModItems::createInfectedCore);
+    Platform.get()
+        .registerItem(
+            OverworldOdds.id("zombie_golem_spawn_egg"), ModItems::createSpawnEgg);
+  }
+
+  private static Item createInfectedCore() {
+    return INFECTED_CORE =
+        new InfectedCoreItem(
+            Compat.itemProperties(
+                new Item.Properties().stacksTo(16), OverworldOdds.id("infected_core")));
+  }
+
+  private static Item createSpawnEgg() {
+    return ZOMBIE_GOLEM_SPAWN_EGG =
 //? if >=1.21.11 {
-                new SpawnEggItem(
-                    Compat.spawnEgg(
-                        Compat.itemProperties(
-                            new Item.Properties(),
-                            OverworldOdds.id("zombie_golem_spawn_egg")),
-                        ModEntities.ZOMBIE_GOLEM)));
+        new SpawnEggItem(
+            Compat.spawnEgg(
+                Compat.itemProperties(
+                    new Item.Properties(),
+                    OverworldOdds.id("zombie_golem_spawn_egg")),
+                ModEntities.ZOMBIE_GOLEM));
 //?} else {
-/*                new SpawnEggItem(ModEntities.ZOMBIE_GOLEM, 0x4F7A3A, 0x1B2E1A, new Item.Properties()));
+/*        new SpawnEggItem(ModEntities.ZOMBIE_GOLEM, 0x4F7A3A, 0x1B2E1A, new Item.Properties());
 *///?}
   }
 

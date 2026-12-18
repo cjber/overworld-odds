@@ -63,6 +63,7 @@ import net.minecraft.world.level.levelgen.structure.placement.StructurePlacement
 import net.neoforged.neoforge.registries.RegisterEvent;
 *///?}
 import net.neoforged.bus.api.IEventBus;
+import net.neoforged.fml.event.lifecycle.FMLCommonSetupEvent;
 import net.neoforged.fml.loading.FMLPaths;
 import net.neoforged.neoforge.client.event.EntityRenderersEvent;
 import net.neoforged.neoforge.common.NeoForge;
@@ -103,8 +104,11 @@ public final class NeoForgePlatform implements Platform {
   private final DeferredRegister<MapCodec<? extends ICondition>> conditionCodecs;
   private final DeferredRegister<MapCodec<? extends BiomeModifier>> biomeModifierCodecs;
 
-  private final Map<EntityType<? extends LivingEntity>, AttributeSupplier.Builder> attributes =
-      new HashMap<>();
+  private record AttributeRegistration(
+      Supplier<EntityType<? extends LivingEntity>> type,
+      Supplier<AttributeSupplier.Builder> attributes) {}
+
+  private final List<AttributeRegistration> attributes = new ArrayList<>();
   private final Map<ResourceKey<CreativeModeTab>, List<Consumer<CreativeTabEntries>>> tabEntries =
       new HashMap<>();
 //? if <26.4.1 {
@@ -180,7 +184,11 @@ public final class NeoForgePlatform implements Platform {
 
     modBus.addListener(
         EntityAttributeCreationEvent.class,
-        event -> attributes.forEach((type, builder) -> event.put(type, builder.build())));
+        event ->
+            attributes.forEach(
+                registration ->
+                    event.put(
+                        registration.type().get(), registration.attributes().get().build())));
     modBus.addListener(
         BuildCreativeModeTabContentsEvent.class,
         event -> {
@@ -237,22 +245,19 @@ public final class NeoForgePlatform implements Platform {
   }
 
   @Override
-  public <T extends Item> T registerItem(Identifier id, T item) {
-    items.register(id.getPath(), () -> item);
-    return item;
+  public <T extends Item> void registerItem(Identifier id, Supplier<T> item) {
+    items.register(id.getPath(), item);
   }
 
   @Override
-  public <T extends Block> T registerBlock(Identifier id, T block) {
-    blocks.register(id.getPath(), () -> block);
-    return block;
+  public <T extends Block> void registerBlock(Identifier id, Supplier<T> block) {
+    blocks.register(id.getPath(), block);
   }
 
   @Override
-  public <T extends Entity> EntityType<T> registerEntityType(
-      Identifier id, EntityType<T> type) {
-    entityTypes.register(id.getPath(), () -> type);
-    return type;
+  public <T extends Entity> void registerEntityType(
+      Identifier id, Supplier<EntityType<T>> type) {
+    entityTypes.register(id.getPath(), type);
   }
 
 //? if >=26.4.1 {
@@ -286,30 +291,34 @@ public final class NeoForgePlatform implements Platform {
 //?}
 
   @Override
-  public void registerPoi(Identifier id, int maxTickets, int validRange, Block... blocks) {
-    Set<BlockState> states = new HashSet<>();
-    for (Block block : blocks) {
-      states.addAll(block.getStateDefinition().getPossibleStates());
-    }
-    poiTypes.register(id.getPath(), () -> new net.minecraft.world.entity.ai.village.poi.PoiType(states, maxTickets, validRange));
+  public void registerPoi(
+      Identifier id, int maxTickets, int validRange, Supplier<? extends Block> block) {
+    poiTypes.register(
+        id.getPath(),
+        () -> {
+          Set<BlockState> states = new HashSet<>();
+          states.addAll(block.get().getStateDefinition().getPossibleStates());
+          return new net.minecraft.world.entity.ai.village.poi.PoiType(
+              states, maxTickets, validRange);
+        });
   }
 
   @Override
-  public VillagerProfession registerProfession(Identifier id, VillagerProfession profession) {
+  public void registerProfession(Identifier id, VillagerProfession profession) {
     professions.register(id.getPath(), () -> profession);
-    return profession;
   }
 
   @Override
   public void registerCreativeTab(Identifier id, Component title, Supplier<ItemStack> icon) {
-    CreativeModeTab tab = CreativeModeTab.builder().title(title).icon(icon).build();
-    creativeTabs.register(id.getPath(), () -> tab);
+    creativeTabs.register(
+        id.getPath(), () -> CreativeModeTab.builder().title(title).icon(icon).build());
   }
 
   @Override
   public void registerAttributes(
-      EntityType<? extends LivingEntity> type, AttributeSupplier.Builder attributes) {
-    this.attributes.put(type, attributes);
+      Supplier<EntityType<? extends LivingEntity>> type,
+      Supplier<AttributeSupplier.Builder> attributes) {
+    this.attributes.add(new AttributeRegistration(type, attributes));
   }
 
   @Override
@@ -374,7 +383,7 @@ public final class NeoForgePlatform implements Platform {
 
   @Override
   public <T extends Entity> void registerEntityRenderer(
-      EntityType<? extends T> type, EntityRendererProvider<T> provider) {
+      Supplier<EntityType<? extends T>> type, EntityRendererProvider<T> provider) {
 //? if >=26.4.1 {
 /*    modBus.addListener(
         RegisterEvent.class,
@@ -383,10 +392,11 @@ public final class NeoForgePlatform implements Platform {
                 ClientRegistries.ENTITY_RENDERER,
                 helper ->
                     helper.register(
-                        net.minecraft.core.registries.BuiltInRegistries.ENTITY_TYPE.getKey(type),
+                        net.minecraft.core.registries.BuiltInRegistries.ENTITY_TYPE.getKey(
+                            type.get()),
                         provider)));
 *///?} else {
-    renderers.add(event -> event.registerEntityRenderer(type, provider));
+    renderers.add(event -> event.registerEntityRenderer(type.get(), provider));
 //?}
   }
 
@@ -536,5 +546,11 @@ public final class NeoForgePlatform implements Platform {
     public MapCodec<? extends BiomeModifier> codec() {
       return CODEC;
     }
+  }
+
+  @Override
+  public void runAfterContentRegistered(Runnable action) {
+    modBus.addListener(
+        FMLCommonSetupEvent.class, event -> event.enqueueWork(action));
   }
 }

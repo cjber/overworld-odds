@@ -18,12 +18,12 @@ public final class MythicVillagesClient {
   /** Registers the four guardian renderers. */
   public static void init() {
     Platform.get().registerEntityRenderer(
-        ModEntities.MINOTAUR,
+        () -> ModEntities.MINOTAUR,
         context ->
             new MythicMobRenderer<>(
                 context, new MinotaurModel<Minotaur>(), 0.8f, texture("minotaur")));
     Platform.get().registerEntityRenderer(
-        ModEntities.FENRIR,
+        () -> ModEntities.FENRIR,
         context ->
             new MythicMobRenderer<Fenrir, MythicQuadrupedModel<Fenrir>>(
                 context,
@@ -31,7 +31,7 @@ public final class MythicVillagesClient {
                 0.7f,
                 texture("fenrir")));
     Platform.get().registerEntityRenderer(
-        ModEntities.SPHINX,
+        () -> ModEntities.SPHINX,
         context ->
             new MythicMobRenderer<Sphinx, MythicQuadrupedModel<Sphinx>>(
                 context,
@@ -39,7 +39,7 @@ public final class MythicVillagesClient {
                 0.9f,
                 texture("sphinx")));
     Platform.get().registerEntityRenderer(
-        ModEntities.KITSUNE,
+        () -> ModEntities.KITSUNE,
         context ->
             new MythicMobRenderer<Kitsune, MythicQuadrupedModel<Kitsune>>(
                 context,

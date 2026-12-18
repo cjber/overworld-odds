@@ -98,19 +98,19 @@ public final class FabricPlatform implements Platform {
   }
 
   @Override
-  public <T extends Item> T registerItem(Identifier id, T item) {
-    return Registry.register(BuiltInRegistries.ITEM, id, item);
+  public <T extends Item> void registerItem(Identifier id, Supplier<T> item) {
+    Registry.register(BuiltInRegistries.ITEM, id, item.get());
   }
 
   @Override
-  public <T extends Block> T registerBlock(Identifier id, T block) {
-    return Registry.register(BuiltInRegistries.BLOCK, id, block);
+  public <T extends Block> void registerBlock(Identifier id, Supplier<T> block) {
+    Registry.register(BuiltInRegistries.BLOCK, id, block.get());
   }
 
   @Override
-  public <T extends Entity> EntityType<T> registerEntityType(
-      Identifier id, EntityType<T> type) {
-    return Registry.register(BuiltInRegistries.ENTITY_TYPE, id, type);
+  public <T extends Entity> void registerEntityType(
+      Identifier id, Supplier<EntityType<T>> type) {
+    Registry.register(BuiltInRegistries.ENTITY_TYPE, id, type.get());
   }
 
 //? if >=26.4.1 {
@@ -145,11 +145,10 @@ public final class FabricPlatform implements Platform {
 
 //? if >=26.4.1 {
 /*  @Override
-  public void registerPoi(Identifier id, int maxTickets, int validRange, Block... blocks) {
+  public void registerPoi(
+      Identifier id, int maxTickets, int validRange, Supplier<? extends Block> block) {
     Set<BlockState> states = new HashSet<>();
-    for (Block block : blocks) {
-      states.addAll(block.getStateDefinition().getPossibleStates());
-    }
+    states.addAll(block.get().getStateDefinition().getPossibleStates());
     Registry.register(
         BuiltInRegistries.POINT_OF_INTEREST_TYPE,
         id,
@@ -157,14 +156,15 @@ public final class FabricPlatform implements Platform {
   }
 *///?} else {
   @Override
-  public void registerPoi(Identifier id, int maxTickets, int validRange, Block... blocks) {
-    PointOfInterestHelper.register(id, maxTickets, validRange, blocks);
+  public void registerPoi(
+      Identifier id, int maxTickets, int validRange, Supplier<? extends Block> block) {
+    PointOfInterestHelper.register(id, maxTickets, validRange, block.get());
   }
 //?}
 
   @Override
-  public VillagerProfession registerProfession(Identifier id, VillagerProfession profession) {
-    return Registry.register(BuiltInRegistries.VILLAGER_PROFESSION, id, profession);
+  public void registerProfession(Identifier id, VillagerProfession profession) {
+    Registry.register(BuiltInRegistries.VILLAGER_PROFESSION, id, profession);
   }
 
   @Override
@@ -185,8 +185,9 @@ public final class FabricPlatform implements Platform {
 
   @Override
   public void registerAttributes(
-      EntityType<? extends LivingEntity> type, AttributeSupplier.Builder attributes) {
-    FabricDefaultAttributeRegistry.register(type, attributes);
+      Supplier<EntityType<? extends LivingEntity>> type,
+      Supplier<AttributeSupplier.Builder> attributes) {
+    FabricDefaultAttributeRegistry.register(type.get(), attributes.get());
   }
 
   @Override
@@ -306,13 +307,13 @@ public final class FabricPlatform implements Platform {
 
   @Override
   public <T extends Entity> void registerEntityRenderer(
-      EntityType<? extends T> type, EntityRendererProvider<T> provider) {
+      Supplier<EntityType<? extends T>> type, EntityRendererProvider<T> provider) {
 //? if >=26.4.1 {
-/*    EntityRenderers.register(BuiltInClientRegistries.ENTITY_RENDERER, type, provider);
+/*    EntityRenderers.register(BuiltInClientRegistries.ENTITY_RENDERER, type.get(), provider);
 *///?} else if >=1.21.11 {
-    EntityRenderers.register(type, provider);
+    EntityRenderers.register(type.get(), provider);
 //?} else {
-/*    EntityRendererRegistry.register(type, provider);
+/*    EntityRendererRegistry.register(type.get(), provider);
 *///?}
   }
 
@@ -367,4 +368,9 @@ public final class FabricPlatform implements Platform {
   }
 //?}
 
+
+  @Override
+  public void runAfterContentRegistered(Runnable action) {
+    action.run();
+  }
 }

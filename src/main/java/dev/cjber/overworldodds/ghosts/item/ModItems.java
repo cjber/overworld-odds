@@ -21,18 +21,20 @@ public final class ModItems {
 
   /** Registers the spawn egg; call after {@link ModEntities#register()}. */
   public static void register() {
-    GHOST_SPAWN_EGG =
-        Platform.get()
-            .registerItem(
-                OverworldOdds.id("ghost_spawn_egg"),
+    Platform.get()
+        .registerItem(OverworldOdds.id("ghost_spawn_egg"), ModItems::createSpawnEgg);
+  }
+
+  private static Item createSpawnEgg() {
+    return GHOST_SPAWN_EGG =
 //? if >=1.21.11 {
-                new SpawnEggItem(
-                    Compat.spawnEgg(
-                        Compat.itemProperties(
-                            new Item.Properties(), OverworldOdds.id("ghost_spawn_egg")),
-                        ModEntities.GHOST)));
+        new SpawnEggItem(
+            Compat.spawnEgg(
+                Compat.itemProperties(
+                    new Item.Properties(), OverworldOdds.id("ghost_spawn_egg")),
+                ModEntities.GHOST));
 //?} else {
-/*                new SpawnEggItem(ModEntities.GHOST, 0xE6F2FF, 0x7C9CC9, new Item.Properties()));
+/*        new SpawnEggItem(ModEntities.GHOST, 0xE6F2FF, 0x7C9CC9, new Item.Properties());
 *///?}
   }
 
