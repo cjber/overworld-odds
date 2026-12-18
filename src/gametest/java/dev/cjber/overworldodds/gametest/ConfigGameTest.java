@@ -9,7 +9,7 @@ import dev.cjber.overworldodds.regionalresources.RegionalResourcesFeature;
 import java.io.IOException;
 import java.nio.file.Files;
 import net.fabricmc.fabric.api.gametest.v1.FabricGameTest;
-import net.fabricmc.loader.api.FabricLoader;
+import dev.cjber.overworldodds.platform.Platform;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
 
@@ -22,7 +22,7 @@ public final class ConfigGameTest {
       root =
           JsonParser.parseString(
                   Files.readString(
-                      FabricLoader.getInstance().getConfigDir().resolve(ConfigFile.FILE_NAME)))
+                      Platform.get().configDir().resolve(ConfigFile.FILE_NAME)))
               .getAsJsonObject();
     } catch (IOException e) {
       throw new IllegalStateException(e);

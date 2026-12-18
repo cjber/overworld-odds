@@ -102,11 +102,7 @@ public final class TestCompat {
   }
 
   public static boolean conditionPasses(String feature) {
-//? if >=1.21 {
-    return new FeatureEnabledCondition(feature).test(null);
-//?} else {
-/*    return FeatureEnabledCondition.enabled(feature);
-*///?}
+    return FeatureEnabledCondition.enabled(feature);
   }
 
   public static EntityType<?> eggType(SpawnEggItem egg) {

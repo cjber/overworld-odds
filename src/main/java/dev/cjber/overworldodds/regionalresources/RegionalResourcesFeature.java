@@ -10,21 +10,16 @@ import dev.cjber.overworldodds.regionalresources.item.ProspectorsCompassItem;
 import dev.cjber.overworldodds.regionalresources.world.RegionalFeature;
 import java.nio.file.Files;
 import java.nio.file.Path;
-import net.fabricmc.fabric.api.biome.v1.BiomeModificationContext;
-import net.fabricmc.fabric.api.biome.v1.BiomeModifications;
-import net.fabricmc.fabric.api.biome.v1.BiomeSelectors;
-import net.fabricmc.fabric.api.biome.v1.ModificationPhase;
-import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback;
-import net.fabricmc.fabric.api.itemgroup.v1.ItemGroupEvents;
-import net.fabricmc.loader.api.FabricLoader;
-import net.minecraft.core.Registry;
-import net.minecraft.core.registries.BuiltInRegistries;
+import dev.cjber.overworldodds.compat.Ids;
+import dev.cjber.overworldodds.platform.Platform;
+import java.util.ArrayList;
+import java.util.List;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
-import net.minecraft.world.item.CreativeModeTabs;
+import net.minecraft.world.item.CreativeModeTab;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.item.Item;
-import net.minecraft.world.level.levelgen.GenerationStep;
 import net.minecraft.world.level.levelgen.placement.PlacedFeature;
 
 /**
@@ -41,6 +36,8 @@ public final class RegionalResourcesFeature extends Feature<Settings> {
   public static final ResourceKey<PlacedFeature> REGIONAL_CROP_KEY =
       ResourceKey.create(Registries.PLACED_FEATURE, OverworldOdds.id("regional_crop"));
 
+  private static final ResourceKey<CreativeModeTab> TOOLS_TAB =
+      ResourceKey.create(Registries.CREATIVE_MODE_TAB, Ids.minecraft("tools_and_utilities"));
   public static final ResourceLocation PROSPECTORS_COMPASS_ID =
       OverworldOdds.id("prospectors_compass");
   public static final Item PROSPECTORS_COMPASS =
@@ -67,59 +64,33 @@ public final class RegionalResourcesFeature extends Feature<Settings> {
 
   @Override
   public void register() {
-    Registry.register(
-        BuiltInRegistries.FEATURE,
-        OverworldOdds.id("regional_ore"),
-        new RegionalFeature(RegionalFeature.Kind.ORE));
-    Registry.register(
-        BuiltInRegistries.FEATURE,
-        OverworldOdds.id("regional_crop"),
-        new RegionalFeature(RegionalFeature.Kind.CROP));
-    Registry.register(BuiltInRegistries.ITEM, PROSPECTORS_COMPASS_ID, PROSPECTORS_COMPASS);
+    Platform.get()
+        .registerFeature(OverworldOdds.id("regional_ore"), new RegionalFeature(RegionalFeature.Kind.ORE));
+    Platform.get()
+        .registerFeature(OverworldOdds.id("regional_crop"), new RegionalFeature(RegionalFeature.Kind.CROP));
+    Platform.get().registerItem(PROSPECTORS_COMPASS_ID, PROSPECTORS_COMPASS);
   }
 
   @Override
   public void enable() {
     registerBiomeModifications();
-    ItemGroupEvents.modifyEntriesEvent(CreativeModeTabs.TOOLS_AND_UTILITIES)
-        .register(entries -> entries.accept(PROSPECTORS_COMPASS));
-    CommandRegistrationCallback.EVENT.register(
-        (dispatcher, registryAccess, environment) -> RegionalCommands.register(dispatcher));
+    Platform.get()
+        .modifyCreativeTab(
+            TOOLS_TAB, entries -> entries.accept(PROSPECTORS_COMPASS));
+    Platform.get().registerCommands(RegionalCommands::register);
   }
 
   private void registerBiomeModifications() {
-    BiomeModifications.create(OverworldOdds.id("regional_resources"))
-        .add(
-            ModificationPhase.REMOVALS,
-            BiomeSelectors.foundInOverworld().or(BiomeSelectors.foundInTheNether()),
-            this::removeReplacedFeatures)
-        .add(
-            ModificationPhase.ADDITIONS,
-            BiomeSelectors.foundInOverworld().or(BiomeSelectors.foundInTheNether()),
-            context ->
-                context
-                    .getGenerationSettings()
-                    .addFeature(GenerationStep.Decoration.UNDERGROUND_ORES, REGIONAL_ORE_KEY))
-        .add(
-            ModificationPhase.ADDITIONS,
-            BiomeSelectors.foundInOverworld(),
-            context ->
-                context
-                    .getGenerationSettings()
-                    .addFeature(GenerationStep.Decoration.VEGETAL_DECORATION, REGIONAL_CROP_KEY));
-  }
-
-  private void removeReplacedFeatures(BiomeModificationContext context) {
+    List<ResourceLocation> removed = new ArrayList<>();
     for (ResourceConfig resource : config().resources) {
       for (String replaced : resource.replace) {
         ResourceLocation location = ResourceLocation.tryParse(replaced);
         if (location != null) {
-          context
-              .getGenerationSettings()
-              .removeFeature(ResourceKey.create(Registries.PLACED_FEATURE, location));
+          removed.add(location);
         }
       }
     }
+    Platform.get().addRegionalBiomeFeatures(removed, REGIONAL_ORE_KEY, REGIONAL_CROP_KEY);
   }
 
   /**
@@ -127,7 +98,7 @@ public final class RegionalResourcesFeature extends Feature<Settings> {
    * regional_resources reload}. The switch is left alone because it only takes effect at start-up.
    */
   public boolean reloadConfig() {
-    Path path = FabricLoader.getInstance().getConfigDir().resolve(ConfigFile.FILE_NAME);
+    Path path = Platform.get().configDir().resolve(ConfigFile.FILE_NAME);
     try {
       JsonObject root = JsonParser.parseString(Files.readString(path)).getAsJsonObject();
       var section = root.get(ID);

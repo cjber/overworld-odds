@@ -2,7 +2,7 @@ package dev.cjber.overworldodds.retrogen;
 
 import com.google.gson.JsonObject;
 import dev.cjber.overworldodds.Feature;
-import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback;
+import dev.cjber.overworldodds.platform.Platform;
 
 /**
  * Places structures from the loaded structure sets into chunks that were generated before the
@@ -34,7 +34,6 @@ public final class RetrogenFeature extends Feature<Settings> {
   @Override
   public void enable() {
     RetrogenCommand command = new RetrogenCommand(this);
-    CommandRegistrationCallback.EVENT.register(
-        (dispatcher, registryAccess, environment) -> command.register(dispatcher));
+    Platform.get().registerCommands(command::register);
   }
 }

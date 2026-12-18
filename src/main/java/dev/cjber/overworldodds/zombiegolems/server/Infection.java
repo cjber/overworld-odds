@@ -7,7 +7,7 @@ import dev.cjber.overworldodds.zombiegolems.logic.GolemSpawnMath;
 import dev.cjber.overworldodds.zombiegolems.registry.ModEntities;
 import dev.cjber.overworldodds.zombiegolems.registry.ModTags;
 import java.util.function.DoubleSupplier;
-import net.fabricmc.fabric.api.entity.event.v1.ServerEntityCombatEvents;
+import dev.cjber.overworldodds.platform.Platform;
 import net.minecraft.nbt.NbtOps;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.Difficulty;
@@ -24,7 +24,7 @@ public final class Infection {
   private Infection() {}
 
   public static void register() {
-    ServerEntityCombatEvents.AFTER_KILLED_OTHER_ENTITY.register((level, killer, killed) -> {
+    Platform.get().onAfterKilledOtherEntity((level, killer, killed) -> {
       if (ZombieGolemsFeature.INSTANCE.enabled()) {
         afterKill(
             level, killer, killed, ZombieGolemsFeature.INSTANCE.config(), level.random::nextDouble);

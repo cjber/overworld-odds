@@ -18,7 +18,7 @@ import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
 import net.fabricmc.fabric.api.gametest.v1.FabricGameTest;
-import net.fabricmc.loader.api.FabricLoader;
+import dev.cjber.overworldodds.platform.Platform;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.gametest.framework.GameTest;
@@ -603,7 +603,7 @@ public final class RegionalGameTest implements FabricGameTest {
   }
 
   private static void checkReload(ServerLevel level) {
-    Path path = FabricLoader.getInstance().getConfigDir().resolve(ConfigFile.FILE_NAME);
+    Path path = Platform.get().configDir().resolve(ConfigFile.FILE_NAME);
     Settings previous = FEATURE.config();
     String original = null;
     try {

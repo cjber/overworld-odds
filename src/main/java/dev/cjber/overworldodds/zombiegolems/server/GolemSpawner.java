@@ -8,7 +8,7 @@ import dev.cjber.overworldodds.zombiegolems.registry.ModEntities;
 import dev.cjber.overworldodds.zombiegolems.registry.ModTags;
 import java.util.List;
 import java.util.function.DoubleSupplier;
-import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
+import dev.cjber.overworldodds.platform.Platform;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
@@ -28,7 +28,7 @@ public final class GolemSpawner {
   private GolemSpawner() {}
 
   public static void register() {
-    ServerTickEvents.END_WORLD_TICK.register(level -> {
+    Platform.get().onServerLevelTick(level -> {
       ZombieGolemsSettings settings = ZombieGolemsFeature.INSTANCE.config();
       if (!ZombieGolemsFeature.INSTANCE.enabled()
           || level.getGameTime() % settings.spawnIntervalTicks != 0) {

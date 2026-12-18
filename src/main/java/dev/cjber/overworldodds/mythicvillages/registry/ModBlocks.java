@@ -2,10 +2,9 @@ package dev.cjber.overworldodds.mythicvillages.registry;
 
 import dev.cjber.overworldodds.OverworldOdds;
 import dev.cjber.overworldodds.mythicvillages.culture.Culture;
+import dev.cjber.overworldodds.platform.Platform;
 import java.util.EnumMap;
 import java.util.Map;
-import net.minecraft.core.Registry;
-import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.block.state.BlockBehaviour;
@@ -19,10 +18,10 @@ public final class ModBlocks {
   public static void register() {
     for (Culture culture : Culture.values()) {
       Block block =
-          Registry.register(
-              BuiltInRegistries.BLOCK,
-              OverworldOdds.id(culture.stallId()),
-              new Block(BlockBehaviour.Properties.of().strength(2.5f).sound(SoundType.WOOD)));
+          Platform.get()
+              .registerBlock(
+                  OverworldOdds.id(culture.stallId()),
+                  new Block(BlockBehaviour.Properties.of().strength(2.5f).sound(SoundType.WOOD)));
       STALLS.put(culture, block);
     }
   }

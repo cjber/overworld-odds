@@ -9,7 +9,7 @@ import dev.cjber.overworldodds.mythicvillages.entity.Kitsune;
 import dev.cjber.overworldodds.mythicvillages.entity.Minotaur;
 import dev.cjber.overworldodds.mythicvillages.entity.Sphinx;
 import dev.cjber.overworldodds.mythicvillages.registry.ModEntities;
-import net.fabricmc.fabric.api.client.rendering.v1.EntityRendererRegistry;
+import dev.cjber.overworldodds.platform.Platform;
 import net.minecraft.resources.ResourceLocation;
 
 public final class MythicVillagesClient {
@@ -17,12 +17,12 @@ public final class MythicVillagesClient {
 
   /** Registers the four guardian renderers. */
   public static void init() {
-    EntityRendererRegistry.register(
+    Platform.get().registerEntityRenderer(
         ModEntities.MINOTAUR,
         context ->
             new MythicMobRenderer<>(
                 context, new MinotaurModel<Minotaur>(), 0.8f, texture("minotaur")));
-    EntityRendererRegistry.register(
+    Platform.get().registerEntityRenderer(
         ModEntities.FENRIR,
         context ->
             new MythicMobRenderer<Fenrir, MythicQuadrupedModel<Fenrir>>(
@@ -30,7 +30,7 @@ public final class MythicVillagesClient {
                 new MythicQuadrupedModel<>(MythicQuadrupedModel.Variant.FENRIR),
                 0.7f,
                 texture("fenrir")));
-    EntityRendererRegistry.register(
+    Platform.get().registerEntityRenderer(
         ModEntities.SPHINX,
         context ->
             new MythicMobRenderer<Sphinx, MythicQuadrupedModel<Sphinx>>(
@@ -38,7 +38,7 @@ public final class MythicVillagesClient {
                 new MythicQuadrupedModel<>(MythicQuadrupedModel.Variant.SPHINX),
                 0.9f,
                 texture("sphinx")));
-    EntityRendererRegistry.register(
+    Platform.get().registerEntityRenderer(
         ModEntities.KITSUNE,
         context ->
             new MythicMobRenderer<Kitsune, MythicQuadrupedModel<Kitsune>>(

@@ -3,12 +3,9 @@ package dev.cjber.overworldodds.mythicvillages.registry;
 import dev.cjber.overworldodds.OverworldOdds;
 import dev.cjber.overworldodds.mythicvillages.culture.Culture;
 import dev.cjber.overworldodds.mythicvillages.item.RelicItem;
+import dev.cjber.overworldodds.platform.Platform;
 import java.util.EnumMap;
 import java.util.Map;
-import net.fabricmc.fabric.api.itemgroup.v1.FabricItemGroup;
-import net.fabricmc.fabric.api.itemgroup.v1.ItemGroupEvents;
-import net.minecraft.core.Registry;
-import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceKey;
@@ -35,14 +32,12 @@ public final class ModItems {
   public static void register() {
     for (Culture culture : Culture.values()) {
       Item currency =
-          Registry.register(
-              BuiltInRegistries.ITEM,
-              OverworldOdds.id(culture.currencyItem()),
-              new Item(new Item.Properties()));
+          Platform.get()
+              .registerItem(OverworldOdds.id(culture.currencyItem()), new Item(new Item.Properties()));
       Item weapon =
-          Registry.register(
-              BuiltInRegistries.ITEM,
-              OverworldOdds.id(culture.weaponItem()),
+          Platform.get()
+              .registerItem(
+                  OverworldOdds.id(culture.weaponItem()),
 //? if >=1.21 {
               culture == Culture.NORSE
                   ? new AxeItem(
@@ -61,44 +56,44 @@ public final class ModItems {
                   : new SwordItem(Tiers.IRON, 3, -2.4f, new Item.Properties()));
 *///?}
       Item trophy =
-          Registry.register(
-              BuiltInRegistries.ITEM,
-              OverworldOdds.id(culture.trophyItem()),
-              new Item(new Item.Properties().fireResistant()));
+          Platform.get()
+              .registerItem(
+                  OverworldOdds.id(culture.trophyItem()),
+                  new Item(new Item.Properties().fireResistant()));
       Item relic =
-          Registry.register(
-              BuiltInRegistries.ITEM,
-              OverworldOdds.id(culture.relicItem()),
-              new RelicItem(culture, new Item.Properties().durability(32).fireResistant()));
+          Platform.get()
+              .registerItem(
+                  OverworldOdds.id(culture.relicItem()),
+                  new RelicItem(culture, new Item.Properties().durability(32).fireResistant()));
       SpawnEggItem spawnEgg =
-          Registry.register(
-              BuiltInRegistries.ITEM,
-              OverworldOdds.id(culture.creatureId() + "_spawn_egg"),
-              new SpawnEggItem(
-                  ModEntities.creature(culture),
-                  spawnEggColor(culture),
-                  spawnEggSpot(culture),
-                  new Item.Properties()));
-      Registry.register(
-          BuiltInRegistries.ITEM,
-          OverworldOdds.id(culture.stallId()),
-          new BlockItem(ModBlocks.stall(culture), new Item.Properties()));
+          Platform.get()
+              .registerItem(
+                  OverworldOdds.id(culture.creatureId() + "_spawn_egg"),
+                  new SpawnEggItem(
+                      ModEntities.creature(culture),
+                      spawnEggColor(culture),
+                      spawnEggSpot(culture),
+                      new Item.Properties()));
+      Platform.get()
+          .registerItem(
+              OverworldOdds.id(culture.stallId()),
+              new BlockItem(ModBlocks.stall(culture), new Item.Properties()));
       ITEMS.put(culture, new CultureItems(currency, weapon, trophy, relic, spawnEgg));
     }
 
-    Registry.register(
-        BuiltInRegistries.CREATIVE_MODE_TAB,
-        TAB.location(),
-        FabricItemGroup.builder()
-            .title(Component.translatable("itemGroup.overworldodds.mythic_villages"))
-            .icon(() -> new ItemStack(currency(Culture.HELLENIC)))
-            .build());
+    Platform.get()
+        .registerCreativeTab(
+            TAB.location(),
+            Component.translatable("itemGroup.overworldodds.mythic_villages"),
+            () -> new ItemStack(currency(Culture.HELLENIC)));
   }
 
   /** Fills the creative tab; called only while the feature is on. */
   public static void addToCreativeTab() {
-    ItemGroupEvents.modifyEntriesEvent(TAB)
-        .register(output -> {
+    Platform.get()
+        .modifyCreativeTab(
+            TAB,
+            output -> {
           for (Culture culture : Culture.values()) {
             output.accept(currency(culture));
             output.accept(weapon(culture));

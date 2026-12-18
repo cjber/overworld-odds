@@ -9,8 +9,7 @@ import dev.cjber.overworldodds.mythicvillages.registry.ModItems;
 import dev.cjber.overworldodds.mythicvillages.registry.ModProfessions;
 import dev.cjber.overworldodds.mythicvillages.worldgen.VillagePlacement;
 import dev.cjber.overworldodds.mythicvillages.worldgen.VillageStructure;
-import net.minecraft.core.Registry;
-import net.minecraft.core.registries.BuiltInRegistries;
+import dev.cjber.overworldodds.platform.Platform;
 import net.minecraft.resources.ResourceLocation;
 
 /**
@@ -52,12 +51,8 @@ public final class MythicVillagesFeature extends Feature<Settings> {
 
   @Override
   public void register() {
-    Registry.register(
-        BuiltInRegistries.STRUCTURE_PLACEMENT,
-        OverworldOdds.id("village_spread"),
-        VillagePlacement.TYPE);
-    Registry.register(
-        BuiltInRegistries.STRUCTURE_TYPE, OverworldOdds.id("village"), VillageStructure.TYPE);
+    Platform.get().registerStructurePlacement(OverworldOdds.id("village_spread"), VillagePlacement.TYPE);
+    Platform.get().registerStructureType(OverworldOdds.id("village"), VillageStructure.TYPE);
     ModBlocks.register();
     ModEntities.register();
     ModItems.register();

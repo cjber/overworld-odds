@@ -1,13 +1,10 @@
 pluginManagement {
     repositories {
-        maven {
-            name = 'Fabric'
-            url = 'https://maven.fabricmc.net/'
-        }
-        maven {
-            name = 'KikuGie'
-            url = 'https://maven.kikugie.dev/releases'
-        }
+        maven { url 'https://maven.fabricmc.net/' }
+        maven { url 'https://maven.architectury.dev/' }
+        maven { url 'https://maven.minecraftforge.net/' }
+        maven { url 'https://maven.neoforged.net/releases/' }
+        maven { url 'https://maven.kikugie.dev/releases' }
         mavenCentral()
         gradlePluginPortal()
     }
@@ -17,12 +14,13 @@ plugins {
     id 'dev.kikugie.stonecutter' version '0.9.8'
 }
 
-// One source tree, one jar per Minecraft version. The code in src/ is the 1.21.1 code; the
-// //? comments inside it switch to the 1.20.1 form when the active version is 1.20.1.
+// One source tree: versions/<minecraft> holds the shared code and each loader branch adds its
+// platform implementation and metadata.
 stonecutter {
+    centralScript = 'build.gradle'
     create(rootProject) {
-        versions '1.20.1', '1.21.1'
-        vcsVersion = '1.21.1'
+        versions '1.21.1'
+        branch('fabric') { inherit() }
     }
 }
 

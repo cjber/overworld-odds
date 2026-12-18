@@ -13,9 +13,14 @@
   "icon": "assets/overworldodds/icon.png",
   "environment": "*",
   "entrypoints": {
-    "main": ["dev.cjber.overworldodds.OverworldOdds"],
-    "client": ["dev.cjber.overworldodds.client.OverworldOddsClient"]
+    "main": ["dev.cjber.overworldodds.fabric.OverworldOddsFabric"],
+    "client": ["dev.cjber.overworldodds.fabric.OverworldOddsFabricClient"]
   },
   "mixins": ["overworldodds.mixins.json"],
-  "depends": {"fabricloader": ">=0.20.1", "fabric-api": "*", "minecraft": "${minecraft_range}", "java": ">=${java_version}"}
+  "depends": {
+    "fabricloader": ">=0.20.1",
+    "fabric-api": "*",
+    "minecraft": "${minecraft_range}",
+    "java": ">=${java_version}"
+  }
 }

@@ -5,12 +5,9 @@ import dev.cjber.overworldodds.OverworldOdds;
 import dev.cjber.overworldodds.compat.Compat;
 import dev.cjber.overworldodds.mythicvillages.culture.Culture;
 import dev.cjber.overworldodds.mythicvillages.trade.CultureMapTrade;
+import dev.cjber.overworldodds.platform.Platform;
 import java.util.EnumMap;
 import java.util.Map;
-import net.fabricmc.fabric.api.object.builder.v1.trade.TradeOfferHelper;
-import net.fabricmc.fabric.api.object.builder.v1.world.poi.PointOfInterestHelper;
-import net.minecraft.core.Registry;
-import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.sounds.SoundEvents;
@@ -28,8 +25,7 @@ public final class ModProfessions {
 
   public static void register() {
     for (Culture culture : Culture.values()) {
-      PointOfInterestHelper.register(
-          OverworldOdds.id(culture.stallId()), 1, 1, ModBlocks.stall(culture));
+      Platform.get().registerPoi(OverworldOdds.id(culture.stallId()), 1, 1, ModBlocks.stall(culture));
       ResourceKey<PoiType> poiKey =
           ResourceKey.create(
               Registries.POINT_OF_INTEREST_TYPE, OverworldOdds.id(culture.stallId()));
@@ -43,7 +39,7 @@ public final class ModProfessions {
               ImmutableSet.of(),
               ImmutableSet.of(),
               SoundEvents.VILLAGER_WORK_CARTOGRAPHER);
-      Registry.register(BuiltInRegistries.VILLAGER_PROFESSION, professionKey, profession);
+      Platform.get().registerProfession(professionKey.location(), profession);
       PROFESSIONS.put(culture, profession);
     }
   }
@@ -54,10 +50,11 @@ public final class ModProfessions {
       registerTrades(culture, profession(culture));
     }
     // Cartographers also chart all four cultures, as their vanilla maps chart other structures.
-    TradeOfferHelper.registerVillagerOffers(
-        VillagerProfession.CARTOGRAPHER,
-        4,
-        listings -> {
+    Platform.get()
+        .registerVillagerOffers(
+            VillagerProfession.CARTOGRAPHER,
+            4,
+            listings -> {
           for (Culture culture : Culture.values()) {
             listings.add(new CultureMapTrade(culture));
           }
@@ -69,29 +66,32 @@ public final class ModProfessions {
     Item weapon = ModItems.weapon(culture);
     Item trophy = ModItems.trophy(culture);
 
-    TradeOfferHelper.registerVillagerOffers(
-        profession,
-        1,
-        listings -> {
+    Platform.get()
+        .registerVillagerOffers(
+            profession,
+            1,
+            listings -> {
           // The merchant buys local coin for emeralds and sells the culture's weapon.
           listings.add((trader, random) ->
               Compat.offer(currency, 4, new ItemStack(Items.EMERALD), 16, 2, 0.05f));
           listings.add((trader, random) ->
               Compat.offer(Items.EMERALD, 9, new ItemStack(weapon), 3, 5, 0.05f));
         });
-    TradeOfferHelper.registerVillagerOffers(
-        profession,
-        2,
-        listings -> {
+    Platform.get()
+        .registerVillagerOffers(
+            profession,
+            2,
+            listings -> {
           listings.add((trader, random) ->
               Compat.offer(trophy, 1, new ItemStack(Items.EMERALD, 6), 8, 5, 0.05f));
           // A merchant knows the road to the next culture's village.
           listings.add(new CultureMapTrade(CultureMapTrade.neighbour(culture)));
         });
-    TradeOfferHelper.registerVillagerOffers(
-        profession,
-        3,
-        listings ->
+    Platform.get()
+        .registerVillagerOffers(
+            profession,
+            3,
+            listings ->
             listings.add((trader, random) ->
                 Compat.offer(Items.EMERALD, 14, new ItemStack(trophy), 2, 10, 0.05f)));
   }

@@ -9,9 +9,7 @@ import dev.cjber.overworldodds.mythicvillages.entity.Fenrir;
 import dev.cjber.overworldodds.mythicvillages.entity.Kitsune;
 import dev.cjber.overworldodds.mythicvillages.entity.Minotaur;
 import dev.cjber.overworldodds.mythicvillages.entity.Sphinx;
-import net.fabricmc.fabric.api.object.builder.v1.entity.FabricDefaultAttributeRegistry;
-import net.minecraft.core.Registry;
-import net.minecraft.core.registries.BuiltInRegistries;
+import dev.cjber.overworldodds.platform.Platform;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.entity.EntityType;
@@ -22,52 +20,53 @@ public final class ModEntities {
   public static final TagKey<EntityType<?>> GUARDIANS =
       TagKey.create(Registries.ENTITY_TYPE, MythicVillagesFeature.data("guardians"));
 
-  public static final EntityType<Minotaur> MINOTAUR =
-      Registry.register(
-          BuiltInRegistries.ENTITY_TYPE,
-          OverworldOdds.id("minotaur"),
-          EntityType.Builder.of(Minotaur::new, MobCategory.MONSTER)
-              .sized(0.9f, 2.2f)
-              .clientTrackingRange(8)
-              .build(OverworldOdds.id("minotaur").toString()));
-
-  public static final EntityType<Fenrir> FENRIR =
-      Registry.register(
-          BuiltInRegistries.ENTITY_TYPE,
-          OverworldOdds.id("fenrir"),
-          EntityType.Builder.of(Fenrir::new, MobCategory.MONSTER)
-              .sized(1.0f, 1.3f)
-              .fireImmune()
-              .clientTrackingRange(8)
-              .build(OverworldOdds.id("fenrir").toString()));
-
-  public static final EntityType<Sphinx> SPHINX =
-      Registry.register(
-          BuiltInRegistries.ENTITY_TYPE,
-          OverworldOdds.id("sphinx"),
-          EntityType.Builder.of(Sphinx::new, MobCategory.MONSTER)
-              .sized(1.2f, 1.5f)
-              .clientTrackingRange(8)
-              .build(OverworldOdds.id("sphinx").toString()));
-
-  public static final EntityType<Kitsune> KITSUNE =
-      Registry.register(
-          BuiltInRegistries.ENTITY_TYPE,
-          OverworldOdds.id("kitsune"),
-          EntityType.Builder.of(Kitsune::new, MobCategory.MONSTER)
-              .sized(0.7f, 0.8f)
-              .fireImmune()
-              .clientTrackingRange(8)
-              .build(OverworldOdds.id("kitsune").toString()));
+  public static EntityType<Minotaur> MINOTAUR;
+  public static EntityType<Fenrir> FENRIR;
+  public static EntityType<Sphinx> SPHINX;
+  public static EntityType<Kitsune> KITSUNE;
 
   private ModEntities() {}
 
   public static void register() {
+    MINOTAUR =
+        Platform.get()
+            .registerEntityType(
+                OverworldOdds.id("minotaur"),
+                EntityType.Builder.of(Minotaur::new, MobCategory.MONSTER)
+                    .sized(0.9f, 2.2f)
+                    .clientTrackingRange(8)
+                    .build(OverworldOdds.id("minotaur").toString()));
+    FENRIR =
+        Platform.get()
+            .registerEntityType(
+                OverworldOdds.id("fenrir"),
+                EntityType.Builder.of(Fenrir::new, MobCategory.MONSTER)
+                    .sized(1.0f, 1.3f)
+                    .fireImmune()
+                    .clientTrackingRange(8)
+                    .build(OverworldOdds.id("fenrir").toString()));
+    SPHINX =
+        Platform.get()
+            .registerEntityType(
+                OverworldOdds.id("sphinx"),
+                EntityType.Builder.of(Sphinx::new, MobCategory.MONSTER)
+                    .sized(1.2f, 1.5f)
+                    .clientTrackingRange(8)
+                    .build(OverworldOdds.id("sphinx").toString()));
+    KITSUNE =
+        Platform.get()
+            .registerEntityType(
+                OverworldOdds.id("kitsune"),
+                EntityType.Builder.of(Kitsune::new, MobCategory.MONSTER)
+                    .sized(0.7f, 0.8f)
+                    .fireImmune()
+                    .clientTrackingRange(8)
+                    .build(OverworldOdds.id("kitsune").toString()));
     Settings config = MythicVillagesFeature.settings();
-    FabricDefaultAttributeRegistry.register(MINOTAUR, Minotaur.createAttributes(config));
-    FabricDefaultAttributeRegistry.register(FENRIR, Fenrir.createAttributes(config));
-    FabricDefaultAttributeRegistry.register(SPHINX, Sphinx.createAttributes(config));
-    FabricDefaultAttributeRegistry.register(KITSUNE, Kitsune.createAttributes(config));
+    Platform.get().registerAttributes(MINOTAUR, Minotaur.createAttributes(config));
+    Platform.get().registerAttributes(FENRIR, Fenrir.createAttributes(config));
+    Platform.get().registerAttributes(SPHINX, Sphinx.createAttributes(config));
+    Platform.get().registerAttributes(KITSUNE, Kitsune.createAttributes(config));
   }
 
   public static EntityType<? extends AbstractMythicCreature> creature(Culture culture) {

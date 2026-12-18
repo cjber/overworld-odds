@@ -1,12 +1,12 @@
 package dev.cjber.overworldodds.config;
 
-import dev.cjber.overworldodds.Feature;
 import dev.cjber.overworldodds.OverworldOdds;
+import dev.cjber.overworldodds.platform.Platform;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
-import net.fabricmc.loader.api.FabricLoader;
+import dev.cjber.overworldodds.Feature;
 
 /** Loads config/overworldodds.json at start-up and writes back the complete file. */
 public final class ConfigFile {
@@ -14,8 +14,8 @@ public final class ConfigFile {
 
   private ConfigFile() {}
 
-  public static void load(List<Feature<?>> features) {
-    load(FabricLoader.getInstance().getConfigDir().resolve(FILE_NAME), features);
+  public static void load(Platform platform, List<Feature<?>> features) {
+    load(platform.configDir().resolve(FILE_NAME), features);
   }
 
   static void load(Path path, List<Feature<?>> features) {
