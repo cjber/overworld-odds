@@ -1,5 +1,7 @@
 package dev.cjber.overworldodds.gametest.mythicvillages;
 
+import dev.cjber.overworldodds.gametest.TestCompat;
+import dev.cjber.overworldodds.compat.Ids;
 import com.google.gson.JsonObject;
 import com.mojang.serialization.JsonOps;
 import dev.cjber.overworldodds.OverworldOdds;
@@ -49,7 +51,11 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.DoubleBlockHalf;
 import net.minecraft.world.level.chunk.ChunkGenerator;
 import net.minecraft.world.level.chunk.ChunkGeneratorStructureState;
+//? if >=1.21 {
 import net.minecraft.world.level.chunk.status.ChunkStatus;
+//?} else {
+/*import net.minecraft.world.level.chunk.ChunkStatus;
+*///?}
 import net.minecraft.world.level.levelgen.NoiseBasedChunkGenerator;
 import net.minecraft.world.level.levelgen.RandomState;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
@@ -68,7 +74,7 @@ import net.minecraft.world.phys.AABB;
 public final class VillageWorldgenTests {
   /** Ordinary overworld terrain, added to the test world by its test-only world preset. */
   public static final ResourceKey<Level> HILLS =
-      ResourceKey.create(Registries.DIMENSION, ResourceLocation.parse("overworldodds_test:hills"));
+      ResourceKey.create(Registries.DIMENSION, Ids.parse("overworldodds_test:hills"));
 
   private static final long[] SEEDS = {0L, 1L, 2L, 3L};
   private static final int SEARCH_CELLS = 24;
@@ -89,7 +95,7 @@ public final class VillageWorldgenTests {
       String folder = culture.villageStructureId();
       Set<String> reached = reachablePieces(level, culture);
       Set<String> shipped = new TreeSet<>();
-      String root = "structure/mythic_villages/" + folder;
+      String root = TestCompat.structureFolder() + "/mythic_villages/" + folder;
       for (ResourceLocation template :
           level
               .getServer()
@@ -162,7 +168,7 @@ public final class VillageWorldgenTests {
     Settings original = MythicVillagesFeature.settings();
     try {
       for (Culture culture : Culture.values()) {
-        ChunkPos chunk = villages(level, culture, noise, level.getSeed()).getFirst().getChunkPos();
+        ChunkPos chunk = villages(level, culture, noise, level.getSeed()).get(0).getChunkPos();
         EnumSet<Culture> others = EnumSet.allOf(Culture.class);
         others.remove(culture);
         MythicVillagesFeature.INSTANCE.setConfig(
@@ -298,7 +304,7 @@ public final class VillageWorldgenTests {
     List<AbstractMythicCreature> guardians =
         level.getEntitiesOfClass(AbstractMythicCreature.class, box);
     test.assertTrue(
-        guardians.size() == 1 && guardians.getFirst().culture() == culture,
+        guardians.size() == 1 && guardians.get(0).culture() == culture,
         culture + " village has the guardians " + guardians);
     Building centre =
         pieces(level, village.start()).stream()
@@ -306,11 +312,11 @@ public final class VillageWorldgenTests {
             .findFirst()
             .orElseThrow();
     test.assertTrue(
-        AABB.of(centre.box()).inflate(8).intersects(guardians.getFirst().getBoundingBox()),
+        AABB.of(centre.box()).inflate(8).intersects(guardians.get(0).getBoundingBox()),
         culture + " guardian is not at its shrine");
     // The guardian chases whatever it fights to the edge of its leash, so the market sits beyond
     // it.
-    AbstractMythicCreature guardian = guardians.getFirst();
+    AbstractMythicCreature guardian = guardians.get(0);
     for (Villager merchant : merchants) {
       double distance = Math.sqrt(merchant.distanceToSqr(guardian));
       test.assertTrue(
@@ -506,12 +512,7 @@ public final class VillageWorldgenTests {
   }
 
   private static String name(ServerLevel level, StructurePoolElement element) {
-    JsonObject json =
-        StructurePoolElement.CODEC
-            .encodeStart(
-                level.registryAccess().createSerializationContext(JsonOps.INSTANCE), element)
-            .getOrThrow()
-            .getAsJsonObject();
+    JsonObject json = TestCompat.encodePoolElement(level, element);
     String location = json.get("location").getAsString();
     return location.substring(location.lastIndexOf('/') + 1);
   }
@@ -554,10 +555,10 @@ public final class VillageWorldgenTests {
             readTemplate(
                 level,
                 MythicVillagesFeature.data(folder + "/" + piece)
-                    .withPath(path -> "structure/" + path + ".nbt"));
+                    .withPath(path -> TestCompat.structureFolder() + "/" + path + ".nbt"));
         for (Tag block : template.getList("blocks", Tag.TAG_COMPOUND)) {
           CompoundTag data = ((CompoundTag) block).getCompound("nbt");
-          if (data.contains("pool")) open.add(ResourceLocation.parse(data.getString("pool")));
+          if (data.contains("pool")) open.add(Ids.parse(data.getString("pool")));
         }
       }
       open.add(pools.get(id).getFallback().unwrapKey().orElseThrow().location());
@@ -567,7 +568,7 @@ public final class VillageWorldgenTests {
 
   private static CompoundTag readTemplate(ServerLevel level, ResourceLocation file) {
     try (InputStream in = level.getServer().getResourceManager().open(file)) {
-      return NbtIo.readCompressed(in, NbtAccounter.unlimitedHeap());
+      return TestCompat.readTemplate(in);
     } catch (IOException error) {
       throw new UncheckedIOException(error);
     }
@@ -577,7 +578,7 @@ public final class VillageWorldgenTests {
   private static void checkTemplate(GameTestHelper test, CompoundTag template, String name) {
     for (Tag entry : template.getList("palette", Tag.TAG_COMPOUND)) {
       CompoundTag state = (CompoundTag) entry;
-      ResourceLocation id = ResourceLocation.parse(state.getString("Name"));
+      ResourceLocation id = Ids.parse(state.getString("Name"));
       test.assertTrue(BuiltInRegistries.BLOCK.containsKey(id), name + " uses unknown block " + id);
       Block block = BuiltInRegistries.BLOCK.get(id);
       CompoundTag properties = state.getCompound("Properties");
@@ -594,7 +595,7 @@ public final class VillageWorldgenTests {
     for (Tag entity : entities) {
       CompoundTag data = ((CompoundTag) entity).getCompound("nbt");
       test.assertTrue(
-          BuiltInRegistries.ENTITY_TYPE.containsKey(ResourceLocation.parse(data.getString("id"))),
+          BuiltInRegistries.ENTITY_TYPE.containsKey(Ids.parse(data.getString("id"))),
           name + " holds unknown entity " + data.getString("id"));
       test.assertTrue(
           !data.contains("VillagerData") || data.getCompound("VillagerData").getInt("level") == 1,

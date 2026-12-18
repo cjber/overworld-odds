@@ -1,5 +1,6 @@
 package dev.cjber.overworldodds.client.ghosts;
 
+import dev.cjber.overworldodds.compat.Ids;
 import dev.cjber.overworldodds.ghosts.entity.PhaseGhost;
 import net.minecraft.client.model.HierarchicalModel;
 import net.minecraft.client.model.geom.ModelLayerLocation;
@@ -15,7 +16,7 @@ import net.minecraft.util.Mth;
 public class GhostModel extends HierarchicalModel<PhaseGhost> {
   public static final ModelLayerLocation LAYER =
       new ModelLayerLocation(
-          ResourceLocation.fromNamespaceAndPath("overworldodds", "ghost"), "main");
+          Ids.of("overworldodds", "ghost"), "main");
 
   private final ModelPart root;
   private final ModelPart head;

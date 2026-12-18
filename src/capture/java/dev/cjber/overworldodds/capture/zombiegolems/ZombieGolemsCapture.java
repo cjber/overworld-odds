@@ -1,5 +1,6 @@
 package dev.cjber.overworldodds.capture.zombiegolems;
 
+import dev.cjber.overworldodds.compat.Ids;
 import dev.cjber.overworldodds.OverworldOdds;
 import dev.cjber.overworldodds.capture.Capture;
 import dev.cjber.overworldodds.capture.CaptureKit;
@@ -70,7 +71,7 @@ public final class ZombieGolemsCapture implements Capture {
       Sites.Site village =
           Sites.structure(
               level,
-              ResourceLocation.withDefaultNamespace("village_plains"),
+              Ids.minecraft("village_plains"),
               List.of(Biomes.PLAINS));
       stage = Sites.openGround(level, village.box()).orElseThrow();
       home = stage;

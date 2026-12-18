@@ -79,11 +79,21 @@ public final class Infection {
     zombie.finalizeSpawn(
         level,
         level.getCurrentDifficultyAt(zombie.blockPosition()),
+//? if >=1.21 {
         MobSpawnType.CONVERSION,
         new Zombie.ZombieGroupData(false, true));
+//?} else {
+/*        MobSpawnType.CONVERSION,
+        new Zombie.ZombieGroupData(false, true),
+        null);
+*///?}
     zombie.setVillagerData(villager.getVillagerData());
     zombie.setGossips(villager.getGossips().store(NbtOps.INSTANCE));
+//? if >=1.21 {
     zombie.setTradeOffers(villager.getOffers().copy());
+//?} else {
+/*    zombie.setTradeOffers(villager.getOffers().createTag());
+*///?}
     zombie.setVillagerXp(villager.getVillagerXp());
     level.levelEvent(null, 1026, zombie.blockPosition(), 0);
     return true;

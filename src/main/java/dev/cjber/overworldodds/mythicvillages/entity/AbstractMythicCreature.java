@@ -149,9 +149,14 @@ public abstract class AbstractMythicCreature extends Monster {
   }
 
   @Override
+//? if >=1.21 {
   protected void dropCustomDeathLoot(
       ServerLevel level, DamageSource damageSource, boolean recentlyHit) {
     super.dropCustomDeathLoot(level, damageSource, recentlyHit);
+//?} else {
+/*  protected void dropCustomDeathLoot(DamageSource damageSource, int looting, boolean recentlyHit) {
+    super.dropCustomDeathLoot(damageSource, looting, recentlyHit);
+*///?}
     Culture culture = culture();
     this.spawnAtLocation(new ItemStack(ModItems.trophy(culture)));
     if (this.random.nextFloat() < MythicVillagesFeature.settings().coinDropChance()) {

@@ -38,16 +38,30 @@ import net.minecraft.world.level.storage.loot.LootTable;
 
 public class ZombieGolemEntity extends IronGolem implements Enemy {
   private static final String CURE_TICKS_KEY = "CureTicks";
+//? if >=1.21 {
   private static final ResourceKey<LootTable> LOOT_TABLE =
       ResourceKey.create(
           net.minecraft.core.registries.Registries.LOOT_TABLE,
           OverworldOdds.id("zombie_golems/entities/zombie_golem"));
+//?} else {
+/*  private static final net.minecraft.resources.ResourceLocation LOOT_TABLE =
+      OverworldOdds.id("zombie_golems/entities/zombie_golem");
+*///?}
 
   private int cureTicks;
 
   public ZombieGolemEntity(EntityType<? extends IronGolem> entityType, Level level) {
     super(entityType, level);
   }
+//? if >=1.21 {
+
+//?} else {
+/*
+  @Override
+  public float maxUpStep() {
+    return 1.0f;
+  }
+*///?}
 
   public static AttributeSupplier.Builder createZombieGolemAttributes() {
     ZombieGolemsSettings settings = ZombieGolemsFeature.INSTANCE.config();
@@ -55,8 +69,12 @@ public class ZombieGolemEntity extends IronGolem implements Enemy {
         .add(Attributes.MAX_HEALTH, settings.golemMaxHealth)
         .add(Attributes.MOVEMENT_SPEED, settings.golemMovementSpeed)
         .add(Attributes.KNOCKBACK_RESISTANCE, 1.0)
+//? if >=1.21 {
         .add(Attributes.ATTACK_DAMAGE, settings.golemAttackDamage)
         .add(Attributes.STEP_HEIGHT, 1.0);
+//?} else {
+/*        .add(Attributes.ATTACK_DAMAGE, settings.golemAttackDamage);
+*///?}
   }
 
   @Override
@@ -91,7 +109,11 @@ public class ZombieGolemEntity extends IronGolem implements Enemy {
   }
 
   @Override
+//? if >=1.21 {
   public ResourceKey<LootTable> getDefaultLootTable() {
+//?} else {
+/*  public net.minecraft.resources.ResourceLocation getDefaultLootTable() {
+*///?}
     return LOOT_TABLE;
   }
 
@@ -172,7 +194,11 @@ public class ZombieGolemEntity extends IronGolem implements Enemy {
       return InteractionResult.PASS;
     }
     if (!level().isClientSide) {
+//? if >=1.21 {
       stack.consume(1, player);
+//?} else {
+/*      if (!player.getAbilities().instabuild) stack.shrink(1);
+*///?}
       startCuring(ZombieGolemsFeature.INSTANCE.config().cureTicks);
     }
     return InteractionResult.sidedSuccess(level().isClientSide);

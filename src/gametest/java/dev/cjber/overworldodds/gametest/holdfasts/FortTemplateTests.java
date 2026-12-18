@@ -1,5 +1,7 @@
 package dev.cjber.overworldodds.gametest.holdfasts;
 
+import net.minecraft.world.level.levelgen.structure.BoundingBox;
+import dev.cjber.overworldodds.compat.Ids;
 import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.HashSet;
@@ -59,7 +61,7 @@ public final class FortTemplateTests {
   private static final double STEP_UP = 0.6;
 
   private static final ResourceLocation LOOT_TABLE =
-      ResourceLocation.fromNamespaceAndPath("overworldodds", "holdfasts/chests/fort_cache");
+      Ids.of("overworldodds", "holdfasts/chests/fort_cache");
 
   @GameTest(template = HILL)
   public void hillFortWallsResistBlasts(GameTestHelper test) {
@@ -224,15 +226,16 @@ public final class FortTemplateTests {
   /** No mobs come with the fort, and its one chest draws from the fort cache loot table. */
   private static void unmannedWithOneCache(GameTestHelper test, String fort) {
     AABB box =
-        AABB.encapsulatingFullBlocks(
-            absolute(test, BlockPos.ZERO), absolute(test, new BlockPos(SIZE, 8, SIZE)));
+        AABB.of(
+            BoundingBox.fromCorners(
+                absolute(test, BlockPos.ZERO), absolute(test, new BlockPos(SIZE, 8, SIZE))));
     List<Entity> entities =
         test.getLevel().getEntities((Entity) null, box, entity -> !(entity instanceof Player));
     test.assertTrue(entities.isEmpty(), fort + " comes with entities: " + entities);
     var template =
         test.getLevel()
             .getStructureManager()
-            .get(ResourceLocation.fromNamespaceAndPath("overworldodds", "holdfasts/" + fort))
+            .get(Ids.of("overworldodds", "holdfasts/" + fort))
             .orElseThrow();
     var chests = template.filterBlocks(BlockPos.ZERO, new StructurePlaceSettings(), Blocks.CHEST);
     test.assertTrue(chests.size() == 1, fort + " has " + chests.size() + " chests");

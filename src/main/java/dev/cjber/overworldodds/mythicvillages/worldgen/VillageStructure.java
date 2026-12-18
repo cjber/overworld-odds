@@ -27,11 +27,19 @@ import net.minecraft.world.level.levelgen.structure.Structure;
 import net.minecraft.world.level.levelgen.structure.StructurePiece;
 import net.minecraft.world.level.levelgen.structure.StructureType;
 import net.minecraft.world.level.levelgen.structure.pieces.PiecesContainer;
+//? if >=1.21 {
 import net.minecraft.world.level.levelgen.structure.pools.DimensionPadding;
+//?} else {
+/*
+*///?}
 import net.minecraft.world.level.levelgen.structure.pools.JigsawPlacement;
 import net.minecraft.world.level.levelgen.structure.pools.StructureTemplatePool;
+//? if >=1.21 {
 import net.minecraft.world.level.levelgen.structure.pools.alias.PoolAliasLookup;
 import net.minecraft.world.level.levelgen.structure.templatesystem.LiquidSettings;
+//?} else {
+/*
+*///?}
 
 /**
  * A jigsaw structure that looks around its chunk for the most level dry ground and starts there, or
@@ -59,8 +67,13 @@ public final class VillageStructure extends Structure {
    */
   private static final int MAX_WET_SAMPLES = 4;
 
+//? if >=1.21 {
   public static final MapCodec<VillageStructure> CODEC =
       RecordCodecBuilder.mapCodec(instance ->
+//?} else {
+/*  public static final Codec<VillageStructure> CODEC =
+      RecordCodecBuilder.create(instance ->
+*///?}
           instance
               .group(
                   settingsCodec(instance),
@@ -109,6 +122,7 @@ public final class VillageStructure extends Structure {
     if (!MythicVillagesFeature.settings().cultureEnabled(culture)) return Optional.empty();
     return findSite(context)
         .flatMap(site ->
+//? if >=1.21 {
             JigsawPlacement.addPieces(
                 context,
                 startPool,
@@ -121,6 +135,17 @@ public final class VillageStructure extends Structure {
                 PoolAliasLookup.EMPTY,
                 DimensionPadding.ZERO,
                 LiquidSettings.APPLY_WATERLOGGING));
+//?} else {
+/*            JigsawPlacement.addPieces(
+                context,
+                startPool,
+                Optional.empty(),
+                size,
+                site,
+                false,
+                Optional.of(Heightmap.Types.WORLD_SURFACE_WG),
+                maxDistanceFromCenter));
+*///?}
   }
 
   private Optional<BlockPos> findSite(GenerationContext context) {

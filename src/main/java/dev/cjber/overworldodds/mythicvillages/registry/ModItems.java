@@ -41,6 +41,7 @@ public final class ModItems {
           Registry.register(
               BuiltInRegistries.ITEM,
               OverworldOdds.id(culture.weaponItem()),
+//? if >=1.21 {
               culture == Culture.NORSE
                   ? new AxeItem(
                       Tiers.IRON,
@@ -52,6 +53,11 @@ public final class ModItems {
                       new Item.Properties()
                           .durability(Tiers.IRON.getUses())
                           .attributes(SwordItem.createAttributes(Tiers.IRON, 3, -2.4f))));
+//?} else {
+/*              culture == Culture.NORSE
+                  ? new AxeItem(Tiers.IRON, 5.0f, -3.0f, new Item.Properties())
+                  : new SwordItem(Tiers.IRON, 3, -2.4f, new Item.Properties()));
+*///?}
       Item trophy =
           Registry.register(
               BuiltInRegistries.ITEM,

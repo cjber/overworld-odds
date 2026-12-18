@@ -1,5 +1,7 @@
 package dev.cjber.overworldodds.gametest.zombiegolems;
 
+import dev.cjber.overworldodds.gametest.TestCompat;
+import dev.cjber.overworldodds.compat.Ids;
 import dev.cjber.overworldodds.gametest.FeatureSwitch;
 import dev.cjber.overworldodds.zombiegolems.ZombieGolemsFeature;
 import dev.cjber.overworldodds.zombiegolems.ZombieGolemsSettings;
@@ -51,11 +53,11 @@ public final class ZombieGolemsGameTest {
   }
 
   private static void clearTestEntities(GameTestHelper helper) {
-    helper.killAllEntitiesOfClass(ZombieGolemEntity.class);
-    helper.killAllEntitiesOfClass(IronGolem.class);
-    helper.killAllEntitiesOfClass(ZombieVillager.class);
-    helper.killAllEntitiesOfClass(Villager.class);
-    helper.killAllEntitiesOfClass(ItemEntity.class);
+    TestCompat.killAll(helper, ZombieGolemEntity.class);
+    TestCompat.killAll(helper, IronGolem.class);
+    TestCompat.killAll(helper, ZombieVillager.class);
+    TestCompat.killAll(helper, Villager.class);
+    TestCompat.killAll(helper, ItemEntity.class);
   }
 
   private static int countNearbyDrops(ServerLevel world, BlockPos deathPos, Item item) {
@@ -287,20 +289,10 @@ public final class ZombieGolemsGameTest {
       batch = "zombie_golems_advancements")
   public void advancementsAreLoaded(GameTestHelper helper) {
     ServerLevel world = helper.getLevel();
-    if (world
-            .getServer()
-            .getAdvancements()
-            .get(ResourceLocation.fromNamespaceAndPath("overworldodds", "zombie_golems/root"))
-        == null) {
+    if (!TestCompat.advancementLoaded(world.getServer(), Ids.of("overworldodds", "zombie_golems/root"))) {
       throw new AssertionError("zombiegolems:root advancement is missing");
     }
-    if (world
-            .getServer()
-            .getAdvancements()
-            .get(
-                ResourceLocation.fromNamespaceAndPath(
-                    "overworldodds", "zombie_golems/infected_core"))
-        == null) {
+    if (!TestCompat.advancementLoaded(world.getServer(), Ids.of("overworldodds", "zombie_golems/infected_core"))) {
       throw new AssertionError("zombiegolems:infected_core advancement is missing");
     }
     helper.succeed();
@@ -419,7 +411,7 @@ public final class ZombieGolemsGameTest {
     clearTestEntities(helper);
     ServerLevel world = helper.getLevel();
     world.getServer().setDifficulty(Difficulty.NORMAL, true);
-    Player player = helper.makeMockPlayer(GameType.SURVIVAL);
+    Player player = TestCompat.mockPlayer(helper);
     ZombieGolemEntity golem = helper.spawn(ModEntities.ZOMBIE_GOLEM, 3, 1, 3);
     BlockPos start = golem.blockPosition();
 

@@ -17,5 +17,5 @@
     "client": ["dev.cjber.overworldodds.client.OverworldOddsClient"]
   },
   "mixins": ["overworldodds.mixins.json"],
-  "depends": {"fabricloader": ">=0.20.1", "fabric-api": "*", "minecraft": "~1.21.1", "java": ">=21"}
+  "depends": {"fabricloader": ">=0.20.1", "fabric-api": "*", "minecraft": "${minecraft_range}", "java": ">=${java_version}"}
 }

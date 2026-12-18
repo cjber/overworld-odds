@@ -1,5 +1,6 @@
 package dev.cjber.overworldodds.capture.holdfasts;
 
+import net.minecraft.util.Mth;
 import dev.cjber.overworldodds.OverworldOdds;
 import dev.cjber.overworldodds.capture.Capture;
 import dev.cjber.overworldodds.capture.CaptureKit;
@@ -101,7 +102,7 @@ public final class HoldfastsCapture implements Capture {
             Vec3 far = eye.add(over.subtract(eye).normalize().scale(110));
             if (Sites.clip(level, eye, far).getType() == HitResult.Type.MISS) sky++;
           }
-          double below = Math.clamp((fort.minY + 3 - eye.y) / 6, 0.1, 1);
+          double below = Mth.clamp((fort.minY + 3 - eye.y) / 6, 0.1, 1);
           // Water between the camera and the fort fills the foreground with nothing.
           int dry = 0;
           for (int step = 1; step <= 8; step++) {

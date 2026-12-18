@@ -1,5 +1,6 @@
 package dev.cjber.overworldodds.gametest.regionalresources;
 
+import dev.cjber.overworldodds.compat.Ids;
 import com.google.gson.JsonObject;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import dev.cjber.overworldodds.OverworldOdds;
@@ -340,7 +341,7 @@ public final class RegionalGameTest implements FabricGameTest {
         registry.get(
             ResourceKey.create(
                 Registries.PLACED_FEATURE,
-                ResourceLocation.fromNamespaceAndPath("minecraft", "ore_iron_small")));
+                Ids.of("minecraft", "ore_iron_small")));
     require(
         vanillaIron == null || !settings.hasFeature(vanillaIron),
         "default config removes vanilla ore_iron_small from plains");
@@ -348,7 +349,7 @@ public final class RegionalGameTest implements FabricGameTest {
         registry.get(
             ResourceKey.create(
                 Registries.PLACED_FEATURE,
-                ResourceLocation.fromNamespaceAndPath("minecraft", "patch_pumpkin")));
+                Ids.of("minecraft", "patch_pumpkin")));
     require(
         vanillaPumpkin == null || !settings.hasFeature(vanillaPumpkin),
         "default config removes vanilla patch_pumpkin from plains");

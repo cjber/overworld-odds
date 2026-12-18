@@ -1,5 +1,6 @@
 package dev.cjber.overworldodds.capture.retrogen;
 
+import dev.cjber.overworldodds.compat.Ids;
 import dev.cjber.overworldodds.capture.Capture;
 import dev.cjber.overworldodds.capture.CaptureKit;
 import dev.cjber.overworldodds.capture.Sites;
@@ -29,9 +30,9 @@ import net.minecraft.world.phys.Vec3;
  */
 public final class RetrogenCapture implements Capture {
   private static final ResourceLocation VILLAGE =
-      ResourceLocation.withDefaultNamespace("village_plains");
+      Ids.minecraft("village_plains");
   private static final ResourceLocation OUTPOST =
-      ResourceLocation.withDefaultNamespace("pillager_outpost");
+      Ids.minecraft("pillager_outpost");
 
   private ChunkPos village;
   private ChunkPos outpost;

@@ -54,13 +54,15 @@ jobs:
           ' CHANGELOG.md > "$RUNNER_TEMP/release-notes.md"
           grep -q '[[:alnum:]]' "$RUNNER_TEMP/release-notes.md"
           echo "version=$version" >> "$GITHUB_OUTPUT"
-          echo "minecraft=$(sed -n 's/^minecraft_version=//p' gradle.properties)" >> "$GITHUB_OUTPUT"
-      - run: ./gradlew --no-daemon build runGametest
-      - name: Verify the packaged version
+      - run: ./gradlew --no-daemon :1.21.1:build :1.21.1:runGameTest :1.20.1:build :1.20.1:runGameTest
+      - name: Verify the packaged versions
         env:
           VERSION: ${{ steps.release.outputs.version }}
         run: |
-          unzip -p "build/libs/overworld-odds-$VERSION.jar" fabric.mod.json | jq -e --arg v "$VERSION" '.version == $v'
+          for mc in 1.21.1 1.20.1; do
+            unzip -p "versions/$mc/build/libs/overworld-odds-$VERSION+$mc.jar" fabric.mod.json \
+              | jq -e --arg v "$VERSION+$mc" '.version == $v'
+          done
       - name: Check the CurseForge 2 h release gap
         if: ${{ vars.CURSEFORGE_PROJECT_ID != '' && !inputs.rollback }}
         env:
@@ -124,35 +126,39 @@ jobs:
         run: |
           # A re-run after a failed store upload finds the release already there.
           gh release view "$GITHUB_REF_NAME" >/dev/null 2>&1 \
-            || gh release create "$GITHUB_REF_NAME" --title "Overworld Odds $VERSION" --notes-file "$RUNNER_TEMP/release-notes.md" "build/libs/overworld-odds-$VERSION.jar"
+            || gh release create "$GITHUB_REF_NAME" --title "Overworld Odds $VERSION" --notes-file "$RUNNER_TEMP/release-notes.md" \
+              "versions/1.21.1/build/libs/overworld-odds-$VERSION+1.21.1.jar" "versions/1.20.1/build/libs/overworld-odds-$VERSION+1.20.1.jar"
       - name: Upload to CurseForge
         if: ${{ vars.CURSEFORGE_PROJECT_ID != '' }}
         env:
           CF_API_KEY: ${{ secrets.CF_API_KEY }}
           PROJECT_ID: ${{ vars.CURSEFORGE_PROJECT_ID }}
           VERSION: ${{ steps.release.outputs.version }}
-          MINECRAFT: ${{ steps.release.outputs.minecraft }}
         run: |
           api=https://minecraft.curseforge.com/api
           types=$(curl -fsS -H "X-Api-Token: $CF_API_KEY" "$api/game/version-types")
           versions=$(curl -fsS -H "X-Api-Token: $CF_API_KEY" "$api/game/versions")
-          ids=$(jq -c --argjson types "$types" --arg mc "$MINECRAFT" '
+          for pair in 1.21.1:21 1.20.1:17; do
+          MINECRAFT=${pair%%:*}
+          JAVA=${pair##*:}
+          ids=$(jq -c --argjson types "$types" --arg mc "$MINECRAFT" --arg java "Java $JAVA" '
             ($types | map({key: (.id | tostring), value: .slug}) | from_entries) as $slug
             | map(select(
                 ($slug[.gameVersionTypeID | tostring] // "" | startswith("minecraft-")) and .name == $mc
                 or ($slug[.gameVersionTypeID | tostring] == "modloader" and .name == "Fabric")
-                or ($slug[.gameVersionTypeID | tostring] == "java" and .name == "Java 21")
+                or ($slug[.gameVersionTypeID | tostring] == "java" and .name == $java)
                 or ($slug[.gameVersionTypeID | tostring] == "environment" and (.name == "Client" or .name == "Server"))))
             | map(.id)' <<< "$versions")
           if [ "$(jq length <<< "$ids")" -ne 5 ]; then
-            echo "::error::Expected 5 CurseForge game versions for Minecraft $MINECRAFT, Fabric, Java 21, Client and Server; found $ids."
+            echo "::error::Expected 5 CurseForge game versions for Minecraft $MINECRAFT, Fabric, Java $JAVA, Client and Server; found $ids."
             exit 1
           fi
-          metadata=$(jq -n --rawfile notes "$RUNNER_TEMP/release-notes.md" --argjson ids "$ids" --arg name "Overworld Odds $VERSION" '{
+          metadata=$(jq -n --rawfile notes "$RUNNER_TEMP/release-notes.md" --argjson ids "$ids" --arg name "Overworld Odds $VERSION for Minecraft $MINECRAFT" '{
             changelog: $notes, changelogType: "markdown", displayName: $name, gameVersions: $ids, releaseType: "release",
             relations: {projects: [{slug: "fabric-api", type: "requiredDependency"}]}}')
-          curl -fsS -H "X-Api-Token: $CF_API_KEY" --form-string "metadata=$metadata" -F "file=@build/libs/overworld-odds-$VERSION.jar" \
+          curl -fsS -H "X-Api-Token: $CF_API_KEY" --form-string "metadata=$metadata" -F "file=@versions/$MINECRAFT/build/libs/overworld-odds-$VERSION+$MINECRAFT.jar" \
             "$api/projects/$PROJECT_ID/upload-file"
+          done
       - name: Check for the Modrinth project
         id: store
         env:
@@ -164,18 +170,33 @@ jobs:
           else
             echo "modrinth=false" >> "$GITHUB_OUTPUT"
           fi
-      - name: Publish on Modrinth
+      - name: Publish on Modrinth for 1.21.1
         if: steps.store.outputs.modrinth == 'true'
         uses: Kir-Antipov/mc-publish@c23376546a97f5ba7984e94445da359459b14419 # v3.3.2
         with:
           modrinth-id: ${{ vars.MODRINTH_PROJECT_ID }}
           modrinth-token: ${{ secrets.MODRINTH_TOKEN }}
-          files: build/libs/overworld-odds-${{ steps.release.outputs.version }}.jar
-          name: Overworld Odds ${{ steps.release.outputs.version }}
-          version: ${{ steps.release.outputs.version }}
+          files: versions/1.21.1/build/libs/overworld-odds-${{ steps.release.outputs.version }}+1.21.1.jar
+          name: Overworld Odds ${{ steps.release.outputs.version }} for Minecraft 1.21.1
+          version: ${{ steps.release.outputs.version }}+1.21.1
           version-type: release
           changelog-file: ${{ runner.temp }}/release-notes.md
           loaders: fabric
-          game-versions: ${{ steps.release.outputs.minecraft }}
+          game-versions: 1.21.1
           java: 21
+          dependencies: fabric-api(required)
+      - name: Publish on Modrinth for 1.20.1
+        if: steps.store.outputs.modrinth == 'true'
+        uses: Kir-Antipov/mc-publish@c23376546a97f5ba7984e94445da359459b14419 # v3.3.2
+        with:
+          modrinth-id: ${{ vars.MODRINTH_PROJECT_ID }}
+          modrinth-token: ${{ secrets.MODRINTH_TOKEN }}
+          files: versions/1.20.1/build/libs/overworld-odds-${{ steps.release.outputs.version }}+1.20.1.jar
+          name: Overworld Odds ${{ steps.release.outputs.version }} for Minecraft 1.20.1
+          version: ${{ steps.release.outputs.version }}+1.20.1
+          version-type: release
+          changelog-file: ${{ runner.temp }}/release-notes.md
+          loaders: fabric
+          game-versions: 1.20.1
+          java: 17
           dependencies: fabric-api(required)

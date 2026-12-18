@@ -50,8 +50,12 @@ import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 
 public class PhaseGhost extends FlyingMob {
+//? if >=1.21 {
   private static final ResourceKey<LootTable> LOOT_TABLE =
       ResourceKey.create(Registries.LOOT_TABLE, OverworldOdds.id("ghosts/ghost"));
+//?} else {
+/*  private static final net.minecraft.resources.ResourceLocation LOOT_TABLE = OverworldOdds.id("ghosts/ghost");
+*///?}
   private static final int TREAT_MOOD_TICKS = 600;
   private static final int HURT_MOOD_TICKS = 600;
   private static final int SHY_MOOD_TICKS = 300;
@@ -88,7 +92,11 @@ public class PhaseGhost extends FlyingMob {
   }
 
   @Override
+//? if >=1.21 {
   protected ResourceKey<LootTable> getDefaultLootTable() {
+//?} else {
+/*  protected net.minecraft.resources.ResourceLocation getDefaultLootTable() {
+*///?}
     return LOOT_TABLE;
   }
 

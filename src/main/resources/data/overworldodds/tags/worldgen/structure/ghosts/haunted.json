@@ -6,6 +6,6 @@
     "minecraft:mineshaft_mesa",
     "minecraft:mansion",
     "minecraft:stronghold",
-    "minecraft:trial_chambers"
+    {"id": "minecraft:trial_chambers", "required": false}
   ]
 }

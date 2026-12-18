@@ -1,5 +1,6 @@
 package dev.cjber.overworldodds.capture.regionalresources;
 
+import dev.cjber.overworldodds.compat.Ids;
 import dev.cjber.overworldodds.capture.Capture;
 import dev.cjber.overworldodds.capture.CaptureKit;
 import dev.cjber.overworldodds.capture.Sites;
@@ -153,10 +154,10 @@ public final class RegionalResourcesCapture implements Capture {
     }
     Settings config = RegionalResourcesFeature.INSTANCE.config();
     ResourceConfig resource = resourceById(config, shot.resource);
-    Block block = BuiltInRegistries.BLOCK.get(ResourceLocation.parse(resource.block));
+    Block block = BuiltInRegistries.BLOCK.get(Ids.parse(resource.block));
     Block deepslateBlock =
         resource.isOre() && !resource.deepslateBlock.isEmpty()
-            ? BuiltInRegistries.BLOCK.get(ResourceLocation.parse(resource.deepslateBlock))
+            ? BuiltInRegistries.BLOCK.get(Ids.parse(resource.deepslateBlock))
             : block;
     List<int[]> candidates = candidateRegions(config, level, shot.resource);
     chatCommand =

@@ -25,8 +25,13 @@ import net.minecraft.world.level.levelgen.structure.placement.StructurePlacement
  * its avoid list.
  */
 public final class VillagePlacement extends RandomSpreadStructurePlacement {
+//? if >=1.21 {
   public static final MapCodec<VillagePlacement> CODEC =
       RecordCodecBuilder.mapCodec(instance ->
+//?} else {
+/*  public static final Codec<VillagePlacement> CODEC =
+      RecordCodecBuilder.create(instance ->
+*///?}
           instance
               .group(
                   Codec.intRange(2, 4096)
@@ -107,6 +112,7 @@ public final class VillagePlacement extends RandomSpreadStructurePlacement {
     return avoid;
   }
 
+//? if >=1.21 {
   @Override
   protected boolean isPlacementChunk(ChunkGeneratorStructureState state, int chunkX, int chunkZ) {
     return MythicVillagesFeature.INSTANCE.enabled()
@@ -123,6 +129,23 @@ public final class VillagePlacement extends RandomSpreadStructurePlacement {
                     set.is(rule.set())
                         && state.hasStructureChunkInRange(set, chunkX, chunkZ, rule.chunkCount())));
   }
+//?} else {
+/*  @Override
+  protected boolean isPlacementChunk(ChunkGeneratorStructureState state, int chunkX, int chunkZ) {
+    return MythicVillagesFeature.INSTANCE.enabled()
+        && super.isPlacementChunk(state, chunkX, chunkZ)
+        && keepsClear(state, chunkX, chunkZ);
+  }
+
+  private boolean keepsClear(ChunkGeneratorStructureState state, int chunkX, int chunkZ) {
+    return state.possibleStructureSets().stream()
+        .noneMatch(set ->
+            avoid.stream()
+                .anyMatch(rule ->
+                    set.is(rule.set())
+                        && state.hasStructureChunkInRange(set, chunkX, chunkZ, rule.chunkCount())));
+  }
+*///?}
 
   @Override
   public StructurePlacementType<?> type() {

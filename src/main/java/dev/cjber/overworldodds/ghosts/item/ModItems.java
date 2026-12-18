@@ -1,5 +1,6 @@
 package dev.cjber.overworldodds.ghosts.item;
 
+import dev.cjber.overworldodds.compat.Ids;
 import dev.cjber.overworldodds.OverworldOdds;
 import dev.cjber.overworldodds.ghosts.entity.ModEntities;
 import net.fabricmc.fabric.api.itemgroup.v1.ItemGroupEvents;
@@ -15,7 +16,7 @@ import net.minecraft.world.item.SpawnEggItem;
 public final class ModItems {
   private static final ResourceKey<CreativeModeTab> SPAWN_EGGS_TAB =
       ResourceKey.create(
-          Registries.CREATIVE_MODE_TAB, ResourceLocation.withDefaultNamespace("spawn_eggs"));
+          Registries.CREATIVE_MODE_TAB, Ids.minecraft("spawn_eggs"));
 
   public static Item GHOST_SPAWN_EGG;
 
