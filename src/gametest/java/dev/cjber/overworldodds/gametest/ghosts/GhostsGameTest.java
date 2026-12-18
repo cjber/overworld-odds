@@ -233,15 +233,15 @@ public final class GhostsGameTest {
   public void curiousGhostFollowsThroughWall(GameTestHelper helper) {
     for (int y = 1; y <= 4; y++) {
       for (int z = 0; z <= 7; z++) {
-        helper.setBlock(3, y, z, Blocks.STONE);
+        helper.setBlock(2, y, z, Blocks.STONE);
       }
     }
-    helper.setBlock(6, 1, 3, Blocks.STONE);
-    // Keep the villager beyond the wall so the Ghost flies straight through it before orbiting.
-    helper.spawnWithNoFreeWill(EntityType.VILLAGER, 10.5F, 2.0F, 3.5F);
+    helper.setBlock(7, 1, 3, Blocks.STONE);
+    // Put the villager near the far edge of the test area so the approach crosses the wall.
+    helper.spawnWithNoFreeWill(EntityType.VILLAGER, 7.5F, 2.0F, 3.5F);
     PhaseGhost ghost = helper.spawn(ModEntities.GHOST, 1.5F, 2.0F, 3.5F);
     ghost.setEmotion(GhostEmotion.CURIOUS, 2000);
-    int wallExitX = helper.absolutePos(new BlockPos(4, 2, 3)).getX();
+    int wallExitX = helper.absolutePos(new BlockPos(3, 2, 3)).getX();
     // Passing the wall at any point within the timeout proves it followed through the stone.
     helper.succeedWhen(() -> {
       helper.assertTrue(
@@ -250,7 +250,7 @@ public final class GhostsGameTest {
               + ghost.getX()
               + " want >= "
               + wallExitX);
-      helper.assertBlockPresent(Blocks.STONE, 3, 2, 3);
+      helper.assertBlockPresent(Blocks.STONE, 2, 2, 3);
     });
   }
 
