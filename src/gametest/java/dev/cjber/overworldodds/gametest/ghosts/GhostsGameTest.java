@@ -239,7 +239,7 @@ public final class GhostsGameTest {
         });
   }
 
-  @GameTest(template = EMPTY_STRUCTURE, timeoutTicks = 300)
+  @GameTest(template = EMPTY_STRUCTURE, timeoutTicks = 300, batch = "ghosts_follow")
   public void curiousGhostFollowsThroughWall(GameTestHelper helper) {
     for (int y = 1; y <= 4; y++) {
       for (int z = 0; z <= 7; z++) {
