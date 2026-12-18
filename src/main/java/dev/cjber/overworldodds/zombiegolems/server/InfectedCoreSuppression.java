@@ -10,7 +10,11 @@ public final class InfectedCoreSuppression {
   private InfectedCoreSuppression() {}
 
   public static boolean hasInfectedCore(Player player) {
+//? if >=1.21 {
     return player.getInventory().contains(stack -> stack.is(ModItems.INFECTED_CORE));
+//?} else {
+/*    return player.getInventory().hasAnyMatching(stack -> stack.is(ModItems.INFECTED_CORE));
+*///?}
   }
 
   public static double suppressionChance(

@@ -2,8 +2,9 @@ package dev.cjber.overworldodds.gametest.holdfasts;
 
 import dev.cjber.overworldodds.Feature;
 import dev.cjber.overworldodds.Features;
-import dev.cjber.overworldodds.config.FeatureEnabledCondition;
+import dev.cjber.overworldodds.compat.Ids;
 import dev.cjber.overworldodds.gametest.FeatureSwitch;
+import dev.cjber.overworldodds.gametest.TestCompat;
 import dev.cjber.overworldodds.holdfasts.HoldfastsFeature;
 import java.util.List;
 import java.util.Map;
@@ -13,7 +14,6 @@ import net.minecraft.core.RegistryAccess;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
-import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.item.Item;
@@ -64,7 +64,7 @@ public final class FortWorldgenTests {
       List.of(Items.BOW, Items.CROSSBOW, Items.SHIELD, Items.IRON_SWORD);
 
   private static ResourceLocation id(String path) {
-    return ResourceLocation.fromNamespaceAndPath("overworldodds", "holdfasts/" + path);
+    return Ids.of("overworldodds", "holdfasts/" + path);
   }
 
   /** The forts spawn on the spacing grid the structure set declares. */
@@ -160,11 +160,7 @@ public final class FortWorldgenTests {
   @GameTest(template = FabricGameTest.EMPTY_STRUCTURE)
   public void fortCacheHoldsModestSupplies(GameTestHelper test) {
     ServerLevel world = test.getLevel();
-    LootTable table =
-        world
-            .getServer()
-            .reloadableRegistries()
-            .getLootTable(ResourceKey.create(Registries.LOOT_TABLE, id("chests/fort_cache")));
+    LootTable table = TestCompat.lootTable(world.getServer(), id("chests/fort_cache"));
     test.assertTrue(table != LootTable.EMPTY, "holdfasts/chests/fort_cache is missing");
     boolean sawArms = false;
     for (long seed = 0; seed < 64; seed++) {
@@ -208,13 +204,19 @@ public final class FortWorldgenTests {
             .filter(candidate -> candidate.id().equals(HoldfastsFeature.ID))
             .findFirst()
             .orElseThrow();
-    var condition = new FeatureEnabledCondition(HoldfastsFeature.ID);
     FeatureSwitch.with(
-        feature, true, () -> test.assertTrue(condition.test(null), "the condition fails while on"));
+        feature,
+        true,
+        () ->
+            test.assertTrue(
+                TestCompat.conditionPasses(HoldfastsFeature.ID), "the condition fails while on"));
     FeatureSwitch.with(
         feature,
         false,
-        () -> test.assertTrue(!condition.test(null), "the condition passes while off"));
+        () ->
+            test.assertTrue(
+                !TestCompat.conditionPasses(HoldfastsFeature.ID),
+                "the condition passes while off"));
     test.succeed();
   }
 }

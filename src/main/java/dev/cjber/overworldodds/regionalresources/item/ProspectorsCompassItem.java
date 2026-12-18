@@ -5,7 +5,11 @@ import dev.cjber.overworldodds.regionalresources.ResourceConfig;
 import dev.cjber.overworldodds.regionalresources.world.RegionSearch;
 import java.util.List;
 import net.minecraft.core.BlockPos;
+//? if >=1.21 {
 import net.minecraft.core.component.DataComponents;
+//?} else {
+/*
+*///?}
 import net.minecraft.core.particles.DustParticleOptions;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
@@ -18,7 +22,11 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.TooltipFlag;
+//? if >=1.21 {
 import net.minecraft.world.item.component.CustomData;
+//?} else {
+/*
+*///?}
 import net.minecraft.world.level.Level;
 import org.joml.Vector3f;
 
@@ -41,12 +49,20 @@ public final class ProspectorsCompassItem extends Item {
 
   /** The resource id the compass is tuned to, or an empty string. */
   public static String target(ItemStack stack) {
+//? if >=1.21 {
     CustomData data = stack.get(DataComponents.CUSTOM_DATA);
     return data == null ? "" : data.copyTag().getString(TARGET_KEY);
+//?} else {
+/*    return stack.hasTag() ? stack.getTag().getString(TARGET_KEY) : "";
+*///?}
   }
 
   public static void setTarget(ItemStack stack, String id) {
+//? if >=1.21 {
     CustomData.update(DataComponents.CUSTOM_DATA, stack, tag -> tag.putString(TARGET_KEY, id));
+//?} else {
+/*    stack.getOrCreateTag().putString(TARGET_KEY, id);
+*///?}
   }
 
   /**
@@ -182,7 +198,11 @@ public final class ProspectorsCompassItem extends Item {
 
   @Override
   public void appendHoverText(
+//? if >=1.21 {
       ItemStack stack, TooltipContext context, List<Component> tooltip, TooltipFlag flag) {
+//?} else {
+/*      ItemStack stack, Level level, List<Component> tooltip, TooltipFlag flag) {
+*///?}
     String id = target(stack);
     tooltip.add(
         id.isEmpty()

@@ -9,6 +9,7 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Set;
 import java.util.regex.Pattern;
+import net.minecraft.util.Mth;
 
 /**
  * The retrogen section of config/overworldodds.json. Free of game types so unit tests cover
@@ -30,12 +31,12 @@ public record Settings(
   /** Reads a section; a missing or wrongly typed value keeps its default, others are clamped. */
   public static Settings parse(JsonObject section) {
     int maxRadius =
-        Math.clamp((int) JsonRead.number(section, "maxRadius", MAX_RADIUS), 1, MAX_RADIUS);
+        Mth.clamp((int) JsonRead.number(section, "maxRadius", MAX_RADIUS), 1, MAX_RADIUS);
     return new Settings(
-        Math.clamp((int) JsonRead.number(section, "defaultRadius", DEFAULT_RADIUS), 0, maxRadius),
+        Mth.clamp((int) JsonRead.number(section, "defaultRadius", DEFAULT_RADIUS), 0, maxRadius),
         maxRadius,
         readIds(section.get("disabledStructures")),
-        Math.clamp(
+        Mth.clamp(
             (int) JsonRead.number(section, "maxPlacementsPerRun", DEFAULT_MAX_PLACEMENTS),
             0,
             MAX_PLACEMENTS_LIMIT));

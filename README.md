@@ -2,7 +2,7 @@
 
 # Overworld Odds
 
-Overworld Odds is one Fabric mod for Minecraft Java Edition 1.21.1 that adds six things to the Overworld: ghosts that play pranks, zombie golems, four cultural villages with mythic guardians, small walled forts, an optional mode that locks ores and crops to regions, and a command that places structures into chunks you have already explored. Each feature has its own switch in `config/overworldodds.json`. All are on at first except Regional Resources, which replaces vanilla ore generation.
+Overworld Odds is one Fabric mod for Minecraft Java Edition 1.21.1 and 1.20.1 that adds six things to the Overworld: ghosts that play pranks, zombie golems, four cultural villages with mythic guardians, small walled forts, an optional mode that locks ores and crops to regions, and a command that places structures into chunks you have already explored. Each feature has its own switch in `config/overworldodds.json`. All are on at first except Regional Resources, which replaces vanilla ore generation.
 
 [![CI](https://github.com/cjber/overworld-odds/actions/workflows/ci.yml/badge.svg)](https://github.com/cjber/overworld-odds/actions/workflows/ci.yml)
 [![Release](https://img.shields.io/github/v/release/cjber/overworld-odds)](https://github.com/cjber/overworld-odds/releases)
@@ -13,7 +13,7 @@ Download it from [GitHub Releases](https://github.com/cjber/overworld-odds/relea
 
 ## Install
 
-You need Minecraft Java Edition 1.21.1, Java 21, Fabric Loader 0.20.1 or later and [Fabric API](https://modrinth.com/mod/fabric-api). Put the Overworld Odds jar and Fabric API in your `mods` folder.
+You need Minecraft Java Edition 1.21.1 with Java 21, or 1.20.1 with Java 17, Fabric Loader 0.20.1 or later and [Fabric API](https://modrinth.com/mod/fabric-api). Download the jar for your Minecraft version and put it and Fabric API in your `mods` folder.
 
 Install it on the server and on every client. The mod adds mobs, items and blocks, so a client without it cannot join a server that has it.
 
@@ -297,10 +297,11 @@ Switching a feature off stops its new generation, spawns, trades and commands. I
 - Needs Fabric API on both client and server.
 - Overworld Odds replaces the separate Phase Ghost, Zombie Golems, Mythic Villages, Holdfasts, Regional Resources and Retrostructures mods. Their content used other ids, so ghosts, golems, village items and other modded content from those mods do not carry over into this one. Remove the old jars before installing this one.
 - Retrogen works with structures from other mods and data packs.
+- On 1.20.1 there are no trial chambers to haunt, and the street that leads to a village market has no houses beside it. Everything else matches 1.21.1.
 
 ## Development
 
-Use JDK 21 and the Gradle wrapper. `./gradlew spotlessApply build runGametest` formats the code, compiles, runs the unit tests and the gametests, and writes the jar to `build/libs/`. `scripts/capture.sh <feature>` starts a client on its own Xvfb display and rewrites that feature's screenshots in `docs/screenshots/`. See [CONTRIBUTING.md](CONTRIBUTING.md) for details. Report security issues through the [security policy](https://github.com/cjber/.github/blob/main/SECURITY.md).
+Use JDK 21 and the Gradle wrapper. The mod builds for 1.21.1 and 1.20.1 from one source tree with [Stonecutter](https://stonecutter.kikugie.dev/). `./gradlew spotlessApply :1.21.1:build :1.21.1:runGameTest` formats the code, compiles, runs the unit tests and the gametests, and writes the jar to `versions/1.21.1/build/libs/`; use `:1.20.1:` for the other version. `scripts/capture.sh <feature>` starts a client on its own Xvfb display and rewrites that feature's screenshots in `docs/screenshots/`. See [CONTRIBUTING.md](CONTRIBUTING.md) for details. Report security issues through the [security policy](https://github.com/cjber/.github/blob/main/SECURITY.md).
 
 ## Support
 

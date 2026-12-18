@@ -1,10 +1,14 @@
 package dev.cjber.overworldodds.mythicvillages.trade;
 
+import dev.cjber.overworldodds.compat.Compat;
 import dev.cjber.overworldodds.mythicvillages.MythicVillagesFeature;
 import dev.cjber.overworldodds.mythicvillages.culture.Culture;
-import java.util.Optional;
 import net.minecraft.core.BlockPos;
+//? if >=1.21 {
 import net.minecraft.core.component.DataComponents;
+//?} else {
+/*
+*///?}
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
@@ -15,10 +19,13 @@ import net.minecraft.world.entity.npc.VillagerTrades;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.MapItem;
-import net.minecraft.world.item.trading.ItemCost;
 import net.minecraft.world.item.trading.MerchantOffer;
 import net.minecraft.world.level.levelgen.structure.Structure;
+//? if >=1.21 {
 import net.minecraft.world.level.saveddata.maps.MapDecorationTypes;
+//?} else {
+/*import net.minecraft.world.level.saveddata.maps.MapDecoration;
+*///?}
 import net.minecraft.world.level.saveddata.maps.MapItemSavedData;
 
 /** Sells an explorer map to the nearest village of one culture for emeralds and a compass. */
@@ -63,17 +70,18 @@ public final class CultureMapTrade implements VillagerTrades.ItemListing {
   public static MerchantOffer buildOffer(ServerLevel level, Culture destination, BlockPos target) {
     ItemStack map = MapItem.create(level, target.getX(), target.getZ(), (byte) 2, true, true);
     MapItem.renderBiomePreviewMap(level, map);
+//? if >=1.21 {
     MapItemSavedData.addTargetDecoration(map, target, "+", MapDecorationTypes.RED_X);
     map.set(
         DataComponents.ITEM_NAME,
         Component.translatable(
             "filled_map.overworldodds.mythic_villages." + destination.villageStructureId()));
-    return new MerchantOffer(
-        new ItemCost(Items.EMERALD, EMERALD_COST),
-        Optional.of(new ItemCost(Items.COMPASS)),
-        map,
-        MAX_USES,
-        VILLAGER_XP,
-        0.2f);
+//?} else {
+/*    MapItemSavedData.addTargetDecoration(map, target, "+", MapDecoration.Type.RED_X);
+    map.setHoverName(
+        Component.translatable(
+            "filled_map.overworldodds.mythic_villages." + destination.villageStructureId()));
+*///?}
+    return Compat.offer(Items.EMERALD, EMERALD_COST, Items.COMPASS, map, MAX_USES, VILLAGER_XP, 0.2f);
   }
 }

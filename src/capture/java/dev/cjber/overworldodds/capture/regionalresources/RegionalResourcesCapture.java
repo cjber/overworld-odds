@@ -4,6 +4,7 @@ import dev.cjber.overworldodds.capture.Capture;
 import dev.cjber.overworldodds.capture.CaptureKit;
 import dev.cjber.overworldodds.capture.Sites;
 import dev.cjber.overworldodds.capture.Step;
+import dev.cjber.overworldodds.compat.Ids;
 import dev.cjber.overworldodds.regionalresources.RegionalResourcesFeature;
 import dev.cjber.overworldodds.regionalresources.ResourceConfig;
 import dev.cjber.overworldodds.regionalresources.Settings;
@@ -18,7 +19,6 @@ import java.util.Set;
 import net.minecraft.client.server.IntegratedServer;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -140,10 +140,10 @@ public final class RegionalResourcesCapture implements Capture {
     }
     Settings config = RegionalResourcesFeature.INSTANCE.config();
     ResourceConfig resource = resourceById(config, shot.resource);
-    Block block = BuiltInRegistries.BLOCK.get(ResourceLocation.parse(resource.block));
+    Block block = BuiltInRegistries.BLOCK.get(Ids.parse(resource.block));
     Block deepslateBlock =
         resource.isOre() && !resource.deepslateBlock.isEmpty()
-            ? BuiltInRegistries.BLOCK.get(ResourceLocation.parse(resource.deepslateBlock))
+            ? BuiltInRegistries.BLOCK.get(Ids.parse(resource.deepslateBlock))
             : block;
     List<int[]> candidates = candidateRegions(config, level, shot.resource);
     compassTuned = shot.kind == Kind.COMPASS ? shot.tuned : "";

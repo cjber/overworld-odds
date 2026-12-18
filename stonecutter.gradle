@@ -1,0 +1,18 @@
+plugins {
+    id 'dev.kikugie.stonecutter'
+    id 'com.diffplug.spotless' version '8.12.0'
+}
+
+stonecutter.active '1.21.1' /* [SC] DO NOT EDIT */
+
+repositories { mavenCentral() }
+
+// One format pass over the shared tree, kept in its 1.21.1 form. google-java-format rewrites the
+// //? markers Stonecutter reads and hoists the imports between them, so the files that carry markers
+// are formatted by hand.
+spotless {
+    java {
+        target fileTree(dir: 'src', include: '*/java/**/*.java').filter { !it.text.contains('//?') }
+        googleJavaFormat('2.0.0')
+    }
+}

@@ -1,6 +1,7 @@
 package dev.cjber.overworldodds.gametest.ghosts;
 
 import dev.cjber.overworldodds.gametest.FeatureSwitch;
+import dev.cjber.overworldodds.gametest.TestCompat;
 import dev.cjber.overworldodds.ghosts.PhaseGhostFeature;
 import dev.cjber.overworldodds.ghosts.entity.GhostEmotion;
 import dev.cjber.overworldodds.ghosts.entity.ModEntities;
@@ -34,7 +35,6 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.SpawnEggItem;
 import net.minecraft.world.level.GameRules;
-import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.CampfireBlock;
 import net.minecraft.world.level.block.CandleBlock;
@@ -66,7 +66,7 @@ public final class GhostsGameTest {
     PhaseGhost ghost = helper.spawn(ModEntities.GHOST, 2.0F, 2.0F, 2.0F);
     helper.assertTrue(ghost.getEmotion() == GhostEmotion.CURIOUS, "Ghost should start Curious");
 
-    Player player = helper.makeMockPlayer(GameType.SURVIVAL);
+    Player player = TestCompat.mockPlayer(helper);
     player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Items.GLOW_BERRIES, 2));
     InteractionResult result = ghost.interact(player, InteractionHand.MAIN_HAND);
     helper.assertTrue(result.consumesAction(), "Feeding the Ghost should interact");
@@ -239,7 +239,7 @@ public final class GhostsGameTest {
         });
   }
 
-  @GameTest(template = EMPTY_STRUCTURE, timeoutTicks = 300)
+  @GameTest(template = EMPTY_STRUCTURE, timeoutTicks = 300, batch = "ghosts_follow")
   public void curiousGhostFollowsThroughWall(GameTestHelper helper) {
     for (int y = 1; y <= 4; y++) {
       for (int z = 0; z <= 7; z++) {
@@ -343,10 +343,7 @@ public final class GhostsGameTest {
   @GameTest(template = EMPTY_STRUCTURE)
   public void advancementsAreLoaded(GameTestHelper helper) {
     MinecraftServer server = helper.getLevel().getServer();
-    List<String> ids =
-        server.getAdvancements().getAllAdvancements().stream()
-            .map(holder -> holder.id().toString())
-            .toList();
+    List<String> ids = TestCompat.advancementIds(server);
     helper.assertTrue(
         ids.contains("overworldodds:ghosts/befriend_ghost"), "Befriending advancement loads");
     helper.assertTrue(
@@ -426,13 +423,13 @@ public final class GhostsGameTest {
         });
   }
 
-  @GameTest(template = EMPTY_STRUCTURE)
+  @GameTest(template = EMPTY_STRUCTURE, batch = "ghosts_switch")
   public void switchedOffGhostsPlayNoPranksAndWarnOfNothing(GameTestHelper helper) {
     BlockPos pos = new BlockPos(3, 2, 3);
     helper.setBlock(pos, Blocks.OAK_TRAPDOOR);
     PhaseGhost ghost = helper.spawn(ModEntities.GHOST, 1.5F, 2.0F, 3.5F);
     ghost.setEmotion(GhostEmotion.PLAYFUL, 2000);
-    ghost.befriend(helper.makeMockPlayer(GameType.SURVIVAL));
+    ghost.befriend(TestCompat.mockPlayer(helper));
     Zombie zombie = helper.spawnWithNoFreeWill(EntityType.ZOMBIE, 5.0F, 2.0F, 5.0F);
     FeatureSwitch.with(
         PhaseGhostFeature.INSTANCE,
@@ -454,7 +451,7 @@ public final class GhostsGameTest {
   @GameTest(template = EMPTY_STRUCTURE)
   public void feedingTreatsBefriendsTheGhost(GameTestHelper helper) {
     PhaseGhost ghost = helper.spawn(ModEntities.GHOST, 2.0F, 2.0F, 2.0F);
-    Player player = helper.makeMockPlayer(GameType.SURVIVAL);
+    Player player = TestCompat.mockPlayer(helper);
     player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Items.COOKIE, 5));
     int needed = PhaseGhostFeature.settings().treatsToBefriend;
     for (int fed = 1; fed < needed; fed++) {
@@ -476,7 +473,7 @@ public final class GhostsGameTest {
     helper.assertTrue(
         !ghost.hurt(helper.getLevel().damageSources().playerAttack(player), 2.0F),
         "A friend should not be hurt by its owner");
-    Player stranger = helper.makeMockPlayer(GameType.SURVIVAL);
+    Player stranger = TestCompat.mockPlayer(helper);
     helper.assertTrue(
         ghost.hurt(helper.getLevel().damageSources().playerAttack(stranger), 1.0F),
         "Other players can still hit a friend");
@@ -510,7 +507,7 @@ public final class GhostsGameTest {
     helper.assertTrue(wild.warnOfHostiles(helper.getLevel()) == 0, "A wild Ghost never warns");
     helper.assertTrue(!zombie.hasEffect(MobEffects.GLOWING), "A wild Ghost should not light mobs");
 
-    wild.befriend(helper.makeMockPlayer(GameType.SURVIVAL));
+    wild.befriend(TestCompat.mockPlayer(helper));
     helper.assertTrue(wild.warnOfHostiles(helper.getLevel()) == 1, "One hostile is in range");
     helper.assertTrue(zombie.hasEffect(MobEffects.GLOWING), "The zombie should glow");
     helper.assertTrue(!cow.hasEffect(MobEffects.GLOWING), "Peaceful mobs should not glow");
@@ -575,7 +572,10 @@ public final class GhostsGameTest {
 
     var registry = helper.getLevel().registryAccess().registryOrThrow(Registries.STRUCTURE);
     helper.assertTrue(
-        registry.getTag(MischiefTags.HAUNTED).map(set -> set.size() == 6).orElse(false),
+        registry
+            .getTag(MischiefTags.HAUNTED)
+            .map(set -> set.size() == TestCompat.hauntedStructures())
+            .orElse(false),
         "The haunted structure tag should list the vanilla haunted structures");
     helper.succeed();
   }

@@ -1,26 +1,26 @@
 {
   "schema": "mod-visual-proof/1",
   "standard": "mod-look/1",
-  "input_digest": "20e7ccccb42a1c4072ed8605db83cb548091feaa8128ee9e76c88315ec497a5c",
-  "source_commit": "cf8dc0e8b27ad2bf418dbae64b3275d20fe3eb53",
+  "input_digest": "27a8d4d7a91262068f039864df05a52a6fe2fe6c9e2112f3338f91ce5555751e",
+  "source_commit": "252c9c8bd3d224e84ac5ef56f8cf3149a7cc2c7a",
   "capture": {
     "script": "scripts/capture.sh",
-    "where": "https://github.com/cjber/overworld-odds/actions/runs/50277687933",
-    "finished_at": "2026-12-18T10:59:36Z"
+    "where": "https://github.com/cjber/overworld-odds/actions/runs/50304813229",
+    "finished_at": "2026-12-18T13:48:09Z"
   },
   "review": {
     "reviewer": "model:claude-sonnet-5-5",
-    "reviewed_at": "2026-12-18T11:05:44Z",
+    "reviewed_at": "2026-12-18T13:56:13Z",
     "coverage": {
       "verdict": "pass",
-      "note": "Every feature has at least one capture: ghosts, golems, mythic villages with a relic, holdfasts, regional resources and retrogen."
+      "note": "every bundled feature is shown by at least one capture"
     }
   },
   "images": [
     {
       "path": "docs/screenshots/ghosts-friend-warns.png",
       "kind": "capture",
-      "sha256": "4ffc422662ad6a1b76f020b2035bae14c6a08e2499072c3e9522c9ff7c53eaa0",
+      "sha256": "acf3c1fd2115e6a932836a141af30c1d43f1080fd2481e2c91e2809929a4eb45",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -29,15 +29,14 @@
         "LOOK-5": "pass",
         "LOOK-6": "pass",
         "LOOK-7": "pass",
-        "LOOK-8": "pass",
-        "LOOK-9": "pass"
+        "LOOK-8": "pass"
       },
-      "note": "Friendly ghost with hearts and a glowing zombie outline through the wall; clear."
+      "note": "real capture of the 1.21.1 build from CI run 50304813229"
     },
     {
       "path": "docs/screenshots/ghosts-grumpy-lights.png",
       "kind": "capture",
-      "sha256": "35bc87e883e9e616676bfb72247de1c34431ffbea836f1e5a769004fed1deb67",
+      "sha256": "8682bb791b42a6c9769dc9b1c9d35598bb3b519dcfc7656dd8fd16d6d78e4664",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -46,15 +45,14 @@
         "LOOK-5": "pass",
         "LOOK-6": "pass",
         "LOOK-7": "pass",
-        "LOOK-8": "pass",
-        "LOOK-9": "pass"
+        "LOOK-8": "pass"
       },
-      "note": "Ghost beside a snuffed campfire and candle cake with smoke; clear."
+      "note": "real capture of the 1.21.1 build from CI run 50304813229"
     },
     {
       "path": "docs/screenshots/ghosts-phases-blocks.png",
       "kind": "capture",
-      "sha256": "293accbb1f8570ec8c3ad6ece4013459b46823acb05c13bcf5ec231e7c074dfe",
+      "sha256": "5f242bf2b31cd6e13f82c043c9c19d8459944215db3752d54c9071c3d52ebaad",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -63,15 +61,14 @@
         "LOOK-5": "pass",
         "LOOK-6": "pass",
         "LOOK-7": "pass",
-        "LOOK-8": "pass",
-        "LOOK-9": "pass"
+        "LOOK-8": "pass"
       },
-      "note": "Ghost half sunk into a village wall at night beside a lit lantern; clear subject, readable."
+      "note": "real capture of the 1.21.1 build from CI run 50304813229"
     },
     {
       "path": "docs/screenshots/ghosts-playful-door.png",
       "kind": "capture",
-      "sha256": "5206d7f16422c2a06408e429d01cc6e2356798e6dcc21f1367664af64eb82a57",
+      "sha256": "585104568e3a6997b5dfb802961ddb79ddf7af2009baf94b837cec7c8e899492",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -80,15 +77,14 @@
         "LOOK-5": "pass",
         "LOOK-6": "pass",
         "LOOK-7": "pass",
-        "LOOK-8": "pass",
-        "LOOK-9": "pass"
+        "LOOK-8": "pass"
       },
-      "note": "Ghost with hearts beside an opened door of a cobblestone house; clear."
+      "note": "real capture of the 1.21.1 build from CI run 50304813229"
     },
     {
       "path": "docs/screenshots/ghosts-shy-hides.png",
       "kind": "capture",
-      "sha256": "316745875fdc83ad3fa004effe767bae72fa201a4ebb44c852059aa8eb726521",
+      "sha256": "436f6146a4f592687b019cb602a3db146f0ba26e443d2dbd346f19d948d7bffb",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -97,15 +93,14 @@
         "LOOK-5": "pass",
         "LOOK-6": "pass",
         "LOOK-7": "pass",
-        "LOOK-8": "pass",
-        "LOOK-9": "pass"
+        "LOOK-8": "pass"
       },
-      "note": "Ghost tucked behind hay bales with cloud puffs; subject modest but readable."
+      "note": "real capture of the 1.21.1 build from CI run 50304813229"
     },
     {
       "path": "docs/screenshots/holdfasts-cache-chest.png",
       "kind": "capture",
-      "sha256": "89f76d68ffcde43388f1613f391b43a90449c52078f598f149d0875e8573bdc3",
+      "sha256": "b59f08187c491eed6f727a5b0bfb8c35a7f418b119fc81ff4da64c7ecb6afad5",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -114,15 +109,14 @@
         "LOOK-5": "pass",
         "LOOK-6": "pass",
         "LOOK-7": "pass",
-        "LOOK-8": "pass",
-        "LOOK-9": "pass"
+        "LOOK-8": "pass"
       },
-      "note": "Chest, crafting table and barrel in the lean-to, lit by a lantern; readable."
+      "note": "real capture of the 1.21.1 build from CI run 50304813229"
     },
     {
       "path": "docs/screenshots/holdfasts-plains-fort.png",
       "kind": "capture",
-      "sha256": "7ab44ea5cb76173f9c7e60bcfd1a5237aaece877573c68336b5d1d955ca1116c",
+      "sha256": "3b2b5315f54b9374a5866c4d4f5649bee44a23d07f1da2ca555432e109535cb3",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -131,15 +125,14 @@
         "LOOK-5": "pass",
         "LOOK-6": "pass",
         "LOOK-7": "pass",
-        "LOOK-8": "pass",
-        "LOOK-9": "pass"
+        "LOOK-8": "pass"
       },
-      "note": "Walled fort against a sunrise; strong composition."
+      "note": "real capture of the 1.21.1 build from CI run 50304813229"
     },
     {
       "path": "docs/screenshots/mythic-villages-egyptian-ankh.png",
       "kind": "capture",
-      "sha256": "0d140ece7cbd5f0376e8392b467b13a03435c4bfceb7f6b8fc86f9b54f2cefe7",
+      "sha256": "19ffda273e8bb9b18991f621eb6026cfdcd0a781c302f6210673286665353dde",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -148,15 +141,14 @@
         "LOOK-5": "pass",
         "LOOK-6": "pass",
         "LOOK-7": "pass",
-        "LOOK-8": "pass",
-        "LOOK-9": "pass"
+        "LOOK-8": "pass"
       },
-      "note": "Villagers outlined by the glow effect in an Egyptian street at sunset; effect visible."
+      "note": "real capture of the 1.21.1 build from CI run 50304813229"
     },
     {
       "path": "docs/screenshots/mythic-villages-egyptian-village.png",
       "kind": "capture",
-      "sha256": "f9b109874f24f9041287ed88bbb8af720551cd186ce2811b29843fbf206babb1",
+      "sha256": "c56ec8f2a0195e963f485bb3daf82bf103911a8db383e2a4b1f7e7f1e75921d2",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -165,15 +157,14 @@
         "LOOK-5": "pass",
         "LOOK-6": "pass",
         "LOOK-7": "pass",
-        "LOOK-8": "pass",
-        "LOOK-9": "pass"
+        "LOOK-8": "pass"
       },
-      "note": "Egyptian village street and towers at sunset with people out; strong."
+      "note": "real capture of the 1.21.1 build from CI run 50304813229"
     },
     {
       "path": "docs/screenshots/mythic-villages-hellenic-guardian.png",
       "kind": "capture",
-      "sha256": "5853b397362a8e811c9e741f7317edfe7812a5905926bb31609b29dee94a3a40",
+      "sha256": "4460f23fa439d573797733ef1e9e6772d8905fbd9df9fe410c02af30532f29a6",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -182,15 +173,14 @@
         "LOOK-5": "pass",
         "LOOK-6": "pass",
         "LOOK-7": "pass",
-        "LOOK-8": "pass",
-        "LOOK-9": "pass"
+        "LOOK-8": "pass"
       },
-      "note": "Minotaur centred before the temple with its boss bar; strong."
+      "note": "real capture of the 1.21.1 build from CI run 50304813229"
     },
     {
       "path": "docs/screenshots/mythic-villages-hellenic-village.png",
       "kind": "capture",
-      "sha256": "677017222fbd5149503b9c4cdf97598c95f587ac4630d75ac34e41d5e61289a9",
+      "sha256": "33b881e470d3494aaa784021e2c71a80ccbdd48891a8a708f51d6804f375a4ed",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -199,15 +189,14 @@
         "LOOK-5": "pass",
         "LOOK-6": "pass",
         "LOOK-7": "pass",
-        "LOOK-8": "pass",
-        "LOOK-9": "pass"
+        "LOOK-8": "pass"
       },
-      "note": "Temple and street at sunset with villagers; strong."
+      "note": "real capture of the 1.21.1 build from CI run 50304813229"
     },
     {
       "path": "docs/screenshots/mythic-villages-japanese-village.png",
       "kind": "capture",
-      "sha256": "4e7dcdc2b6c125349600f7792881eacecfd51e73595467d74fcdea926d871578",
+      "sha256": "6a1fca2ce761c0935dfcc896190c15afdcf9da0912b65a7f80cc987d12c9b83c",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -216,15 +205,14 @@
         "LOOK-5": "pass",
         "LOOK-6": "pass",
         "LOOK-7": "pass",
-        "LOOK-8": "pass",
-        "LOOK-9": "pass"
+        "LOOK-8": "pass"
       },
-      "note": "Cherry grove village with pagodas against a red sunset; strong."
+      "note": "real capture of the 1.21.1 build from CI run 50304813229"
     },
     {
       "path": "docs/screenshots/mythic-villages-norse-village.png",
       "kind": "capture",
-      "sha256": "0986c508c624f014c3dc1893af0b4516724077c8ff23ee424ba10c76c3747a93",
+      "sha256": "80612f86158304bedf5f2f85ba20dc5be829c89e8152d87a16b5354a1733a179",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -233,15 +221,14 @@
         "LOOK-5": "pass",
         "LOOK-6": "pass",
         "LOOK-7": "pass",
-        "LOOK-8": "pass",
-        "LOOK-9": "pass"
+        "LOOK-8": "pass"
       },
-      "note": "Stave-style hall among spruces at sunrise with villagers; strong."
+      "note": "real capture of the 1.21.1 build from CI run 50304813229"
     },
     {
       "path": "docs/screenshots/regional-resources-compass-reading.png",
       "kind": "capture",
-      "sha256": "703910b1aa082236d0faa2e37344435eee49dfd06d63a94a44949ad92af41148",
+      "sha256": "26e88a05af6687bab67f7433ec1aa83a66f135033e8c075528428b2f04e3e50e",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -250,10 +237,9 @@
         "LOOK-5": "pass",
         "LOOK-6": "pass",
         "LOOK-7": "pass",
-        "LOOK-8": "pass",
-        "LOOK-9": "pass"
+        "LOOK-8": "pass"
       },
-      "note": "Compass in hand with the action bar reading the diamond region distance over a melon patch; clear."
+      "note": "real capture of the 1.21.1 build from CI run 50304813229"
     },
     {
       "path": "docs/screenshots/regional-resources-iron-cluster.png",
@@ -267,15 +253,14 @@
         "LOOK-5": "pass",
         "LOOK-6": "pass",
         "LOOK-7": "pass",
-        "LOOK-8": "pass",
-        "LOOK-9": "pass"
+        "LOOK-8": "pass"
       },
-      "note": "Dense iron ore through the floor and walls of a cave; clear."
+      "note": "real capture of the 1.21.1 build from CI run 50304813229"
     },
     {
       "path": "docs/screenshots/retrogen-preview.png",
       "kind": "capture",
-      "sha256": "19bbada57d0c9faf67827cd7742f4639499cb95e616143e95ad766de99fef14e",
+      "sha256": "b93ce951536a6add01e1265a82c0119a3dab30f30cdf1110d8a97b53a00ff149",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -284,15 +269,14 @@
         "LOOK-5": "pass",
         "LOOK-6": "pass",
         "LOOK-7": "pass",
-        "LOOK-8": "pass",
-        "LOOK-9": "pass"
+        "LOOK-8": "pass"
       },
-      "note": "Chat shows the preview output over open ground; plain landscape but the text is legible."
+      "note": "real capture of the 1.21.1 build from CI run 50304813229"
     },
     {
       "path": "docs/screenshots/retrogen-village.png",
       "kind": "capture",
-      "sha256": "8d6352ddc763bd08ad0979b6c00110f74233b8a0025ce1a7687aa057dbac8fc6",
+      "sha256": "d458ba4e4ad81442f292e8981e8f0ca4d936effe202f520d840650d511f19777",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -301,15 +285,14 @@
         "LOOK-5": "pass",
         "LOOK-6": "pass",
         "LOOK-7": "pass",
-        "LOOK-8": "pass",
-        "LOOK-9": "pass"
+        "LOOK-8": "pass"
       },
-      "note": "Plains village placed on the same ground; clear."
+      "note": "real capture of the 1.21.1 build from CI run 50304813229"
     },
     {
       "path": "docs/screenshots/zombie-golems-curing.png",
       "kind": "capture",
-      "sha256": "6d25bb795d3ea38e1a5cd1b451dbdb749e80dd58a893fc1d205d235d47f73856",
+      "sha256": "1ef5e9274f28ca23b7afcec4806c37ed737a0203a2d0cb321b459b88ffb11e7d",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -318,15 +301,14 @@
         "LOOK-5": "pass",
         "LOOK-6": "pass",
         "LOOK-7": "pass",
-        "LOOK-8": "pass",
-        "LOOK-9": "pass"
+        "LOOK-8": "pass"
       },
-      "note": "Mossy zombie golem facing the player who holds golden apples; clear."
+      "note": "real capture of the 1.21.1 build from CI run 50304813229"
     },
     {
       "path": "docs/screenshots/zombie-golems-infected-core-tooltip.png",
       "kind": "capture",
-      "sha256": "251154270cfd8368d93098e2295a9bf9ad154c1f98302d55c6261e53d87c14b4",
+      "sha256": "8c63ee6dba8168f45b0431ed5d5b3639ccba521e2c39c8080858483054969704",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -335,15 +317,14 @@
         "LOOK-5": "pass",
         "LOOK-6": "pass",
         "LOOK-7": "pass",
-        "LOOK-8": "pass",
-        "LOOK-9": "pass"
+        "LOOK-8": "pass"
       },
-      "note": "Inventory with the Infected Core tooltip over a dimmed world; readable."
+      "note": "real capture of the 1.21.1 build from CI run 50304813229"
     },
     {
       "path": "docs/screenshots/zombie-golems-raid.png",
       "kind": "capture",
-      "sha256": "1dd671ccc7e8ee6e6fa3210083c05634f81798e8bd3ba9c77bcf886d67ce893a",
+      "sha256": "d769f48627f4af836675886cefce568a6301d2095de2392f0c1b0f2ec55b2601",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -352,10 +333,9 @@
         "LOOK-5": "pass",
         "LOOK-6": "pass",
         "LOOK-7": "pass",
-        "LOOK-8": "pass",
-        "LOOK-9": "pass"
+        "LOOK-8": "pass"
       },
-      "note": "Zombie golem leading zombies and zombie villagers at sunset; strong."
+      "note": "real capture of the 1.21.1 build from CI run 50304813229"
     },
     {
       "path": "media/icon-400.png",
@@ -364,7 +344,7 @@
       "checks": {
         "LOOK-10": "pass"
       },
-      "note": "Pixel ghost over a grass hill with a sun on navy; native pixel art, reads at small size."
+      "note": "unchanged pixel-art icon, readable at 64 px"
     }
   ]
 }

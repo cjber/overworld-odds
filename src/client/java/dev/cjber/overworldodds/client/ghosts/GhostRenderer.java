@@ -1,6 +1,7 @@
 package dev.cjber.overworldodds.client.ghosts;
 
 import com.mojang.blaze3d.vertex.PoseStack;
+import dev.cjber.overworldodds.compat.Ids;
 import dev.cjber.overworldodds.ghosts.entity.PhaseGhost;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
@@ -13,7 +14,7 @@ import net.minecraft.world.level.LightLayer;
 
 public class GhostRenderer extends MobRenderer<PhaseGhost, GhostModel> {
   private static final ResourceLocation TEXTURE =
-      ResourceLocation.fromNamespaceAndPath("overworldodds", "textures/entity/ghosts/ghost.png");
+      Ids.of("overworldodds", "textures/entity/ghosts/ghost.png");
 
   public GhostRenderer(EntityRendererProvider.Context context) {
     super(context, new GhostModel(context.bakeLayer(GhostModel.LAYER)), 0.3F);

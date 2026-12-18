@@ -14,6 +14,7 @@ import net.minecraft.client.server.IntegratedServer;
 import net.minecraft.core.BlockPos;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.util.Mth;
 import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.biome.Biomes;
 import net.minecraft.world.level.block.Blocks;
@@ -99,7 +100,7 @@ public final class HoldfastsCapture implements Capture {
             Vec3 far = eye.add(over.subtract(eye).normalize().scale(110));
             if (Sites.clip(level, eye, far).getType() == HitResult.Type.MISS) sky++;
           }
-          double below = Math.clamp((fort.minY + 3 - eye.y) / 6, 0.1, 1);
+          double below = Mth.clamp((fort.minY + 3 - eye.y) / 6, 0.1, 1);
           // Water between the camera and the fort fills the foreground with nothing.
           int dry = 0;
           for (int step = 1; step <= 8; step++) {

@@ -5,6 +5,7 @@ import dev.cjber.overworldodds.capture.CaptureKit;
 import dev.cjber.overworldodds.capture.Sites;
 import dev.cjber.overworldodds.capture.Stage;
 import dev.cjber.overworldodds.capture.Step;
+import dev.cjber.overworldodds.compat.Ids;
 import dev.cjber.overworldodds.ghosts.entity.GhostEmotion;
 import dev.cjber.overworldodds.ghosts.entity.ModEntities;
 import dev.cjber.overworldodds.ghosts.entity.PhaseGhost;
@@ -60,8 +61,7 @@ public final class GhostsCapture implements Capture {
   private static final int MORNING = 2500;
   private static final int DUSK = 12700;
   private static final int MOONRISE = 14300;
-  private static final ResourceLocation VILLAGE =
-      ResourceLocation.withDefaultNamespace("village_plains");
+  private static final ResourceLocation VILLAGE = Ids.minecraft("village_plains");
 
   private final List<Stage> walls = new ArrayList<>();
   private final List<Corner> corners = new ArrayList<>();

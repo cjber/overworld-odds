@@ -1,5 +1,6 @@
 package dev.cjber.overworldodds.regionalresources;
 
+import net.minecraft.util.Mth;
 import com.google.gson.Gson;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
@@ -138,7 +139,9 @@ public final class Settings {
             1,
             "minecraft:ore_diamond",
             "minecraft:ore_diamond_buried",
+//? if >=1.21 {
             "minecraft:ore_diamond_medium",
+//?}
             "minecraft:ore_diamond_large"));
     config.resources.add(
         ore(
@@ -286,8 +289,8 @@ public final class Settings {
 
   /** Clamps numeric fields and drops resources that could never be placed safely. */
   public void normalize() {
-    regionChunks = Math.clamp(regionChunks, 1, 128);
-    maxFindRadius = Math.clamp(maxFindRadius, 1, 512);
+    regionChunks = Mth.clamp(regionChunks, 1, 128);
+    maxFindRadius = Mth.clamp(maxFindRadius, 1, 512);
     if (!Double.isFinite(emptyWeight) || emptyWeight < 0) {
       emptyWeight = 0;
     }
@@ -331,15 +334,15 @@ public final class Settings {
       if (!Double.isFinite(resource.weight) || resource.weight <= 0) {
         resource.weight = 1.0;
       }
-      resource.minY = Math.clamp(resource.minY, -2048, 2048);
-      resource.maxY = Math.clamp(resource.maxY, -2048, 2048);
+      resource.minY = Mth.clamp(resource.minY, -2048, 2048);
+      resource.maxY = Mth.clamp(resource.maxY, -2048, 2048);
       if (resource.minY > resource.maxY) {
         int swap = resource.minY;
         resource.minY = resource.maxY;
         resource.maxY = swap;
       }
-      resource.clusterSize = Math.clamp(resource.clusterSize, 1, 256);
-      resource.clustersPerChunk = Math.clamp(resource.clustersPerChunk, 1, 32);
+      resource.clusterSize = Mth.clamp(resource.clusterSize, 1, 256);
+      resource.clustersPerChunk = Mth.clamp(resource.clustersPerChunk, 1, 32);
       resource.replace = cleanLocations(resource.replace);
       resource.biomes = cleanBiomes(resource.biomes);
       seen.add(resource.id);

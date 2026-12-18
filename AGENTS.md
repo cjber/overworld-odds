@@ -1,12 +1,13 @@
 # Overworld Odds
 
-Fabric mod for Minecraft Java 1.21.1 (Java 21, Mojang mappings) that bundles six switchable features: ghosts, zombie golems, mythic villages, regional resources, structure retrogen and holdfasts. Needed on both server and client.
+Fabric mod for Minecraft Java 1.21.1 (Java 21) and 1.20.1 (Java 17), Mojang mappings, that bundles six switchable features: ghosts, zombie golems, mythic villages, regional resources, structure retrogen and holdfasts. Needed on both server and client.
 
 ## Commands
 
+- Versions: [Stonecutter](https://stonecutter.kikugie.dev/) builds one tree for `1.21.1` and `1.20.1`. `src/` is written in its 1.21.1 form and `stonecutter.gradle` keeps `1.21.1` active, so edit and format only against it. Per-version values (Minecraft, Fabric API, Java) live in `versions/<version>/gradle.properties`. Code that differs carries `//? if >=1.21 {` ... `//?} else {` ... `/*old code` ... `*///?}` comments on whole statements; `compat/` and `gametest/TestCompat` hold the helpers more than one class needs. The 1.20.1 build converts the shared `data/` folders (plural names, recipe, advancement and loot formats) in `gradle/legacy_data.gradle`. Only the 1.21.1 build has the capture client. `spotlessApply` skips files that carry `//?` markers, because google-java-format rewrites the markers; format those by hand to match.
 - Format: `./gradlew spotlessApply`
-- Fast compile: `./gradlew classes clientClasses gametestClasses captureClasses`
-- Gate: `./gradlew --no-daemon build runGametest` (format check, unit tests, jar, headless gametests)
+- Fast compile: `./gradlew :1.21.1:classes :1.21.1:clientClasses :1.21.1:gametestClasses :1.21.1:captureClasses :1.20.1:classes :1.20.1:clientClasses :1.20.1:gametestClasses`
+- Gate, per version: `./gradlew --no-daemon :<version>:build :<version>:runGameTest` (format check, unit tests, jar in `versions/<version>/build/libs/`, headless gametests)
 - Captures: `flock -o ~/.cache/agent-scratch/mods-restructure/capture.lock scripts/capture.sh [feature...]` (muted Xvfb client, a fresh world per feature, writes `docs/screenshots/<feature>-*.png`). `visual-capture.yml` runs it for every feature and uploads the images with their capture record; a player-visible change needs them reviewed and recorded in `.visual-proof.json`, which the `visual-proof` check verifies
 - Release: set `mod_version` in `gradle.properties`, move the Unreleased notes under `## [x.y.z]` in `CHANGELOG.md`, merge, then push a signed `vx.y.z` tag on `main`. `release.yml` publishes the GitHub release and, when `MODRINTH_TOKEN` and `vars.MODRINTH_PROJECT_ID` are set, Modrinth. When `vars.CURSEFORGE_PROJECT_ID` is set it also checks the 2 h CurseForge release gap (skip it with the `rollback` input for a regression fix) and uploads to CurseForge with the `CF_API_KEY` secret.
 

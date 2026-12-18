@@ -2,6 +2,7 @@ package dev.cjber.overworldodds.gametest.mythicvillages;
 
 import dev.cjber.overworldodds.OverworldOdds;
 import dev.cjber.overworldodds.gametest.FeatureSwitch;
+import dev.cjber.overworldodds.gametest.TestCompat;
 import dev.cjber.overworldodds.mythicvillages.MythicVillagesFeature;
 import dev.cjber.overworldodds.mythicvillages.Settings;
 import dev.cjber.overworldodds.mythicvillages.culture.Culture;
@@ -46,6 +47,7 @@ import net.minecraft.world.item.Items;
 import net.minecraft.world.item.trading.MerchantOffer;
 import net.minecraft.world.level.levelgen.structure.StructureSet;
 import net.minecraft.world.level.levelgen.structure.placement.StructurePlacement;
+import net.minecraft.world.level.storage.loot.LootTable;
 import net.minecraft.world.phys.AABB;
 
 /** Server-side game tests for every culture's village, trades, items and mythic creature. */
@@ -117,8 +119,7 @@ public final class MythicVillagesGameTest implements FabricGameTest {
             culture + " creature damage does not use the config multiplier");
       }
       assertTrue(
-          ModItems.spawnEgg(culture).getType(new ItemStack(ModItems.spawnEgg(culture)))
-              == ModEntities.creature(culture),
+          TestCompat.eggType(ModItems.spawnEgg(culture)) == ModEntities.creature(culture),
           culture + " spawn egg does not spawn its creature");
 
       List<MerchantOffer> noviceOffers = offersAtLevel(level, profession, 1);
@@ -160,18 +161,11 @@ public final class MythicVillagesGameTest implements FabricGameTest {
 
       ResourceLocation lootTable = MythicVillagesFeature.data("chests/" + culture.id());
       assertTrue(
-          level
-              .getServer()
-              .reloadableRegistries()
-              .getKeys(Registries.LOOT_TABLE)
-              .contains(lootTable),
+          TestCompat.lootTable(level.getServer(), lootTable) != LootTable.EMPTY,
           culture + " chest loot table is not loaded");
       assertTrue(
-          level
-                  .getServer()
-                  .getAdvancements()
-                  .get(MythicVillagesFeature.data("guardians/" + culture.creatureId()))
-              != null,
+          TestCompat.advancementLoaded(
+              level.getServer(), MythicVillagesFeature.data("guardians/" + culture.creatureId())),
           culture + " guardian advancement is not loaded");
     }
     assertTrue(currencies.size() == 4, "currencies are not unique per culture");
@@ -200,10 +194,10 @@ public final class MythicVillagesGameTest implements FabricGameTest {
       }
     }
     assertTrue(
-        level.getServer().getAdvancements().get(MythicVillagesFeature.data("root")) != null,
+        TestCompat.advancementLoaded(level.getServer(), MythicVillagesFeature.data("root")),
         "root advancement is not loaded");
     assertTrue(
-        level.getServer().getAdvancements().get(MythicVillagesFeature.data("trophies")) != null,
+        TestCompat.advancementLoaded(level.getServer(), MythicVillagesFeature.data("trophies")),
         "trophy advancement is not loaded");
     helper.succeed();
   }
@@ -489,11 +483,8 @@ public final class MythicVillagesGameTest implements FabricGameTest {
           tag.isPresent() && tag.get().size() == 1, next + " has a map tag with its village");
       MerchantOffer offer = CultureMapTrade.buildOffer(level, next, target);
       assertTrue(offer.getResult().is(Items.FILLED_MAP), "the map trade sells a filled map");
-      assertTrue(offer.getItemCostA().item().value() == Items.EMERALD, "the map costs emeralds");
-      assertTrue(
-          offer.getItemCostB().isPresent()
-              && offer.getItemCostB().get().item().value() == Items.COMPASS,
-          "the map also costs a compass");
+      assertTrue(TestCompat.costItemA(offer) == Items.EMERALD, "the map costs emeralds");
+      assertTrue(TestCompat.costItemB(offer) == Items.COMPASS, "the map also costs a compass");
     }
     helper.succeed();
   }
@@ -534,9 +525,8 @@ public final class MythicVillagesGameTest implements FabricGameTest {
   }
 
   private static void assertRecipe(ServerLevel level, ResourceLocation id, Item result) {
-    var holder = level.getServer().getRecipeManager().byKey(id).orElse(null);
-    assertTrue(holder != null, "missing recipe " + id);
-    ItemStack stack = holder.value().getResultItem(level.registryAccess());
+    ItemStack stack = TestCompat.recipeResult(level, id);
+    assertTrue(stack != null, "missing recipe " + id);
     assertTrue(stack.is(result), "recipe " + id + " does not make " + result);
   }
 
@@ -572,8 +562,8 @@ public final class MythicVillagesGameTest implements FabricGameTest {
     boolean found =
         offers.stream()
             .anyMatch(offer ->
-                offer.getItemCostA().item().value() == cost
-                    && offer.getItemCostA().count() == costCount
+                TestCompat.costItemA(offer) == cost
+                    && TestCompat.costCountA(offer) == costCount
                     && offer.getResult().is(result)
                     && offer.getResult().getCount() == resultCount);
     assertTrue(found, message);

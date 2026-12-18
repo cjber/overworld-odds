@@ -1,9 +1,8 @@
 plugins {
     id 'fabric-loom' version "${loom_version}"
-    id 'com.diffplug.spotless' version '8.12.0'
 }
 
-version = project.mod_version
+version = "${project.mod_version}+${project.minecraft_version}"
 base { archivesName = 'overworld-odds' }
 
 loom {
@@ -16,29 +15,33 @@ loom {
     }
 }
 
-// Test-only client mod that builds the screenshot scenes. It is never packed into the release jar.
-sourceSets {
-    capture {
-        compileClasspath += sourceSets.main.output + sourceSets.main.compileClasspath
-        compileClasspath += sourceSets.client.output + sourceSets.client.compileClasspath
-        runtimeClasspath += output + compileClasspath + sourceSets.main.runtimeClasspath
-        runtimeClasspath += sourceSets.client.runtimeClasspath
-    }
-}
-
-loom {
-    mods {
-        overworldodds_capture {
-            sourceSet sourceSets.capture
+// Test-only client mod that builds the screenshot scenes. The 1.21.1 build alone has it. It is never packed into the release jar.
+if (project.hasProperty('capture')) {
+    // Loom resolves the run directory against this version's project directory.
+    def captureRunDir = '../../run'
+    sourceSets {
+        capture {
+            compileClasspath += sourceSets.main.output + sourceSets.main.compileClasspath
+            compileClasspath += sourceSets.client.output + sourceSets.client.compileClasspath
+            runtimeClasspath += output + compileClasspath + sourceSets.main.runtimeClasspath
+            runtimeClasspath += sourceSets.client.runtimeClasspath
         }
     }
-    runs {
-        captureClient {
-            client()
-            name 'Overworld Odds Capture Client'
-            source sourceSets.capture
-            runDir 'run'
-            programArgs '--username', 'Ember'
+
+    loom {
+        mods {
+            overworldodds_capture {
+                sourceSet sourceSets.capture
+            }
+        }
+        runs {
+            captureClient {
+                client()
+                name 'Overworld Odds Capture Client'
+                source sourceSets.capture
+                runDir captureRunDir
+                programArgs '--username', 'Ember'
+            }
         }
     }
 }
@@ -74,14 +77,22 @@ tasks.matching { it.name == 'runGameTest' }.configureEach {
     }
 }
 
+if (project.hasProperty('legacy_data')) {
+    apply from: rootProject.file('gradle/legacy_data.gradle')
+}
+
 processResources {
-    from("media/icon-400.png") { into "assets/overworldodds"; rename { "icon.png" } }
+    from(rootProject.file("media/icon-400.png")) { into "assets/overworldodds"; rename { "icon.png" } }
     inputs.property 'version', project.version
-    filesMatching('fabric.mod.json') { expand version: project.version }
+    inputs.property 'minecraft_range', project.minecraft_range
+    inputs.property 'java_version', project.java_version
+    filesMatching('fabric.mod.json') {
+        expand version: project.version, minecraft_range: project.minecraft_range, java_version: project.java_version
+    }
 }
 
 tasks.withType(JavaCompile).configureEach {
-    options.release = 21
+    options.release = Integer.parseInt(project.java_version)
     options.compilerArgs += ['-Xlint:all,-classfile,-processing', '-Werror']
 }
 
@@ -90,10 +101,3 @@ test {
 }
 
 jar { from('LICENSE') { rename { 'LICENSE_overworld-odds' } } }
-
-spotless {
-    java {
-        target 'src/*/java/**/*.java'
-        googleJavaFormat('2.0.0')
-    }
-}

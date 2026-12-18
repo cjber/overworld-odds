@@ -2,6 +2,7 @@ package dev.cjber.overworldodds.mythicvillages.registry;
 
 import com.google.common.collect.ImmutableSet;
 import dev.cjber.overworldodds.OverworldOdds;
+import dev.cjber.overworldodds.compat.Compat;
 import dev.cjber.overworldodds.mythicvillages.culture.Culture;
 import dev.cjber.overworldodds.mythicvillages.trade.CultureMapTrade;
 import java.util.EnumMap;
@@ -18,8 +19,6 @@ import net.minecraft.world.entity.npc.VillagerProfession;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
-import net.minecraft.world.item.trading.ItemCost;
-import net.minecraft.world.item.trading.MerchantOffer;
 
 /** Registers each culture's stall point of interest and merchant profession, and its trades. */
 public final class ModProfessions {
@@ -76,19 +75,16 @@ public final class ModProfessions {
         listings -> {
           // The merchant buys local coin for emeralds and sells the culture's weapon.
           listings.add((trader, random) ->
-              new MerchantOffer(
-                  new ItemCost(currency, 4), new ItemStack(Items.EMERALD), 16, 2, 0.05f));
+              Compat.offer(currency, 4, new ItemStack(Items.EMERALD), 16, 2, 0.05f));
           listings.add((trader, random) ->
-              new MerchantOffer(
-                  new ItemCost(Items.EMERALD, 9), new ItemStack(weapon), 3, 5, 0.05f));
+              Compat.offer(Items.EMERALD, 9, new ItemStack(weapon), 3, 5, 0.05f));
         });
     TradeOfferHelper.registerVillagerOffers(
         profession,
         2,
         listings -> {
           listings.add((trader, random) ->
-              new MerchantOffer(
-                  new ItemCost(trophy, 1), new ItemStack(Items.EMERALD, 6), 8, 5, 0.05f));
+              Compat.offer(trophy, 1, new ItemStack(Items.EMERALD, 6), 8, 5, 0.05f));
           // A merchant knows the road to the next culture's village.
           listings.add(new CultureMapTrade(CultureMapTrade.neighbour(culture)));
         });
@@ -97,8 +93,7 @@ public final class ModProfessions {
         3,
         listings ->
             listings.add((trader, random) ->
-                new MerchantOffer(
-                    new ItemCost(Items.EMERALD, 14), new ItemStack(trophy), 2, 10, 0.05f)));
+                Compat.offer(Items.EMERALD, 14, new ItemStack(trophy), 2, 10, 0.05f)));
   }
 
   public static VillagerProfession profession(Culture culture) {

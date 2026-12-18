@@ -1,0 +1,107 @@
+// Rewrites the shared 1.21 data tree into the 1.20.1 layout and formats. Applied by the 1.20.1 build only.
+import groovy.json.JsonOutput
+import groovy.json.JsonSlurper
+
+def plural = [
+    'loot_table': 'loot_tables', 'advancement': 'advancements', 'recipe': 'recipes', 'structure': 'structures'
+]
+def pluralTags = ['block': 'blocks', 'item': 'items', 'entity_type': 'entity_types']
+
+def legacyPath = { String path ->
+    // data/<namespace>/<registry>/...
+    def parts = path.split('/') as List
+    if (parts.size() > 3 && parts[0] == 'data') {
+        if (plural.containsKey(parts[2])) {
+            parts[2] = plural[parts[2]]
+        } else if (parts[2] == 'tags' && pluralTags.containsKey(parts[3])) {
+            parts[3] = pluralTags[parts[3]]
+        }
+    }
+    return parts.join('/')
+}
+
+// Blocks the 1.21 templates name differently in 1.20.1. A template stores each name as a
+// length-prefixed string, so the swap is exact.
+def renamedBlocks = ['minecraft:short_grass': 'minecraft:grass']
+
+def encodeString = { String name -> new String([0, name.length()] as byte[], 'ISO-8859-1') + name }
+
+// 1.20.1 has no jigsaw selection or placement priority, so the market at the end of the approach
+// street would compete with the houses beside it for the same ground. Those houses are left out.
+def approachHouses = [:]
+['egyptian', 'hellenic', 'japanese', 'norse'].each { culture ->
+    approachHouses["overworldodds:mythic_villages/${culture}_village/houses".toString()] = 'minecraft:empty'
+}
+
+def renameStrings = { File f ->
+    def swaps = renamedBlocks + (f.name == 'approach.nbt' ? approachHouses : [:])
+    def bytes = new java.util.zip.GZIPInputStream(f.newInputStream()).bytes
+    def text = new String(bytes, 'ISO-8859-1')
+    def changed = text
+    swaps.each { from, to -> changed = changed.replace(encodeString(from), encodeString(to)) }
+    if (changed != text) {
+        f.withOutputStream { out ->
+            new java.util.zip.GZIPOutputStream(out).withCloseable { it.write(changed.getBytes('ISO-8859-1')) }
+        }
+    }
+}
+
+def upgrade
+upgrade = { node ->
+    if (node instanceof Map) {
+        node.values().each { upgrade(it) }
+        if (node.function == 'minecraft:enchanted_count_increase') {
+            node.function = 'minecraft:looting_enchant'
+            node.remove('enchantment')
+        }
+        if (node.trigger == 'minecraft:inventory_changed') {
+            node.conditions.items = node.conditions.items.collect { predicate ->
+                predicate.items instanceof String ? predicate + [items: [predicate.items]] : predicate
+            }
+        }
+        if (node.result instanceof Map && node.result.id) {
+            node.result = [item: node.result.id, count: node.result.count ?: 1]
+        }
+        if (node.display instanceof Map && node.display.icon instanceof Map && node.display.icon.id) {
+            node.display.icon = [item: node.display.icon.id]
+        }
+    } else if (node instanceof List) {
+        node.each { upgrade(it) }
+    }
+}
+
+// Converts one source set's data folder and adds the result to its resources task.
+def convertData = { String sourceSetName, String processTaskName ->
+    def converted = tasks.register("legacyData${sourceSetName.capitalize()}", Sync) {
+        from(rootProject.file("src/${sourceSetName}/resources")) { include 'data/**' }
+        into layout.buildDirectory.dir("legacy-resources/${sourceSetName}")
+        eachFile { details -> details.path = legacyPath(details.path) }
+        doLast {
+            def slurper = new JsonSlurper()
+            destinationDir.eachFileRecurse { f ->
+                if (f.name.endsWith('.nbt')) {
+                    renameStrings(f)
+                } else if (f.name.endsWith('.json')) {
+                    def json = slurper.parse(f)
+                    upgrade(json)
+                    f.text = JsonOutput.prettyPrint(JsonOutput.toJson(json)) + '\n'
+                }
+            }
+        }
+    }
+    tasks.named(processTaskName) {
+        // The shared tree's singular folders are replaced by the converted copies.
+        exclude 'data/*/loot_table/**', 'data/*/advancement/**', 'data/*/recipe/**', 'data/*/structure/**'
+        exclude 'data/*/tags/block/**', 'data/*/tags/item/**', 'data/*/tags/entity_type/**'
+        duplicatesStrategy = DuplicatesStrategy.EXCLUDE
+        from(converted)
+    }
+}
+
+convertData('main', 'processResources')
+afterEvaluate { convertData('gametest', 'processGametestResources') }
+
+// Unit tests read the shared 1.21 data tree, which is what they assert on.
+test {
+    classpath = files(rootProject.file('src/main/resources')) + classpath
+}

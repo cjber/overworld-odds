@@ -1,5 +1,6 @@
 package dev.cjber.overworldodds;
 
+import dev.cjber.overworldodds.compat.Ids;
 import dev.cjber.overworldodds.config.ConfigFile;
 import dev.cjber.overworldodds.config.FeatureEnabledCondition;
 import net.fabricmc.api.ModInitializer;
@@ -12,7 +13,7 @@ public final class OverworldOdds implements ModInitializer {
   public static final Logger LOGGER = LoggerFactory.getLogger(MOD_ID);
 
   public static ResourceLocation id(String path) {
-    return ResourceLocation.fromNamespaceAndPath(MOD_ID, path);
+    return Ids.of(MOD_ID, path);
   }
 
   @Override

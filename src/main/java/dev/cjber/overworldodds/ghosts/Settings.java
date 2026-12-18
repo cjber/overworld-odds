@@ -4,6 +4,7 @@ import static dev.cjber.overworldodds.config.JsonRead.bool;
 import static dev.cjber.overworldodds.config.JsonRead.number;
 
 import com.google.gson.JsonObject;
+import net.minecraft.util.Mth;
 
 /** The ghosts section of config/overworldodds.json, free of game types. */
 public final class Settings {
@@ -67,14 +68,14 @@ public final class Settings {
   }
 
   public void normalize() {
-    this.spawnWeight = Math.clamp(this.spawnWeight, 0, MAX_SPAWN_WEIGHT);
-    this.prankRadius = Math.clamp(this.prankRadius, MIN_PRANK_RADIUS, MAX_PRANK_RADIUS);
+    this.spawnWeight = Mth.clamp(this.spawnWeight, 0, MAX_SPAWN_WEIGHT);
+    this.prankRadius = Mth.clamp(this.prankRadius, MIN_PRANK_RADIUS, MAX_PRANK_RADIUS);
     this.prankIntervalTicks =
-        Math.clamp(this.prankIntervalTicks, MIN_PRANK_INTERVAL_TICKS, MAX_PRANK_INTERVAL_TICKS);
-    this.minMoodTicks = Math.clamp(this.minMoodTicks, MIN_MOOD_TICKS, MAX_MOOD_TICKS);
-    this.maxMoodTicks = Math.clamp(this.maxMoodTicks, MIN_MOOD_TICKS, MAX_MOOD_TICKS);
-    this.treatsToBefriend = Math.clamp(this.treatsToBefriend, 1, MAX_TREATS_TO_BEFRIEND);
-    this.warnRadius = Math.clamp(this.warnRadius, 0, MAX_WARN_RADIUS);
+        Mth.clamp(this.prankIntervalTicks, MIN_PRANK_INTERVAL_TICKS, MAX_PRANK_INTERVAL_TICKS);
+    this.minMoodTicks = Mth.clamp(this.minMoodTicks, MIN_MOOD_TICKS, MAX_MOOD_TICKS);
+    this.maxMoodTicks = Mth.clamp(this.maxMoodTicks, MIN_MOOD_TICKS, MAX_MOOD_TICKS);
+    this.treatsToBefriend = Mth.clamp(this.treatsToBefriend, 1, MAX_TREATS_TO_BEFRIEND);
+    this.warnRadius = Mth.clamp(this.warnRadius, 0, MAX_WARN_RADIUS);
     if (this.maxMoodTicks < this.minMoodTicks) {
       this.maxMoodTicks = this.minMoodTicks;
     }
