@@ -1,5 +1,7 @@
 package dev.cjber.overworldodds.gametest.retrogen;
 
+import dev.cjber.overworldodds.compat.Compat;
+import dev.cjber.overworldodds.gametest.TestCompat;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import dev.cjber.overworldodds.OverworldOdds;
 import dev.cjber.overworldodds.gametest.FeatureSwitch;
@@ -8,13 +10,11 @@ import dev.cjber.overworldodds.retrogen.RetrogenFeature;
 import dev.cjber.overworldodds.retrogen.Settings;
 import dev.cjber.overworldodds.retrogen.StructureRetrogen;
 import java.util.List;
-import net.fabricmc.fabric.api.gametest.v1.FabricGameTest;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.Registries;
-import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.ChunkPos;
@@ -34,11 +34,10 @@ import net.minecraft.world.level.levelgen.structure.StructureStart;
 import net.minecraft.world.phys.Vec3;
 
 public final class RetrogenGameTest {
-  private static final ResourceLocation DUNGEON_ID = OverworldOdds.id("retrogen/test_dungeon");
+  private static final Identifier DUNGEON_ID = OverworldOdds.id("retrogen/test_dungeon");
   private static final String DUNGEON = DUNGEON_ID.toString();
   private static final String BLOCKER = OverworldOdds.id("retrogen/test_blocker").toString();
 
-  @GameTest(template = FabricGameTest.EMPTY_STRUCTURE, timeoutTicks = 200)
   public void placesStructureWithLootOnce(GameTestHelper helper) {
     ServerLevel level = helper.getLevel();
     int chunkX = chunkX(helper, 64);
@@ -57,7 +56,7 @@ public final class RetrogenGameTest {
     helper.assertTrue(placed == 1, "first run should place one structure, got " + placed);
 
     StructureStart start = chunk(level, chunkX, chunkZ).getStartForStructure(structure);
-    helper.assertTrue(start != null && start.isValid(), "start should be saved in the chunk");
+    helper.assertTrue(start != null && Compat.structureValid(start), "start should be saved in the chunk");
     BoundingBox box = start.getBoundingBox();
     helper.assertTrue(hasBlock(level, box, Blocks.GOLD_BLOCK), "structure blocks should be placed");
     BlockPos chestPos = find(level, box, Blocks.CHEST);
@@ -84,7 +83,6 @@ public final class RetrogenGameTest {
     helper.succeed();
   }
 
-  @GameTest(template = FabricGameTest.EMPTY_STRUCTURE, timeoutTicks = 200)
   public void previewDoesNotModifyWorld(GameTestHelper helper) {
     ServerLevel level = helper.getLevel();
     int chunkX = chunkX(helper, 72);
@@ -106,13 +104,12 @@ public final class RetrogenGameTest {
     int placed = exec(source, "odds retrogen run " + DUNGEON + " 0");
     helper.assertTrue(placed == 1, "run after preview should place one structure, got " + placed);
     StructureStart after = chunk(level, chunkX, chunkZ).getStartForStructure(dungeon(level));
-    helper.assertTrue(after != null && after.isValid(), "run should add the start");
+    helper.assertTrue(after != null && Compat.structureValid(after), "run should add the start");
     helper.assertTrue(
         hasBlock(level, after.getBoundingBox(), Blocks.GOLD_BLOCK), "run should place the blocks");
     helper.succeed();
   }
 
-  @GameTest(template = FabricGameTest.EMPTY_STRUCTURE, timeoutTicks = 200)
   public void skipsOverlappingStructureStart(GameTestHelper helper) {
     ServerLevel level = helper.getLevel();
     int chunkX = chunkX(helper, 80);
@@ -139,7 +136,6 @@ public final class RetrogenGameTest {
     helper.succeed();
   }
 
-  @GameTest(template = FabricGameTest.EMPTY_STRUCTURE, timeoutTicks = 200)
   public void settingsSetTheDefaultRadiusAndPlacementLimit(GameTestHelper helper) {
     ServerLevel level = helper.getLevel();
     int chunkX = chunkX(helper, 88);
@@ -169,7 +165,6 @@ public final class RetrogenGameTest {
     helper.succeed();
   }
 
-  @GameTest(template = FabricGameTest.EMPTY_STRUCTURE, timeoutTicks = 200)
   public void settingsRejectLargeRadiusAndDisabledStructure(GameTestHelper helper) {
     ServerLevel level = helper.getLevel();
     int chunkX = chunkX(helper, 96);
@@ -202,7 +197,6 @@ public final class RetrogenGameTest {
     helper.succeed();
   }
 
-  @GameTest(template = FabricGameTest.EMPTY_STRUCTURE, timeoutTicks = 200)
   public void statusListAndHelpWork(GameTestHelper helper) {
     ServerLevel level = helper.getLevel();
     int chunkX = chunkX(helper, 104);
@@ -219,13 +213,12 @@ public final class RetrogenGameTest {
     helper.succeed();
   }
 
-  @GameTest(template = FabricGameTest.EMPTY_STRUCTURE, timeoutTicks = 200)
   public void unloadedChunksAreSkipped(GameTestHelper helper) {
     ServerLevel level = helper.getLevel();
     BlockPos centre = new BlockPos(100000, 100, 100000);
-    ChunkPos centreChunk = new ChunkPos(centre);
+    ChunkPos centreChunk = Compat.chunkPos(centre);
     helper.assertTrue(
-        level.getChunkSource().getChunk(centreChunk.x, centreChunk.z, ChunkStatus.FULL, false)
+        level.getChunkSource().getChunk(Compat.chunkX(centreChunk), Compat.chunkZ(centreChunk), ChunkStatus.FULL, false)
             == null,
         "test chunk should start unloaded");
 
@@ -234,14 +227,13 @@ public final class RetrogenGameTest {
     helper.assertTrue(result.placed() == 0, "an unloaded centre places nothing");
     helper.assertTrue(result.unloadedChunks() == 1, "the unloaded centre is counted");
     helper.assertTrue(
-        level.getChunkSource().getChunk(centreChunk.x, centreChunk.z, ChunkStatus.FULL, false)
+        level.getChunkSource().getChunk(Compat.chunkX(centreChunk), Compat.chunkZ(centreChunk), ChunkStatus.FULL, false)
             == null,
         "run must not generate new terrain");
     helper.succeed();
   }
 
   /** A switched-off feature has no command and places nothing, even for an operator. */
-  @GameTest(template = FabricGameTest.EMPTY_STRUCTURE, timeoutTicks = 200)
   public void switchedOffFeatureHasNoCommand(GameTestHelper helper) {
     ServerLevel level = helper.getLevel();
     int chunkX = chunkX(helper, 112);
@@ -277,11 +269,7 @@ public final class RetrogenGameTest {
 
   /** The command's result, or 0 when it does not exist, is not allowed or fails. */
   private static int exec(CommandSourceStack source, String command) {
-    try {
-      return source.getServer().getCommands().getDispatcher().execute(command, source);
-    } catch (CommandSyntaxException e) {
-      return 0;
-    }
+    return TestCompat.runCommand(source, command).value();
   }
 
   private static int chunkX(GameTestHelper helper, int offset) {
@@ -305,7 +293,7 @@ public final class RetrogenGameTest {
   }
 
   private static Structure dungeon(ServerLevel level) {
-    return level.registryAccess().registryOrThrow(Registries.STRUCTURE).get(DUNGEON_ID);
+    return TestCompat.get(level.registryAccess().lookupOrThrow(Registries.STRUCTURE), DUNGEON_ID);
   }
 
   private static ChunkAccess chunk(ServerLevel level, int chunkX, int chunkZ) {
@@ -314,7 +302,7 @@ public final class RetrogenGameTest {
 
   private static boolean hasStart(ChunkAccess chunk, Structure structure) {
     StructureStart start = chunk.getStartForStructure(structure);
-    return start != null && start.isValid();
+    return start != null && Compat.structureValid(start);
   }
 
   private static void prepareChunks(ServerLevel level, int chunkX, int chunkZ) {

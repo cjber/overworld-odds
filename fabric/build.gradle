@@ -58,6 +58,60 @@ if (versionProps.getProperty('legacy_data') == 'true') {
     apply from: rootProject.file('gradle/legacy_data.gradle')
 }
 
+def commonProject = rootProject.project(":${minecraftVersion}")
+def commonGametest = stonecutter.current.isActive
+    ? rootProject.file('src/gametest')
+    : commonProject.layout.buildDirectory.dir('generated/stonecutter/gametest').get().asFile
+sourceSets {
+    gametest {
+        java.srcDir new File(commonGametest, 'java')
+        resources.srcDir new File(commonGametest, 'resources')
+        compileClasspath += sourceSets.main.output + configurations.compileClasspath
+        runtimeClasspath += output + sourceSets.main.output + compileClasspath + configurations.runtimeClasspath
+    }
+}
+if (!stonecutter.current.isActive) {
+    tasks.named('compileGametestJava') {
+        dependsOn commonProject.tasks.named('stonecutterGenerateGametest')
+    }
+    tasks.named('processGametestResources') {
+        dependsOn commonProject.tasks.named('stonecutterGenerateGametest')
+    }
+}
+
+
+loom {
+    mods {
+        overworldodds {
+            sourceSet sourceSets.main
+        }
+        overworldodds_gametest {
+            sourceSet sourceSets.gametest
+        }
+    }
+    runs {
+        gameTest {
+            server()
+            name 'Overworld Odds Game Test Server'
+            source sourceSets.gametest
+            runDir layout.buildDirectory.dir('run/gametest').get().asFile.absolutePath
+            property 'fabric-api.gametest', ''
+            property 'fabric-api.gametest.report-file',
+                layout.buildDirectory.file('reports/gametest.xml').get().asFile.absolutePath
+        }
+    }
+}
+
+tasks.withType(JavaExec).configureEach {
+    if (name == 'runGameTest') {
+        doFirst {
+            def eula = layout.buildDirectory.file('run/gametest/eula.txt').get().asFile
+            eula.parentFile.mkdirs()
+            eula.text = 'eula=true\n'
+        }
+    }
+}
+
 processResources {
     from(rootProject.file('media/icon-400.png')) {
         into 'assets/overworldodds'

@@ -1,0 +1,20 @@
+modLoader = "javafml"
+loaderVersion = "[4,)"
+license = "MIT"
+
+[[mods]]
+modId = "overworldodds_test"
+version = "1.0.0"
+displayName = "Overworld Odds Game Tests"
+authors = "Cillian Berragan"
+description = "Game tests for Overworld Odds."
+
+[[mixins]]
+config = "overworldodds-test.mixins.json"
+
+[[dependencies.overworldodds_test]]
+    modId = "overworldodds"
+    type = "required"
+    versionRange = "[1,)"
+    ordering = "AFTER"
+    side = "BOTH"

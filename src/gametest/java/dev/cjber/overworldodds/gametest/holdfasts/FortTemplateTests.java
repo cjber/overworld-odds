@@ -1,5 +1,6 @@
 package dev.cjber.overworldodds.gametest.holdfasts;
 
+import dev.cjber.overworldodds.gametest.TestCompat;
 import dev.cjber.overworldodds.compat.Ids;
 import java.util.ArrayDeque;
 import java.util.ArrayList;
@@ -8,9 +9,8 @@ import java.util.List;
 import java.util.Set;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.BlockGetter;
@@ -60,50 +60,43 @@ public final class FortTemplateTests {
   /** The highest rise a player walks up without jumping, as a stair or slab allows. */
   private static final double STEP_UP = 0.6;
 
-  private static final ResourceLocation LOOT_TABLE =
+  private static final Identifier LOOT_TABLE =
       Ids.of("overworldodds", "holdfasts/chests/fort_cache");
 
-  @GameTest(template = HILL)
   public void hillFortWallsResistBlasts(GameTestHelper test) {
     wallsResistBlasts(test);
   }
 
-  @GameTest(template = PLAINS)
   public void plainsFortWallsResistBlasts(GameTestHelper test) {
     wallsResistBlasts(test);
   }
 
-  @GameTest(template = HILL)
   public void hillFortSlitsSeeOut(GameTestHelper test) {
     slitsSeeOut(test);
   }
 
-  @GameTest(template = PLAINS)
   public void plainsFortSlitsSeeOut(GameTestHelper test) {
     slitsSeeOut(test);
   }
 
-  @GameTest(template = HILL)
   public void hillFortStepReachableFromGate(GameTestHelper test) {
     stepReachableFromGate(test);
   }
 
-  @GameTest(template = PLAINS)
   public void plainsFortStepReachableFromGate(GameTestHelper test) {
     stepReachableFromGate(test);
   }
 
-  @GameTest(template = HILL)
   public void hillFortIsUnmannedWithOneCache(GameTestHelper test) {
     unmannedWithOneCache(test, "hill_fort");
   }
 
-  @GameTest(template = PLAINS)
   public void plainsFortIsUnmannedWithOneCache(GameTestHelper test) {
     unmannedWithOneCache(test, "plains_fort");
   }
 
   /** Every wall block except the gate leaves resists explosions like stone. */
+  @SuppressWarnings("deprecation")
   private static void wallsResistBlasts(GameTestHelper test) {
     int checked = 0;
     for (BlockPos pos : wallRing()) {
@@ -157,7 +150,7 @@ public final class FortTemplateTests {
       test.assertTrue(standable(test, stand), "no firing step behind the slit at " + slit);
       Vec3 eye =
           test.absoluteVec(Vec3.atBottomCenterOf(PLACED.offset(stand)).add(0, EYE_HEIGHT, 0));
-      Vec3 target = eye.add(Vec3.atLowerCornerOf(out.getNormal()).scale(SIGHT_RANGE));
+      Vec3 target = eye.add(TestCompat.directionVec(out).scale(SIGHT_RANGE));
       BlockHitResult hit = firstCollision(test, eye, target);
       test.assertTrue(
           hit == null || !insideTemplate(test, hit.getBlockPos()),
@@ -233,15 +226,14 @@ public final class FortTemplateTests {
         test.getLevel().getEntities((Entity) null, box, entity -> !(entity instanceof Player));
     test.assertTrue(entities.isEmpty(), fort + " comes with entities: " + entities);
     var template =
-        test.getLevel()
-            .getStructureManager()
+        TestCompat.structureTemplates(test.getLevel())
             .get(Ids.of("overworldodds", "holdfasts/" + fort))
             .orElseThrow();
     var chests = template.filterBlocks(BlockPos.ZERO, new StructurePlaceSettings(), Blocks.CHEST);
     test.assertTrue(chests.size() == 1, fort + " has " + chests.size() + " chests");
     var nbt = chests.get(0).nbt();
     test.assertTrue(
-        nbt != null && LOOT_TABLE.toString().equals(nbt.getString("LootTable")),
+        nbt != null && LOOT_TABLE.toString().equals(TestCompat.string(nbt, "LootTable")),
         fort + " chest does not use " + LOOT_TABLE);
     test.assertBlockPresent(Blocks.CHEST, PLACED.offset(chests.get(0).pos()));
     test.succeed();

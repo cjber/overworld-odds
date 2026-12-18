@@ -1,5 +1,6 @@
 package dev.cjber.overworldodds.gametest.ghosts;
 
+import dev.cjber.overworldodds.compat.Compat;
 import dev.cjber.overworldodds.gametest.FeatureSwitch;
 import dev.cjber.overworldodds.gametest.TestCompat;
 import dev.cjber.overworldodds.ghosts.PhaseGhostFeature;
@@ -10,12 +11,10 @@ import dev.cjber.overworldodds.ghosts.item.ModItems;
 import dev.cjber.overworldodds.ghosts.mischief.Mischief;
 import dev.cjber.overworldodds.ghosts.mischief.MischiefTags;
 import java.util.List;
-import net.fabricmc.fabric.api.gametest.v1.FabricGameTest;
 import net.minecraft.commands.arguments.EntityAnchorArgument;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
-import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.server.MinecraftServer;
@@ -25,16 +24,15 @@ import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.EntityType;
-import net.minecraft.world.entity.MobSpawnType;
+import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.MoverType;
 import net.minecraft.world.entity.decoration.ItemFrame;
 import net.minecraft.world.entity.item.ItemEntity;
-import net.minecraft.world.entity.monster.Zombie;
+import net.minecraft.world.entity.monster.zombie.Zombie;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.SpawnEggItem;
-import net.minecraft.world.level.GameRules;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.CampfireBlock;
 import net.minecraft.world.level.block.CandleBlock;
@@ -43,9 +41,7 @@ import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.phys.Vec3;
 
 public final class GhostsGameTest {
-  private static final String EMPTY_STRUCTURE = FabricGameTest.EMPTY_STRUCTURE;
 
-  @GameTest(template = EMPTY_STRUCTURE)
   public void ghostPhasesThroughBlocks(GameTestHelper helper) {
     helper.setBlock(2, 2, 3, Blocks.STONE);
     helper.setBlock(2, 3, 3, Blocks.STONE);
@@ -61,14 +57,14 @@ public final class GhostsGameTest {
     helper.succeed();
   }
 
-  @GameTest(template = EMPTY_STRUCTURE)
   public void ghostMoodsAndTreats(GameTestHelper helper) {
     PhaseGhost ghost = helper.spawn(ModEntities.GHOST, 2.0F, 2.0F, 2.0F);
     helper.assertTrue(ghost.getEmotion() == GhostEmotion.CURIOUS, "Ghost should start Curious");
 
     Player player = TestCompat.mockPlayer(helper);
     player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Items.GLOW_BERRIES, 2));
-    InteractionResult result = ghost.interact(player, InteractionHand.MAIN_HAND);
+    InteractionResult result =
+        TestCompat.interact(ghost, player, InteractionHand.MAIN_HAND);
     helper.assertTrue(result.consumesAction(), "Feeding the Ghost should interact");
     helper.assertTrue(
         ghost.getEmotion() == GhostEmotion.PLAYFUL, "A treat should make the Ghost Playful");
@@ -76,19 +72,19 @@ public final class GhostsGameTest {
 
     float healthBefore = ghost.getHealth();
     helper.assertTrue(
-        !ghost.hurt(helper.getLevel().damageSources().drown(), 4.0F),
+        !Compat.hurt(helper.getLevel(), ghost, helper.getLevel().damageSources().drown(), 4.0F),
         "Drowning should not hurt the Ghost");
     helper.assertTrue(
-        !ghost.hurt(helper.getLevel().damageSources().generic(), 4.0F),
+        !Compat.hurt(helper.getLevel(), ghost, helper.getLevel().damageSources().generic(), 4.0F),
         "Environmental damage should not hurt the Ghost");
     helper.assertTrue(
-        !ghost.hurt(helper.getLevel().damageSources().onFire(), 4.0F),
+        !Compat.hurt(helper.getLevel(), ghost, helper.getLevel().damageSources().onFire(), 4.0F),
         "Fire should not hurt the Ghost");
     helper.assertTrue(
-        !ghost.hurt(helper.getLevel().damageSources().freeze(), 4.0F),
+        !Compat.hurt(helper.getLevel(), ghost, helper.getLevel().damageSources().freeze(), 4.0F),
         "Freezing should not hurt the Ghost");
     helper.assertTrue(
-        !ghost.hurt(helper.getLevel().damageSources().lava(), 4.0F),
+        !Compat.hurt(helper.getLevel(), ghost, helper.getLevel().damageSources().lava(), 4.0F),
         "Lava should not hurt the Ghost");
     helper.assertTrue(
         ghost.getHealth() == healthBefore, "Environment should leave the Ghost at full health");
@@ -96,16 +92,17 @@ public final class GhostsGameTest {
         ghost.getEmotion() == GhostEmotion.PLAYFUL,
         "Environmental damage should not make the Ghost Grumpy");
     helper.assertTrue(
-        ghost.hurt(helper.getLevel().damageSources().playerAttack(player), 1.0F),
+        Compat.hurt(helper.getLevel(), ghost, helper.getLevel().damageSources().playerAttack(player), 1.0F),
         "A player hit should hurt the Ghost");
     helper.assertTrue(
         ghost.getEmotion() == GhostEmotion.GRUMPY, "A player hit should make the Ghost Grumpy");
 
-    CompoundTag tag = new CompoundTag();
-    ghost.saveWithoutId(tag);
-    helper.assertTrue("grumpy".equals(tag.getString("Emotion")), "Saved emotion should be grumpy");
+    CompoundTag tag = TestCompat.saveWithoutId(ghost, helper.getLevel());
+    helper.assertTrue(
+        "grumpy".equals(TestCompat.string(tag, "Emotion")),
+        "Saved emotion should be grumpy");
     PhaseGhost copy = helper.spawn(ModEntities.GHOST, 4.0F, 2.0F, 4.0F);
-    copy.readAdditionalSaveData(tag);
+    TestCompat.loadWithoutId(copy, tag, helper.getLevel());
     helper.assertTrue(
         copy.getEmotion() == GhostEmotion.GRUMPY, "Loaded emotion should match the saved one");
 
@@ -121,7 +118,6 @@ public final class GhostsGameTest {
     helper.succeed();
   }
 
-  @GameTest(template = EMPTY_STRUCTURE)
   public void playfulGhostTogglesDoorAndRingsBell(GameTestHelper helper) {
     helper.setBlock(3, 2, 3, Blocks.OAK_DOOR);
     PhaseGhost ghost = helper.spawn(ModEntities.GHOST, 1.5F, 2.0F, 3.5F);
@@ -144,7 +140,6 @@ public final class GhostsGameTest {
     helper.succeed();
   }
 
-  @GameTest(template = EMPTY_STRUCTURE)
   public void grumpyGhostExtinguishesCampfireAndClosesDoor(GameTestHelper helper) {
     BlockPos pos = new BlockPos(3, 2, 3);
     helper.setBlock(
@@ -191,7 +186,6 @@ public final class GhostsGameTest {
     helper.succeed();
   }
 
-  @GameTest(template = EMPTY_STRUCTURE)
   public void playfulGhostFlipsLeverAndHonoursRadius(GameTestHelper helper) {
     BlockPos leverPos = new BlockPos(3, 2, 3);
     helper.setBlock(3, 2, 3, Blocks.LEVER);
@@ -217,7 +211,6 @@ public final class GhostsGameTest {
     helper.succeed();
   }
 
-  @GameTest(template = EMPTY_STRUCTURE, timeoutTicks = 300)
   public void shyGhostHidesInsideWall(GameTestHelper helper) {
     for (int y = 1; y <= 4; y++) {
       for (int z = 1; z <= 6; z++) {
@@ -233,13 +226,12 @@ public final class GhostsGameTest {
         () -> {
           BlockPos pos = ghost.blockPosition();
           helper.assertTrue(
-              helper.getLevel().getBlockState(pos).isSolidRender(helper.getLevel(), pos),
+              Compat.solidRender(helper.getLevel().getBlockState(pos), helper.getLevel(), pos),
               "Shy Ghost should hide inside a solid block, ended at " + pos);
           helper.succeed();
         });
   }
 
-  @GameTest(template = EMPTY_STRUCTURE, timeoutTicks = 300, batch = "ghosts_follow")
   public void curiousGhostFollowsThroughWall(GameTestHelper helper) {
     for (int y = 1; y <= 4; y++) {
       for (int z = 0; z <= 7; z++) {
@@ -264,7 +256,6 @@ public final class GhostsGameTest {
     });
   }
 
-  @GameTest(template = EMPTY_STRUCTURE)
   public void pranksCoverWoodenBlocksOnly(GameTestHelper helper) {
     BlockPos pos = new BlockPos(2, 2, 3);
     helper.setBlock(2, 2, 3, Blocks.OAK_TRAPDOOR);
@@ -322,11 +313,10 @@ public final class GhostsGameTest {
     helper.succeed();
   }
 
-  @GameTest(template = EMPTY_STRUCTURE)
   public void ghostDropsPhantomMembrane(GameTestHelper helper) {
     PhaseGhost ghost = helper.spawn(ModEntities.GHOST, 3.0F, 2.0F, 3.0F);
     helper.assertTrue(
-        ghost.hurt(helper.getLevel().damageSources().genericKill(), 100.0F),
+        Compat.hurt(helper.getLevel(), ghost, helper.getLevel().damageSources().genericKill(), 100.0F),
         "The kill command damage should hurt the Ghost");
     helper.assertTrue(!ghost.isAlive(), "Ghost should die from a lethal hit");
     List<ItemEntity> drops =
@@ -340,7 +330,6 @@ public final class GhostsGameTest {
     helper.succeed();
   }
 
-  @GameTest(template = EMPTY_STRUCTURE)
   public void advancementsAreLoaded(GameTestHelper helper) {
     MinecraftServer server = helper.getLevel().getServer();
     List<String> ids = TestCompat.advancementIds(server);
@@ -351,14 +340,13 @@ public final class GhostsGameTest {
     helper.succeed();
   }
 
-  @GameTest(template = EMPTY_STRUCTURE, timeoutTicks = 120)
   @SuppressWarnings("removal")
   public void ghostBecomesShyWhenStaredAt(GameTestHelper helper) {
     PhaseGhost ghost = helper.spawnWithNoFreeWill(ModEntities.GHOST, 3.0F, 2.0F, 3.0F);
     ghost.setEmotion(GhostEmotion.CURIOUS, 2000);
     ServerPlayer player = helper.makeMockServerPlayerInLevel();
     Vec3 ghostPos = ghost.position();
-    player.moveTo(ghostPos.x, ghostPos.y, ghostPos.z - 4.0, 0.0F, 0.0F);
+    Compat.moveTo(player, ghostPos.x, ghostPos.y, ghostPos.z - 4.0, 0.0F, 0.0F);
     player.lookAt(EntityAnchorArgument.Anchor.EYES, ghost.getEyePosition());
     helper.runAfterDelay(
         30,
@@ -370,7 +358,6 @@ public final class GhostsGameTest {
         });
   }
 
-  @GameTest(template = EMPTY_STRUCTURE)
   public void moodExpiresOnItsOwn(GameTestHelper helper) {
     PhaseGhost ghost = helper.spawnWithNoFreeWill(ModEntities.GHOST, 2.0F, 2.0F, 2.0F);
     ghost.setEmotion(GhostEmotion.PLAYFUL, 1);
@@ -384,7 +371,6 @@ public final class GhostsGameTest {
         });
   }
 
-  @GameTest(template = EMPTY_STRUCTURE)
   public void ghostNaturalSpawnRules(GameTestHelper helper) {
     for (int x = 2; x <= 4; x++) {
       for (int y = 2; y <= 4; y++) {
@@ -397,33 +383,32 @@ public final class GhostsGameTest {
       }
     }
     PhaseGhost ghost = helper.spawn(ModEntities.GHOST, 3.0F, 3.0F, 3.0F);
-    helper.setDayTime(6000);
+    TestCompat.setDayTime(helper, 6000);
     helper.assertTrue(
-        ghost.checkSpawnRules(helper.getLevel(), MobSpawnType.SPAWN_EGG),
+        TestCompat.checkSpawnRules(ghost, helper.getLevel(), true),
         "Spawn eggs should always spawn a Ghost");
     helper.assertTrue(
-        !ghost.checkSpawnRules(helper.getLevel(), MobSpawnType.NATURAL),
+        !TestCompat.checkSpawnRules(ghost, helper.getLevel(), false),
         "Ghosts should not spawn naturally by day");
-    helper.setDayTime(18000);
+    TestCompat.setDayTime(helper, 18000);
     helper.runAfterDelay(
         5,
         () -> {
-          helper.assertTrue(helper.getLevel().isNight(), "Test time should be night");
+          helper.assertTrue(TestCompat.isNight(helper.getLevel()), "Test time should be night");
           helper.assertTrue(
-              ghost.checkSpawnRules(helper.getLevel(), MobSpawnType.NATURAL),
+              TestCompat.checkSpawnRules(ghost, helper.getLevel(), false),
               "Ghosts should spawn naturally at night in the dark");
           FeatureSwitch.with(
               PhaseGhostFeature.INSTANCE,
               false,
               () ->
                   helper.assertTrue(
-                      !ghost.checkSpawnRules(helper.getLevel(), MobSpawnType.NATURAL),
+                      !TestCompat.checkSpawnRules(ghost, helper.getLevel(), false),
                       "A switched-off feature should stop natural spawns"));
           helper.succeed();
         });
   }
 
-  @GameTest(template = EMPTY_STRUCTURE, batch = "ghosts_switch")
   public void switchedOffGhostsPlayNoPranksAndWarnOfNothing(GameTestHelper helper) {
     BlockPos pos = new BlockPos(3, 2, 3);
     helper.setBlock(pos, Blocks.OAK_TRAPDOOR);
@@ -448,44 +433,41 @@ public final class GhostsGameTest {
     helper.succeed();
   }
 
-  @GameTest(template = EMPTY_STRUCTURE)
   public void feedingTreatsBefriendsTheGhost(GameTestHelper helper) {
     PhaseGhost ghost = helper.spawn(ModEntities.GHOST, 2.0F, 2.0F, 2.0F);
     Player player = TestCompat.mockPlayer(helper);
     player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Items.COOKIE, 5));
     int needed = PhaseGhostFeature.settings().treatsToBefriend;
     for (int fed = 1; fed < needed; fed++) {
-      ghost.interact(player, InteractionHand.MAIN_HAND);
+      TestCompat.interact(ghost, player, InteractionHand.MAIN_HAND);
       helper.assertTrue(!ghost.isBefriended(), "Ghost should not bond after " + fed + " treats");
       helper.assertTrue(ghost.getTreatsFed() == fed, "Treats fed should count up");
     }
-    ghost.interact(player, InteractionHand.MAIN_HAND);
+    TestCompat.interact(ghost, player, InteractionHand.MAIN_HAND);
     helper.assertTrue(ghost.isBefriended(), "Ghost should bond after " + needed + " treats");
     helper.assertTrue(ghost.isPersistenceRequired(), "A friend should never despawn");
 
-    CompoundTag tag = new CompoundTag();
-    ghost.saveWithoutId(tag);
+    CompoundTag tag = TestCompat.saveWithoutId(ghost, helper.getLevel());
     PhaseGhost copy = helper.spawn(ModEntities.GHOST, 4.0F, 2.0F, 4.0F);
-    copy.readAdditionalSaveData(tag);
+    TestCompat.loadWithoutId(copy, tag, helper.getLevel());
     helper.assertTrue(copy.isBefriended(), "The bond should survive a save and reload");
     helper.assertTrue(copy.getTreatsFed() == needed, "The treat count should survive a reload");
 
     helper.assertTrue(
-        !ghost.hurt(helper.getLevel().damageSources().playerAttack(player), 2.0F),
+        !Compat.hurt(helper.getLevel(), ghost, helper.getLevel().damageSources().playerAttack(player), 2.0F),
         "A friend should not be hurt by its owner");
     Player stranger = TestCompat.mockPlayer(helper);
     helper.assertTrue(
-        ghost.hurt(helper.getLevel().damageSources().playerAttack(stranger), 1.0F),
+        Compat.hurt(helper.getLevel(), ghost, helper.getLevel().damageSources().playerAttack(stranger), 1.0F),
         "Other players can still hit a friend");
     helper.succeed();
   }
 
-  @GameTest(template = EMPTY_STRUCTURE)
   @SuppressWarnings("removal")
   public void friendFollowsItsOwnerAcrossTheWorld(GameTestHelper helper) {
     PhaseGhost ghost = helper.spawnWithNoFreeWill(ModEntities.GHOST, 2.0F, 2.0F, 2.0F);
     ServerPlayer owner = helper.makeMockServerPlayerInLevel();
-    owner.moveTo(helper.absoluteVec(new Vec3(2.0, 2.0, 40.0)));
+    owner.setPos(helper.absoluteVec(new Vec3(2.0, 2.0, 40.0)));
     ghost.befriend(owner);
     helper.assertTrue(
         ghost.findNearestTarget(16.0) == owner,
@@ -499,7 +481,6 @@ public final class GhostsGameTest {
     helper.succeed();
   }
 
-  @GameTest(template = EMPTY_STRUCTURE)
   public void friendWarnsOfHostileMobsOnly(GameTestHelper helper) {
     PhaseGhost wild = helper.spawn(ModEntities.GHOST, 2.0F, 2.0F, 2.0F);
     Zombie zombie = helper.spawnWithNoFreeWill(EntityType.ZOMBIE, 5.0F, 2.0F, 5.0F);
@@ -514,42 +495,38 @@ public final class GhostsGameTest {
 
     zombie.removeEffect(MobEffects.GLOWING);
     var far = helper.spawnWithNoFreeWill(EntityType.SKELETON, 2.0F, 2.0F, 2.0F);
-    far.moveTo(
+    far.setPos(
         wild.getX() + PhaseGhostFeature.settings().warnRadius + 6.0, wild.getY(), wild.getZ());
     wild.warnOfHostiles(helper.getLevel());
     helper.assertTrue(!far.hasEffect(MobEffects.GLOWING), "A distant hostile should not glow");
     helper.succeed();
   }
 
-  @GameTest(template = EMPTY_STRUCTURE)
   public void pranksRespectMobGriefingAndConfig(GameTestHelper helper) {
     BlockPos pos = new BlockPos(3, 2, 3);
     helper.setBlock(pos, Blocks.OAK_TRAPDOOR);
     PhaseGhost ghost = helper.spawn(ModEntities.GHOST, 1.5F, 2.0F, 3.5F);
     ghost.setEmotion(GhostEmotion.PLAYFUL, 2000);
-    GameRules.BooleanValue griefing =
-        helper.getLevel().getGameRules().getRule(GameRules.RULE_MOBGRIEFING);
-    boolean before = griefing.get();
+    boolean before = TestCompat.mobGriefing(helper.getLevel());
     boolean configBefore = PhaseGhostFeature.settings().pranksEnabled;
     try {
-      griefing.set(false, helper.getLevel().getServer());
+      TestCompat.setMobGriefing(helper.getLevel(), false);
       helper.assertTrue(!ghost.tryMischief(helper.getLevel()), "No pranks with mobGriefing off");
       helper.assertTrue(
           !helper.getBlockState(pos).getValue(BlockStateProperties.OPEN),
           "The trapdoor should stay shut with mobGriefing off");
-      griefing.set(true, helper.getLevel().getServer());
+      TestCompat.setMobGriefing(helper.getLevel(), true);
       PhaseGhostFeature.settings().pranksEnabled = false;
       helper.assertTrue(!ghost.tryMischief(helper.getLevel()), "No pranks when config disables");
       PhaseGhostFeature.settings().pranksEnabled = true;
       helper.assertTrue(ghost.tryMischief(helper.getLevel()), "Pranks run once both allow it");
     } finally {
-      griefing.set(before, helper.getLevel().getServer());
+      TestCompat.setMobGriefing(helper.getLevel(), before);
       PhaseGhostFeature.settings().pranksEnabled = configBefore;
     }
     helper.succeed();
   }
 
-  @GameTest(template = EMPTY_STRUCTURE)
   public void tagsDecideWhatGhostsTouch(GameTestHelper helper) {
     helper.assertTrue(
         Blocks.OAK_DOOR.defaultBlockState().is(MischiefTags.OPENABLES), "Wooden doors are in");
@@ -570,17 +547,13 @@ public final class GhostsGameTest {
     helper.setBlock(2, 2, 3, Blocks.OAK_DOOR);
     helper.assertTrue(ghost.tryMischief(helper.getLevel()), "An ordinary door is still fair game");
 
-    var registry = helper.getLevel().registryAccess().registryOrThrow(Registries.STRUCTURE);
+    var registry = helper.getLevel().registryAccess().lookupOrThrow(Registries.STRUCTURE);
     helper.assertTrue(
-        registry
-            .getTag(MischiefTags.HAUNTED)
-            .map(set -> set.size() == TestCompat.hauntedStructures())
-            .orElse(false),
+        TestCompat.tagSize(registry, MischiefTags.HAUNTED) == TestCompat.hauntedStructures(),
         "The haunted structure tag should list the vanilla haunted structures");
     helper.succeed();
   }
 
-  @GameTest(template = EMPTY_STRUCTURE)
   public void playfulGhostPlaysNoteBlocksAndTurnsFramedItems(GameTestHelper helper) {
     BlockPos notePos = new BlockPos(3, 2, 3);
     helper.setBlock(notePos, Blocks.NOTE_BLOCK);
@@ -635,7 +608,7 @@ public final class GhostsGameTest {
     helper.succeed();
   }
 
-  @GameTest(template = EMPTY_STRUCTURE)
+  @SuppressWarnings("deprecation")
   public void ghostEntityAndSpawnEggRegistered(GameTestHelper helper) {
     helper.assertTrue(
         "overworldodds:ghost"

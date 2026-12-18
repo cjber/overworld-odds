@@ -8,14 +8,11 @@ import dev.cjber.overworldodds.config.ConfigFile;
 import dev.cjber.overworldodds.regionalresources.RegionalResourcesFeature;
 import java.io.IOException;
 import java.nio.file.Files;
-import net.fabricmc.fabric.api.gametest.v1.FabricGameTest;
 import dev.cjber.overworldodds.platform.Platform;
-import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
 
 public final class ConfigGameTest {
   /** The server wrote the config file at start-up with a switch for every feature. */
-  @GameTest(template = FabricGameTest.EMPTY_STRUCTURE)
   public void configListsEveryFeature(GameTestHelper helper) {
     JsonObject root;
     try {
@@ -36,7 +33,6 @@ public final class ConfigGameTest {
   }
 
   /** Regional Resources replaces vanilla ores, so it alone waits to be switched on. */
-  @GameTest(template = FabricGameTest.EMPTY_STRUCTURE)
   public void onlyRegionalResourcesIsOffByDefault(GameTestHelper helper) {
     for (Feature<?> feature : Features.ALL) {
       helper.assertTrue(

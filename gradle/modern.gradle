@@ -49,6 +49,7 @@ stonecutter.replacements.regex(modern) {
         replace('\\bhasRestriction\\b', 'hasHome', '\\bhasHome\\b', 'hasRestriction')
         replace('\\brestrictTo\\b', 'setHomeTo', '\\bsetHomeTo\\b', 'restrictTo')
         replace('\\bisWithinRestriction\\b', 'isWithinHome', '\\bisWithinHome\\b', 'isWithinRestriction')
+        replace('\\bgetRestrictRadius\\b', 'getHomeRadius', '\\bgetHomeRadius\\b', 'getRestrictRadius')
 }
 if (stonecutter.current.version == '26.4.1') {
     stonecutter.replacements.regex(true) {

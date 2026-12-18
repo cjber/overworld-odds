@@ -1,5 +1,6 @@
 package dev.cjber.overworldodds.gametest.mythicvillages;
 
+import dev.cjber.overworldodds.compat.Compat;
 import dev.cjber.overworldodds.gametest.TestCompat;
 import dev.cjber.overworldodds.compat.Ids;
 import com.google.gson.JsonObject;
@@ -24,13 +25,11 @@ import java.util.List;
 import java.util.Set;
 import java.util.TreeSet;
 import java.util.function.Predicate;
-import net.fabricmc.fabric.api.gametest.v1.FabricGameTest;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.Holder;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
-import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
@@ -38,10 +37,10 @@ import net.minecraft.nbt.NbtAccounter;
 import net.minecraft.nbt.NbtIo;
 import net.minecraft.nbt.Tag;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.tags.BlockTags;
-import net.minecraft.world.entity.npc.Villager;
+import net.minecraft.world.entity.npc.villager.Villager;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.biome.Biome;
@@ -88,7 +87,6 @@ public final class VillageWorldgenTests {
   /** How far past its leash a guardian can still hit. */
   private static final int GUARDIAN_REACH = 3;
 
-  @GameTest(template = FabricGameTest.EMPTY_STRUCTURE, batch = "mythic_villages_pieces")
   public void everyPieceIsReachableAndValid(GameTestHelper test) {
     ServerLevel level = test.getLevel();
     for (Culture culture : Culture.values()) {
@@ -96,7 +94,7 @@ public final class VillageWorldgenTests {
       Set<String> reached = reachablePieces(level, culture);
       Set<String> shipped = new TreeSet<>();
       String root = TestCompat.structureFolder() + "/mythic_villages/" + folder;
-      for (ResourceLocation template :
+      for (Identifier template :
           level
               .getServer()
               .getResourceManager()
@@ -117,10 +115,6 @@ public final class VillageWorldgenTests {
     test.succeed();
   }
 
-  @GameTest(
-      template = FabricGameTest.EMPTY_STRUCTURE,
-      batch = "mythic_villages_seeds",
-      timeoutTicks = 400)
   public void villagesAreCompleteAndVariedOnSeveralSeeds(GameTestHelper test) {
     ServerLevel level = hills(test);
     ChunkGenerator generator = level.getChunkSource().getGenerator();
@@ -131,9 +125,7 @@ public final class VillageWorldgenTests {
       Set<List<String>> layouts = new HashSet<>();
       int villages = 0;
       for (long seed : SEEDS) {
-        RandomState noise =
-            RandomState.create(
-                settings, level.registryAccess().lookupOrThrow(Registries.NOISE), seed);
+        RandomState noise = TestCompat.randomState(level.registryAccess(), settings, seed);
         List<StructureStart> found = villages(level, culture, noise, seed);
         test.assertTrue(
             !found.isEmpty(), "no " + culture + " village near the origin on seed " + seed);
@@ -161,7 +153,6 @@ public final class VillageWorldgenTests {
   }
 
   /** A culture the config turns off leaves its spots empty. */
-  @GameTest(template = FabricGameTest.EMPTY_STRUCTURE, batch = "mythic_villages_toggle")
   public void aCultureSwitchedOffDoesNotGenerate(GameTestHelper test) {
     ServerLevel level = hills(test);
     RandomState noise = level.getChunkSource().randomState();
@@ -181,7 +172,7 @@ public final class VillageWorldgenTests {
                 level.getSeed(),
                 chunk,
                 structure(level, culture).biomes()::contains);
-        test.assertTrue(!start.isValid(), culture + " villages generate while switched off");
+        test.assertTrue(!Compat.structureValid(start), culture + " villages generate while switched off");
         MythicVillagesFeature.INSTANCE.setConfig(original);
       }
     } finally {
@@ -190,10 +181,6 @@ public final class VillageWorldgenTests {
     test.succeed();
   }
 
-  @GameTest(
-      template = FabricGameTest.EMPTY_STRUCTURE,
-      batch = "mythic_villages_flat",
-      timeoutTicks = 1200)
   public void villagesStandOnFlatGround(GameTestHelper test) {
     ServerLevel level = test.getLevel();
     List<Placed> placed = new ArrayList<>();
@@ -209,16 +196,16 @@ public final class VillageWorldgenTests {
               culture.ordinal(),
               chunk,
               biome -> true);
-      test.assertTrue(start.isValid(), "no " + culture + " village on flat ground");
+      test.assertTrue(Compat.structureValid(start), "no " + culture + " village on flat ground");
       load(level, start);
       for (ChunkPos area : chunks(start)) {
         BoundingBox box =
             new BoundingBox(
                 area.getMinBlockX(),
-                level.getMinBuildHeight(),
+                level.getMinY(),
                 area.getMinBlockZ(),
                 area.getMaxBlockX(),
-                level.getMaxBuildHeight(),
+                level.getMaxY(),
                 area.getMaxBlockZ());
         start.placeInChunk(
             level, level.structureManager(), generator, level.getRandom(), box, area);
@@ -228,10 +215,6 @@ public final class VillageWorldgenTests {
     checkPlaced(test, level, placed);
   }
 
-  @GameTest(
-      template = FabricGameTest.EMPTY_STRUCTURE,
-      batch = "mythic_villages_hills",
-      timeoutTicks = 1200)
   public void villagesStandOnNaturalGround(GameTestHelper test) {
     ServerLevel level = hills(test);
     RandomState noise = level.getChunkSource().randomState();
@@ -245,7 +228,7 @@ public final class VillageWorldgenTests {
       // forms round it, the world builds the village as it would in play.
       ChunkPos chunk = start.getChunkPos();
       level
-          .getChunk(chunk.x, chunk.z, ChunkStatus.STRUCTURE_STARTS)
+          .getChunk(Compat.chunkX(chunk), Compat.chunkZ(chunk), ChunkStatus.STRUCTURE_STARTS)
           .setStartForStructure(structure(level, culture), start);
       load(level, start);
       placed.add(new Placed(culture, start));
@@ -298,7 +281,7 @@ public final class VillageWorldgenTests {
             Villager.class,
             box,
             villager ->
-                villager.getVillagerData().getProfession() == ModProfessions.profession(culture));
+                TestCompat.profession(villager.getVillagerData()) == ModProfessions.profession(culture));
     test.assertTrue(
         merchants.size() == 3, culture + " village has " + merchants.size() + " merchants");
     List<AbstractMythicCreature> guardians =
@@ -412,11 +395,11 @@ public final class VillageWorldgenTests {
       ServerLevel level, Culture culture, RandomState noise, long seed) {
     var spread = (RandomSpreadStructurePlacement) placement(level);
     ChunkGeneratorStructureState state =
-        ChunkGeneratorStructureState.createForNormal(
+        TestCompat.structureState(
             noise,
             seed,
             level.getChunkSource().getGenerator().getBiomeSource(),
-            level.registryAccess().lookupOrThrow(Registries.STRUCTURE_SET));
+            level.registryAccess());
     List<StructureStart> found = new ArrayList<>();
     for (int cell = 0; cell < SEARCH_CELLS * SEARCH_CELLS; cell++) {
       if (found.size() == VILLAGES_PER_SEED) break;
@@ -425,11 +408,11 @@ public final class VillageWorldgenTests {
               seed,
               (cell % SEARCH_CELLS - SEARCH_CELLS / 2) * spread.spacing(),
               (cell / SEARCH_CELLS - SEARCH_CELLS / 2) * spread.spacing());
-      if (!spread.isStructureChunk(state, chunk.x, chunk.z)) continue;
+      if (!spread.isStructureChunk(state, Compat.chunkX(chunk), Compat.chunkZ(chunk))) continue;
       StructureStart start =
           generate(
               level, culture, noise, seed, chunk, structure(level, culture).biomes()::contains);
-      if (start.isValid()) found.add(start);
+      if (Compat.structureValid(start)) found.add(start);
     }
     return found;
   }
@@ -442,18 +425,22 @@ public final class VillageWorldgenTests {
       ChunkPos chunk,
       Predicate<Holder<Biome>> biomes) {
     ChunkGenerator generator = level.getChunkSource().getGenerator();
-    return structure(level, culture)
-        .generate(
-            level.registryAccess(),
-            generator,
-            generator.getBiomeSource(),
-            noise,
-            level.getStructureManager(),
-            seed,
-            chunk,
-            0,
-            level,
-            biomes);
+    var holder =
+        TestCompat.holder(
+            level.registryAccess().lookupOrThrow(Registries.STRUCTURE),
+            ResourceKey.create(
+                Registries.STRUCTURE, MythicVillagesFeature.data(culture.villageStructureId())));
+    return TestCompat.generateStructure(
+        level,
+        holder,
+        generator,
+        generator.getBiomeSource(),
+        noise,
+        TestCompat.structureTemplates(level),
+        seed,
+        chunk,
+        0,
+        biomes);
   }
 
   private static int heightDifference(ServerLevel level, StructureStart start) {
@@ -479,24 +466,21 @@ public final class VillageWorldgenTests {
   }
 
   private static void load(ServerLevel level, StructureStart start) {
-    for (ChunkPos chunk : chunks(start)) level.setChunkForced(chunk.x, chunk.z, true);
-    for (ChunkPos chunk : chunks(start)) level.getChunk(chunk.x, chunk.z);
+    for (ChunkPos chunk : chunks(start)) level.setChunkForced(Compat.chunkX(chunk), Compat.chunkZ(chunk), true);
+    for (ChunkPos chunk : chunks(start)) level.getChunk(Compat.chunkX(chunk), Compat.chunkZ(chunk));
   }
 
   private static Structure structure(ServerLevel level, Culture culture) {
-    return level
-        .registryAccess()
-        .registryOrThrow(Registries.STRUCTURE)
-        .getOrThrow(
-            ResourceKey.create(
-                Registries.STRUCTURE, MythicVillagesFeature.data(culture.villageStructureId())));
+    return TestCompat.get(
+        level.registryAccess().lookupOrThrow(Registries.STRUCTURE),
+        ResourceKey.create(
+            Registries.STRUCTURE, MythicVillagesFeature.data(culture.villageStructureId())));
   }
 
   private static StructurePlacement placement(ServerLevel level) {
-    return level
-        .registryAccess()
-        .registryOrThrow(Registries.STRUCTURE_SET)
-        .get(MythicVillagesFeature.data("villages"))
+    return TestCompat.get(
+            level.registryAccess().lookupOrThrow(Registries.STRUCTURE_SET),
+            MythicVillagesFeature.data("villages"))
         .placement();
   }
 
@@ -518,10 +502,10 @@ public final class VillageWorldgenTests {
   }
 
   /** The names of the pieces a pool can place. */
-  private static Set<String> pool(ServerLevel level, ResourceLocation id) {
+  private static Set<String> pool(ServerLevel level, Identifier id) {
     Set<String> names = new TreeSet<>();
     StructureTemplatePool pool =
-        level.registryAccess().registryOrThrow(Registries.TEMPLATE_POOL).get(id);
+        TestCompat.get(level.registryAccess().lookupOrThrow(Registries.TEMPLATE_POOL), id);
     if (pool == null) throw new AssertionError("no template pool " + id);
     pool.getShuffledTemplates(level.getRandom())
         .forEach(element -> names.add(name(level, element)));
@@ -540,14 +524,14 @@ public final class VillageWorldgenTests {
 
   /** Every piece found by following jigsaws and fallbacks from the start pool. */
   private static Set<String> reachablePieces(ServerLevel level, Culture culture) {
-    var pools = level.registryAccess().registryOrThrow(Registries.TEMPLATE_POOL);
+    var pools = level.registryAccess().lookupOrThrow(Registries.TEMPLATE_POOL);
     String folder = culture.villageStructureId();
-    Deque<ResourceLocation> open = new ArrayDeque<>();
-    Set<ResourceLocation> visited = new HashSet<>();
+    Deque<Identifier> open = new ArrayDeque<>();
+    Set<Identifier> visited = new HashSet<>();
     Set<String> found = new TreeSet<>();
     open.add(MythicVillagesFeature.data(folder + "/start"));
     while (!open.isEmpty()) {
-      ResourceLocation id = open.remove();
+      Identifier id = open.remove();
       if (!id.getNamespace().equals(OverworldOdds.MOD_ID) || !visited.add(id)) continue;
       for (String piece : pool(level, id)) {
         found.add(piece);
@@ -556,17 +540,17 @@ public final class VillageWorldgenTests {
                 level,
                 MythicVillagesFeature.data(folder + "/" + piece)
                     .withPath(path -> TestCompat.structureFolder() + "/" + path + ".nbt"));
-        for (Tag block : template.getList("blocks", Tag.TAG_COMPOUND)) {
-          CompoundTag data = ((CompoundTag) block).getCompound("nbt");
-          if (data.contains("pool")) open.add(Ids.parse(data.getString("pool")));
+        for (Tag block : TestCompat.list(template, "blocks")) {
+          CompoundTag data = TestCompat.compound((CompoundTag) block, "nbt");
+          if (data.contains("pool")) open.add(Ids.parse(TestCompat.string(data, "pool")));
         }
       }
-      open.add(pools.get(id).getFallback().unwrapKey().orElseThrow().location());
+      open.add(TestCompat.get(pools, id).getFallback().unwrapKey().orElseThrow().identifier());
     }
     return found;
   }
 
-  private static CompoundTag readTemplate(ServerLevel level, ResourceLocation file) {
+  private static CompoundTag readTemplate(ServerLevel level, Identifier file) {
     try (InputStream in = level.getServer().getResourceManager().open(file)) {
       return TestCompat.readTemplate(in);
     } catch (IOException error) {
@@ -575,30 +559,33 @@ public final class VillageWorldgenTests {
   }
 
   /** The game turns a misspelt block into air and ignores a misspelt property, so look them up. */
+  @SuppressWarnings("deprecation")
   private static void checkTemplate(GameTestHelper test, CompoundTag template, String name) {
-    for (Tag entry : template.getList("palette", Tag.TAG_COMPOUND)) {
+    for (Tag entry : TestCompat.list(template, "palette")) {
       CompoundTag state = (CompoundTag) entry;
-      ResourceLocation id = Ids.parse(state.getString("Name"));
+      Identifier id = Ids.parse(TestCompat.string(state, "Name"));
       test.assertTrue(BuiltInRegistries.BLOCK.containsKey(id), name + " uses unknown block " + id);
-      Block block = BuiltInRegistries.BLOCK.get(id);
-      CompoundTag properties = state.getCompound("Properties");
-      for (String key : properties.getAllKeys()) {
+      Block block = TestCompat.get(BuiltInRegistries.BLOCK, id);
+      CompoundTag properties = TestCompat.compound(state, "Properties");
+      for (String key : TestCompat.keys(properties)) {
         var property = block.getStateDefinition().getProperty(key);
         test.assertTrue(
-            property != null && property.getValue(properties.getString(key)).isPresent(),
-            name + " uses " + id + " with " + key + "=" + properties.getString(key));
+            property != null
+                && property.getValue(TestCompat.string(properties, key)).isPresent(),
+            name + " uses " + id + " with " + key + "=" + TestCompat.string(properties, key));
       }
     }
     // A structure villager builds its trades while its chunk generates; the level 2 map trade
     // searches the world and would deadlock generation, so every merchant starts at level 1.
-    ListTag entities = template.getList("entities", Tag.TAG_COMPOUND);
+    ListTag entities = TestCompat.list(template, "entities");
     for (Tag entity : entities) {
-      CompoundTag data = ((CompoundTag) entity).getCompound("nbt");
+      CompoundTag data = TestCompat.compound((CompoundTag) entity, "nbt");
       test.assertTrue(
-          BuiltInRegistries.ENTITY_TYPE.containsKey(Ids.parse(data.getString("id"))),
-          name + " holds unknown entity " + data.getString("id"));
+          BuiltInRegistries.ENTITY_TYPE.containsKey(Ids.parse(TestCompat.string(data, "id"))),
+          name + " holds unknown entity " + TestCompat.string(data, "id"));
       test.assertTrue(
-          !data.contains("VillagerData") || data.getCompound("VillagerData").getInt("level") == 1,
+          !data.contains("VillagerData")
+              || TestCompat.integer(TestCompat.compound(data, "VillagerData"), "level") == 1,
           name + " has a merchant above level 1");
     }
   }

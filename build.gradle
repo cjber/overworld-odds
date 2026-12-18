@@ -20,6 +20,13 @@ architectury {
     common(versionProps.getProperty('platforms').split(',') as List)
 }
 
+sourceSets {
+    gametest {
+        compileClasspath += sourceSets.main.output + configurations.compileClasspath
+        runtimeClasspath += output + compileClasspath + configurations.runtimeClasspath
+    }
+}
+
 dependencies {
     minecraft "com.mojang:minecraft:${versionProps.minecraft_version}"
     if (versionProps.getProperty('mappings', 'mojmap') != 'none') {

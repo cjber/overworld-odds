@@ -1,0 +1,158 @@
+package dev.cjber.overworldodds.gametest.neoforge;
+
+import net.minecraft.gametest.framework.GameTestHelper;
+
+//? if <1.21.11 {
+/*@net.neoforged.neoforge.gametest.PrefixGameTestTemplate(false)
+*///?}
+public final class GhostsGameTest {
+  private final dev.cjber.overworldodds.gametest.ghosts.GhostsGameTest test = new dev.cjber.overworldodds.gametest.ghosts.GhostsGameTest();
+
+//? if <1.21.11 {
+/*  @net.minecraft.gametest.framework.GameTest(template = "empty", timeoutTicks = 100)
+*///?}
+  public void ghostPhasesThroughBlocks(GameTestHelper helper) {
+    test.ghostPhasesThroughBlocks(helper);
+  }
+
+//? if <1.21.11 {
+/*  @net.minecraft.gametest.framework.GameTest(template = "empty", timeoutTicks = 100)
+*///?}
+  public void ghostMoodsAndTreats(GameTestHelper helper) {
+    test.ghostMoodsAndTreats(helper);
+  }
+
+//? if <1.21.11 {
+/*  @net.minecraft.gametest.framework.GameTest(template = "empty", timeoutTicks = 100)
+*///?}
+  public void playfulGhostTogglesDoorAndRingsBell(GameTestHelper helper) {
+    test.playfulGhostTogglesDoorAndRingsBell(helper);
+  }
+
+//? if <1.21.11 {
+/*  @net.minecraft.gametest.framework.GameTest(template = "empty", timeoutTicks = 100)
+*///?}
+  public void grumpyGhostExtinguishesCampfireAndClosesDoor(GameTestHelper helper) {
+    test.grumpyGhostExtinguishesCampfireAndClosesDoor(helper);
+  }
+
+//? if <1.21.11 {
+/*  @net.minecraft.gametest.framework.GameTest(template = "empty", timeoutTicks = 100)
+*///?}
+  public void playfulGhostFlipsLeverAndHonoursRadius(GameTestHelper helper) {
+    test.playfulGhostFlipsLeverAndHonoursRadius(helper);
+  }
+
+//? if <1.21.11 {
+/*  @net.minecraft.gametest.framework.GameTest(template = "empty", timeoutTicks = 300)
+*///?}
+  public void shyGhostHidesInsideWall(GameTestHelper helper) {
+    test.shyGhostHidesInsideWall(helper);
+  }
+
+//? if <1.21.11 {
+/*  @net.minecraft.gametest.framework.GameTest(template = "empty", timeoutTicks = 300, batch = "ghosts_follow")
+*///?}
+  public void curiousGhostFollowsThroughWall(GameTestHelper helper) {
+    test.curiousGhostFollowsThroughWall(helper);
+  }
+
+//? if <1.21.11 {
+/*  @net.minecraft.gametest.framework.GameTest(template = "empty", timeoutTicks = 100)
+*///?}
+  public void pranksCoverWoodenBlocksOnly(GameTestHelper helper) {
+    test.pranksCoverWoodenBlocksOnly(helper);
+  }
+
+//? if <1.21.11 {
+/*  @net.minecraft.gametest.framework.GameTest(template = "empty", timeoutTicks = 100)
+*///?}
+  public void ghostDropsPhantomMembrane(GameTestHelper helper) {
+    test.ghostDropsPhantomMembrane(helper);
+  }
+
+//? if <1.21.11 {
+/*  @net.minecraft.gametest.framework.GameTest(template = "empty", timeoutTicks = 100)
+*///?}
+  public void advancementsAreLoaded(GameTestHelper helper) {
+    test.advancementsAreLoaded(helper);
+  }
+
+//? if <1.21.11 {
+/*  @net.minecraft.gametest.framework.GameTest(template = "empty", timeoutTicks = 120)
+*///?}
+  public void ghostBecomesShyWhenStaredAt(GameTestHelper helper) {
+    test.ghostBecomesShyWhenStaredAt(helper);
+  }
+
+//? if <1.21.11 {
+/*  @net.minecraft.gametest.framework.GameTest(template = "empty", timeoutTicks = 100)
+*///?}
+  public void moodExpiresOnItsOwn(GameTestHelper helper) {
+    test.moodExpiresOnItsOwn(helper);
+  }
+
+//? if <1.21.11 {
+/*  @net.minecraft.gametest.framework.GameTest(template = "empty", timeoutTicks = 100)
+*///?}
+  public void ghostNaturalSpawnRules(GameTestHelper helper) {
+    test.ghostNaturalSpawnRules(helper);
+  }
+
+//? if <1.21.11 {
+/*  @net.minecraft.gametest.framework.GameTest(template = "empty", timeoutTicks = 100, batch = "ghosts_switch")
+*///?}
+  public void switchedOffGhostsPlayNoPranksAndWarnOfNothing(GameTestHelper helper) {
+    test.switchedOffGhostsPlayNoPranksAndWarnOfNothing(helper);
+  }
+
+//? if <1.21.11 {
+/*  @net.minecraft.gametest.framework.GameTest(template = "empty", timeoutTicks = 100)
+*///?}
+  public void feedingTreatsBefriendsTheGhost(GameTestHelper helper) {
+    test.feedingTreatsBefriendsTheGhost(helper);
+  }
+
+//? if <1.21.11 {
+/*  @net.minecraft.gametest.framework.GameTest(template = "empty", timeoutTicks = 100)
+*///?}
+  public void friendFollowsItsOwnerAcrossTheWorld(GameTestHelper helper) {
+    test.friendFollowsItsOwnerAcrossTheWorld(helper);
+  }
+
+//? if <1.21.11 {
+/*  @net.minecraft.gametest.framework.GameTest(template = "empty", timeoutTicks = 100)
+*///?}
+  public void friendWarnsOfHostileMobsOnly(GameTestHelper helper) {
+    test.friendWarnsOfHostileMobsOnly(helper);
+  }
+
+//? if <1.21.11 {
+/*  @net.minecraft.gametest.framework.GameTest(template = "empty", timeoutTicks = 100)
+*///?}
+  public void pranksRespectMobGriefingAndConfig(GameTestHelper helper) {
+    test.pranksRespectMobGriefingAndConfig(helper);
+  }
+
+//? if <1.21.11 {
+/*  @net.minecraft.gametest.framework.GameTest(template = "empty", timeoutTicks = 100)
+*///?}
+  public void tagsDecideWhatGhostsTouch(GameTestHelper helper) {
+    test.tagsDecideWhatGhostsTouch(helper);
+  }
+
+//? if <1.21.11 {
+/*  @net.minecraft.gametest.framework.GameTest(template = "empty", timeoutTicks = 100)
+*///?}
+  public void playfulGhostPlaysNoteBlocksAndTurnsFramedItems(GameTestHelper helper) {
+    test.playfulGhostPlaysNoteBlocksAndTurnsFramedItems(helper);
+  }
+
+//? if <1.21.11 {
+/*  @net.minecraft.gametest.framework.GameTest(template = "empty", timeoutTicks = 100)
+*///?}
+  public void ghostEntityAndSpawnEggRegistered(GameTestHelper helper) {
+    test.ghostEntityAndSpawnEggRegistered(helper);
+  }
+
+}

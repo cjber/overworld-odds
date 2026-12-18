@@ -1,21 +1,31 @@
 package dev.cjber.overworldodds.gametest;
 
+import com.mojang.brigadier.exceptions.CommandSyntaxException;
+import net.minecraft.commands.CommandSourceStack;
+import net.minecraft.core.RegistryAccess;
+import net.minecraft.world.InteractionResult;
+import net.minecraft.world.level.chunk.ChunkGeneratorStructureState;
+import net.minecraft.world.level.levelgen.NoiseGeneratorSettings;
 import com.google.gson.JsonObject;
 import com.mojang.serialization.JsonOps;
 import dev.cjber.overworldodds.config.FeatureEnabledCondition;
 import java.io.IOException;
 import java.io.InputStream;
 import java.util.List;
+import java.util.Set;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Holder;
+import net.minecraft.core.Registry;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.NbtIo;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.nbt.Tag;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
-import net.minecraft.world.phys.AABB;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -23,14 +33,28 @@ import net.minecraft.world.item.SpawnEggItem;
 import net.minecraft.world.item.trading.MerchantOffer;
 import net.minecraft.world.level.levelgen.structure.pools.StructurePoolElement;
 import net.minecraft.world.level.storage.loot.LootTable;
-//? if >=1.21 {
-import net.minecraft.core.registries.Registries;
-import net.minecraft.nbt.NbtAccounter;
+import net.minecraft.world.phys.AABB;
 import net.minecraft.resources.ResourceKey;
+import net.minecraft.world.level.biome.Biome;
+import net.minecraft.world.level.biome.BiomeSource;
+import net.minecraft.world.level.chunk.ChunkGenerator;
+import net.minecraft.world.level.levelgen.RandomState;
+import net.minecraft.world.level.levelgen.structure.Structure;
+import net.minecraft.world.level.levelgen.structure.StructureStart;
+import net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemplateManager;
+import java.util.function.Predicate;
+import net.minecraft.core.registries.Registries;
+//? if >=1.21 {
+import net.minecraft.nbt.NbtAccounter;
 import net.minecraft.world.level.GameType;
 //?} else {
 /*import net.minecraft.resources.RegistryOps;
 *///?}
+//? if >=1.21.11 {
+import net.minecraft.util.ProblemReporter;
+import net.minecraft.world.level.storage.TagValueInput;
+import net.minecraft.world.level.storage.TagValueOutput;
+//?}
 
 /** Version differences the gametests meet. */
 public final class TestCompat {
@@ -72,7 +96,7 @@ public final class TestCompat {
 *///?}
   }
 
-  public static boolean advancementLoaded(MinecraftServer server, ResourceLocation id) {
+  public static boolean advancementLoaded(MinecraftServer server, Identifier id) {
 //? if >=1.21 {
     return server.getAdvancements().get(id) != null;
 //?} else {
@@ -93,7 +117,7 @@ public final class TestCompat {
   }
 
   /** The loot table with this id, or {@link LootTable#EMPTY} when none is loaded. */
-  public static LootTable lootTable(MinecraftServer server, ResourceLocation id) {
+  public static LootTable lootTable(MinecraftServer server, Identifier id) {
 //? if >=1.21 {
     return server.reloadableRegistries().getLootTable(ResourceKey.create(Registries.LOOT_TABLE, id));
 //?} else {
@@ -105,12 +129,23 @@ public final class TestCompat {
     return FeatureEnabledCondition.enabled(feature);
   }
 
-  public static EntityType<?> eggType(SpawnEggItem egg) {
-//? if >=1.21 {
-    return egg.getType(new ItemStack(egg));
+  public static boolean eggMatches(SpawnEggItem egg, EntityType<?> type) {
+//? if >=26.4.1 {
+/*    return SpawnEggItem.spawnsEntity(new ItemStack(egg), type);
+*///?} elif >=1.21 {
+    return egg.getType(new ItemStack(egg)) == type;
 //?} else {
-/*    return egg.getType(null);
+/*    return egg.getType(null) == type;
 *///?}
+  }
+
+  @SuppressWarnings("deprecation")
+  public static Item spawnEggItem(EntityType<?> type) {
+//? if >=26.4.1 {
+/*    return SpawnEggItem.byId(type).map(Holder::value).orElse(null);
+*///?} else {
+    return SpawnEggItem.byId(type);
+//?}
   }
 
   public static Item costItemA(MerchantOffer offer) {
@@ -139,11 +174,30 @@ public final class TestCompat {
   }
 
   /** What the recipe makes, or null when it is not loaded. */
-  public static ItemStack recipeResult(ServerLevel level, ResourceLocation id) {
-//? if >=1.21 {
-    var holder = level.getServer().getRecipeManager().byKey(id).orElse(null);
+  public static ItemStack recipeResult(ServerLevel level, Identifier id) {
+//? if >=1.21.11 {
+    var holder =
+        level
+            .getServer()
+            .getRecipeManager()
+            .byKey(ResourceKey.create(Registries.RECIPE, id))
+            .orElse(null);
+    if (holder == null) {
+      return null;
+    }
+    var displays = holder.value().display();
+    if (displays.isEmpty()) {
+      return null;
+    }
+    return displays
+        .get(0)
+        .result()
+        .resolveForFirstStack(
+            net.minecraft.world.item.crafting.display.SlotDisplayContext.fromLevel(level));
+//?} elif >=1.21 {
+/*    var holder = level.getServer().getRecipeManager().byKey(id).orElse(null);
     return holder == null ? null : holder.value().getResultItem(level.registryAccess());
-//?} else {
+*///?} else {
 /*    var recipe = level.getServer().getRecipeManager().byKey(id).orElse(null);
     return recipe == null ? null : recipe.getResultItem(level.registryAccess());
 *///?}
@@ -170,5 +224,387 @@ public final class TestCompat {
 //?} else {
 /*    return NbtIo.readCompressed(in);
 *///?}
+  }
+
+  /** The entity fields as saved by the game, without the id. */
+  public static CompoundTag saveWithoutId(Entity entity, ServerLevel level) {
+//? if >=1.21.11 {
+    TagValueOutput output =
+        TagValueOutput.createWithContext(ProblemReporter.DISCARDING, level.registryAccess());
+    entity.saveWithoutId(output);
+    return output.buildResult();
+//?} else {
+/*    CompoundTag tag = new CompoundTag();
+    entity.saveWithoutId(tag);
+    return tag;
+*///?}
+  }
+
+  /** Loads the fields into the entity as the game does on a chunk load. */
+  public static void loadWithoutId(Entity entity, CompoundTag tag, ServerLevel level) {
+//? if >=1.21.11 {
+    entity.load(TagValueInput.create(ProblemReporter.DISCARDING, level.registryAccess(), tag));
+//?} else {
+/*    entity.load(tag);
+*///?}
+  }
+
+  public static void kill(Entity entity, ServerLevel level) {
+//? if >=1.21.11 {
+    entity.kill(level);
+//?} else {
+/*    entity.kill();
+*///?}
+  }
+
+  public static boolean mobGriefing(ServerLevel level) {
+//? if >=1.21.11 {
+    return level.getGameRules().get(net.minecraft.world.level.gamerules.GameRules.MOB_GRIEFING);
+//?} else {
+/*    return level.getGameRules().getBoolean(net.minecraft.world.level.GameRules.RULE_MOBGRIEFING);
+*///?}
+  }
+
+  public static void setMobGriefing(ServerLevel level, boolean value) {
+//? if >=1.21.11 {
+    level.getGameRules().set(
+        net.minecraft.world.level.gamerules.GameRules.MOB_GRIEFING, value, level.getServer());
+//?} else {
+/*    level.getGameRules().getRule(net.minecraft.world.level.GameRules.RULE_MOBGRIEFING)
+        .set(value, level.getServer());
+*///?}
+  }
+
+  public static void setDayTime(GameTestHelper helper, int time) {
+//? if >=26.4.1 {
+/*    helper.setTime(time);
+*///?} elif >=1.21.11 {
+    helper.getLevel().setDayTime(time);
+//?} else {
+/*    helper.setDayTime(time);
+*///?}
+  }
+
+  public static boolean isNight(ServerLevel level) {
+//? if >=1.21.11 {
+    return level.isDarkOutside();
+//?} else {
+/*    return level.isNight();
+*///?}
+  }
+
+  public static boolean onCooldown(Player player) {
+//? if >=1.21.11 {
+    return player.getCooldowns().isOnCooldown(player.getMainHandItem());
+//?} else {
+/*    return player.getCooldowns().isOnCooldown(player.getMainHandItem().getItem());
+*///?}
+  }
+
+  public static CompoundTag compound(CompoundTag tag, String key) {
+//? if >=1.21.11 {
+    return tag.getCompoundOrEmpty(key);
+//?} else {
+/*    return tag.getCompound(key);
+*///?}
+  }
+
+  public static String string(CompoundTag tag, String key) {
+//? if >=1.21.11 {
+    return tag.getStringOr(key, "");
+//?} else {
+/*    return tag.getString(key);
+*///?}
+  }
+
+  public static int integer(CompoundTag tag, String key) {
+//? if >=1.21.11 {
+    return tag.getIntOr(key, 0);
+//?} else {
+/*    return tag.getInt(key);
+*///?}
+  }
+
+  public static ListTag list(CompoundTag tag, String key) {
+//? if >=1.21.11 {
+    return tag.getListOrEmpty(key);
+//?} else {
+/*    return tag.getList(key, Tag.TAG_COMPOUND);
+*///?}
+  }
+
+  public static Set<String> keys(CompoundTag tag) {
+//? if >=1.21.11 {
+    return tag.keySet();
+//?} else {
+/*    return tag.getAllKeys();
+*///?}
+  }
+
+  public static <T> T get(Registry<T> registry, Identifier id) {
+//? if >=1.21.11 {
+    return registry.getValue(id);
+//?} else {
+/*    return registry.get(id);
+*///?}
+  }
+
+  public static <T> T get(Registry<T> registry, ResourceKey<T> key) {
+//? if >=1.21.11 {
+    return registry.getValue(key);
+//?} else {
+/*    return registry.get(key);
+*///?}
+  }
+
+  public static <T> Holder<T> holder(Registry<T> registry, ResourceKey<T> key) {
+//? if >=1.21.11 {
+    return registry.getOrThrow(key);
+//?} else {
+/*    return registry.getHolderOrThrow(key);
+*///?}
+  }
+
+  public static StructureStart generateStructure(
+      ServerLevel level,
+      Holder<Structure> holder,
+      ChunkGenerator generator,
+      BiomeSource biomes,
+      RandomState noise,
+      StructureTemplateManager templates,
+      long seed,
+      net.minecraft.world.level.ChunkPos chunk,
+      int references,
+      Predicate<Holder<Biome>> biomeFilter) {
+//? if >=26.4.1 {
+/*    net.minecraft.world.level.biome.Climate.Sampler sampler =
+        noise.createClimateSampler(
+            net.minecraft.world.level.levelgen.densityfunction.SamplerContext.builder()
+                .enableCaches()
+                .build());
+    return holder.value().generate(
+        holder,
+        level.dimension(),
+        level.registryAccess(),
+        generator,
+        biomes,
+        sampler,
+        noise,
+        templates,
+        seed,
+        chunk,
+        level,
+        biomeFilter);
+*///?} elif >=1.21.11 {
+    return holder.value().generate(
+        holder,
+        level.dimension(),
+        level.registryAccess(),
+        generator,
+        biomes,
+        noise,
+        templates,
+        seed,
+        chunk,
+        references,
+        level,
+        biomeFilter);
+//?} else {
+/*    return holder.value().generate(
+        level.registryAccess(),
+        generator,
+        biomes,
+        noise,
+        templates,
+        seed,
+        chunk,
+        references,
+        level,
+        biomeFilter);
+*///?}
+  }
+
+  public static net.minecraft.world.phys.Vec3 directionVec(net.minecraft.core.Direction direction) {
+//? if >=1.21.11 {
+    return direction.getUnitVec3();
+//?} else {
+/*    return net.minecraft.world.phys.Vec3.atLowerCornerOf(direction.getNormal());
+*///?}
+  }
+
+  public static StructureTemplateManager structureTemplates(ServerLevel level) {
+//? if >=26.4.1 {
+/*    return level.getStructureTemplateManager();
+*///?} else {
+    return level.getStructureManager();
+//?}
+  }
+
+  public static boolean checkSpawnRules(
+      net.minecraft.world.entity.Mob mob, ServerLevel level, boolean fromEgg) {
+//? if >=1.21.11 {
+    return mob.checkSpawnRules(
+        level, fromEgg ? net.minecraft.world.entity.EntitySpawnReason.SPAWN_ITEM_USE
+            : net.minecraft.world.entity.EntitySpawnReason.NATURAL);
+//?} else {
+/*    return mob.checkSpawnRules(
+        level, fromEgg ? net.minecraft.world.entity.MobSpawnType.SPAWN_EGG
+            : net.minecraft.world.entity.MobSpawnType.NATURAL);
+*///?}
+  }
+
+  public static boolean doHurtTarget(
+      net.minecraft.world.entity.Mob mob, ServerLevel level, Entity target) {
+//? if >=1.21.11 {
+    return mob.doHurtTarget(level, target);
+//?} else {
+/*    return mob.doHurtTarget(target);
+*///?}
+  }
+
+  public static net.minecraft.world.entity.npc.villager.VillagerProfession profession(
+      net.minecraft.world.entity.npc.villager.VillagerData data) {
+//? if >=1.21.11 {
+    return data.profession().value();
+//?} else {
+/*    return data.getProfession();
+*///?}
+  }
+
+  public static net.minecraft.world.entity.npc.villager.VillagerData withProfession(
+      net.minecraft.world.entity.npc.villager.VillagerData data,
+      net.minecraft.world.entity.npc.villager.VillagerProfession profession) {
+//? if >=1.21.11 {
+    return data.withProfession(
+        net.minecraft.core.registries.BuiltInRegistries.VILLAGER_PROFESSION.wrapAsHolder(
+            profession));
+//?} else {
+/*    return data.setProfession(profession);
+*///?}
+  }
+
+  public static net.minecraft.world.entity.npc.villager.VillagerData withLevel(
+      net.minecraft.world.entity.npc.villager.VillagerData data, int level) {
+//? if >=1.21.11 {
+    return data.withLevel(level);
+//?} else {
+/*    return data.setLevel(level);
+*///?}
+  }
+
+  public static <T> int tagSize(Registry<T> registry, net.minecraft.tags.TagKey<T> tag) {
+//? if >=1.21.11 {
+    int size = 0;
+    for (var ignored : registry.getTagOrEmpty(tag)) {
+      size++;
+    }
+    return size;
+//?} else {
+/*    var set = registry.getTag(tag);
+    int size = 0;
+    if (set.isPresent()) {
+      for (var ignored : set.get()) {
+        size++;
+      }
+    }
+    return size;
+*///?}
+  }
+
+  public static net.minecraft.world.InteractionResult interact(
+      Entity entity, Player player, net.minecraft.world.InteractionHand hand) {
+//? if >=26.4.1 {
+/*    return entity.interact(player, hand, player.position());
+*///?} else {
+    return entity.interact(player, hand);
+//?}
+  }
+
+  public static net.minecraft.world.InteractionResult interactOn(
+      Player player, Entity entity, net.minecraft.world.InteractionHand hand) {
+//? if >=26.4.1 {
+/*    return player.interactOn(entity, hand, entity.position());
+*///?} else {
+    return player.interactOn(entity, hand);
+//?}
+  }
+
+  public static void resetInvulnerableTime(Entity entity) {
+//? if >=26.4.1 {
+/*    entity.setInvulnerableTime(0);
+*///?} else {
+    entity.invulnerableTime = 0;
+//?}
+  }
+
+  public static boolean canAttackType(
+      net.minecraft.world.entity.Mob mob, EntityType<?> type, ServerLevel level) {
+//? if >=26.4.1 {
+/*    Entity entity =
+        type.create(level, net.minecraft.world.entity.EntitySpawnReason.MOB_SUMMONED);
+    return entity instanceof net.minecraft.world.entity.LivingEntity living && mob.canAttack(living);
+*///?} else {
+    return mob.canAttackType(type);
+//?}
+  }
+
+  public static RandomState randomState(
+      RegistryAccess registries, NoiseGeneratorSettings settings, long seed) {
+//? if >=26.4.1 {
+/*    return RandomState.createForTesting(
+        registries.lookup(Registries.NOISE).orElseThrow(), seed, settings);
+*///?} else {
+    return RandomState.create(settings, registries.lookup(Registries.NOISE).orElseThrow(), seed);
+//?}
+  }
+
+  public static ChunkGeneratorStructureState structureState(
+      RandomState noise, long seed, BiomeSource biomeSource, RegistryAccess registries) {
+//? if >=26.4.1 {
+/*    return ChunkGeneratorStructureState.createForNormal(
+        noise,
+        seed,
+        dev.cjber.overworldodds.compat.Compat.chunkPos(BlockPos.ZERO),
+        biomeSource,
+        registries.lookup(Registries.STRUCTURE_SET).orElseThrow());
+*///?} else {
+    return ChunkGeneratorStructureState.createForNormal(
+        noise, seed, biomeSource, registries.lookup(Registries.STRUCTURE_SET).orElseThrow());
+//?}
+  }
+
+  public record CommandResult(boolean success, int value) {}
+
+  public static CommandResult runCommand(CommandSourceStack source, String command) {
+//? if >=26.4.1 {
+/*    boolean[] success = {false};
+    int[] value = {0};
+    CommandSourceStack callbackSource =
+        source.withCallback(
+            (ran, result) -> {
+              success[0] = ran;
+              value[0] = result;
+            });
+    try {
+      var parsed =
+          source
+              .getServer()
+              .getCommands()
+              .parseBox()
+              .parse(command, net.minecraft.commands.ParseContext.of(callbackSource));
+      parsed.unpack();
+      net.minecraft.commands.Commands.performCommand(callbackSource, parsed, command);
+    } catch (CommandSyntaxException error) {
+      return new CommandResult(false, 0);
+    }
+    return new CommandResult(success[0], value[0]);
+*///?} else {
+    try {
+      int value = source.getServer().getCommands().getDispatcher().execute(command, source);
+      return new CommandResult(true, value);
+    } catch (CommandSyntaxException error) {
+      return new CommandResult(false, 0);
+    }
+//?}
   }
 }

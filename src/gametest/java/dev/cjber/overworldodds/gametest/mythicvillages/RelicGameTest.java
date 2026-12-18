@@ -1,23 +1,22 @@
 package dev.cjber.overworldodds.gametest.mythicvillages;
 
+import dev.cjber.overworldodds.gametest.TestCompat;
 import dev.cjber.overworldodds.gametest.FeatureSwitch;
 import dev.cjber.overworldodds.mythicvillages.MythicVillagesFeature;
 import dev.cjber.overworldodds.mythicvillages.culture.Culture;
 import dev.cjber.overworldodds.mythicvillages.registry.ModItems;
-import net.fabricmc.fabric.api.gametest.v1.FabricGameTest;
 import net.minecraft.core.BlockPos;
-import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.EntityType;
-import net.minecraft.world.entity.monster.Zombie;
+import net.minecraft.world.entity.monster.zombie.Zombie;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.phys.Vec3;
 
 /** Each guardian relic does what the README says, then waits out its cooldown. */
-public final class RelicGameTest implements FabricGameTest {
+public final class RelicGameTest {
   public RelicGameTest() {}
 
   @SuppressWarnings("removal")
@@ -35,7 +34,6 @@ public final class RelicGameTest implements FabricGameTest {
     stack.use(player.level(), player, InteractionHand.MAIN_HAND);
   }
 
-  @GameTest(template = FabricGameTest.EMPTY_STRUCTURE, batch = "mythic_villages_relics")
   public static void labrysChargesForwardAndHurtsMobsInTheWay(GameTestHelper helper) {
     FeatureSwitch.with(
         MythicVillagesFeature.INSTANCE,
@@ -49,13 +47,12 @@ public final class RelicGameTest implements FabricGameTest {
           helper.assertTrue(player.getDeltaMovement().z > 1.0, "the player lunges south");
           helper.assertTrue(zombie.getHealth() < before, "the zombie in the path is hurt");
           helper.assertTrue(
-              player.getCooldowns().isOnCooldown(player.getMainHandItem().getItem()),
+              TestCompat.onCooldown(player),
               "the relic is on cooldown");
         });
     helper.succeed();
   }
 
-  @GameTest(template = FabricGameTest.EMPTY_STRUCTURE, batch = "mythic_villages_relics")
   public static void charmGivesStrengthAndSpeedForFood(GameTestHelper helper) {
     FeatureSwitch.with(
         MythicVillagesFeature.INSTANCE,
@@ -64,14 +61,13 @@ public final class RelicGameTest implements FabricGameTest {
           ServerPlayer player = holding(helper, Culture.NORSE);
           int food = player.getFoodData().getFoodLevel();
           use(player);
-          helper.assertTrue(player.hasEffect(MobEffects.DAMAGE_BOOST), "Strength");
-          helper.assertTrue(player.hasEffect(MobEffects.MOVEMENT_SPEED), "Speed");
+          helper.assertTrue(player.hasEffect(MobEffects.STRENGTH), "Strength");
+          helper.assertTrue(player.hasEffect(MobEffects.SPEED), "Speed");
           helper.assertTrue(player.getFoodData().getFoodLevel() < food, "food is spent");
         });
     helper.succeed();
   }
 
-  @GameTest(template = FabricGameTest.EMPTY_STRUCTURE, batch = "mythic_villages_relics")
   public static void ankhMakesNearbyMobsGlow(GameTestHelper helper) {
     FeatureSwitch.with(
         MythicVillagesFeature.INSTANCE,
@@ -86,7 +82,6 @@ public final class RelicGameTest implements FabricGameTest {
     helper.succeed();
   }
 
-  @GameTest(template = FabricGameTest.EMPTY_STRUCTURE, batch = "mythic_villages_relics")
   public static void fanBlinksForward(GameTestHelper helper) {
     FeatureSwitch.with(
         MythicVillagesFeature.INSTANCE,
@@ -100,7 +95,6 @@ public final class RelicGameTest implements FabricGameTest {
     helper.succeed();
   }
 
-  @GameTest(template = FabricGameTest.EMPTY_STRUCTURE, batch = "mythic_villages_relics")
   public static void relicDoesNothingWhileTheFeatureIsOffOrOnCooldown(GameTestHelper helper) {
     FeatureSwitch.with(
         MythicVillagesFeature.INSTANCE,
@@ -108,7 +102,7 @@ public final class RelicGameTest implements FabricGameTest {
         () -> {
           ServerPlayer player = holding(helper, Culture.NORSE);
           use(player);
-          helper.assertFalse(player.hasEffect(MobEffects.DAMAGE_BOOST), "off: no effect");
+          helper.assertFalse(player.hasEffect(MobEffects.STRENGTH), "off: no effect");
         });
     FeatureSwitch.with(
         MythicVillagesFeature.INSTANCE,
@@ -118,7 +112,7 @@ public final class RelicGameTest implements FabricGameTest {
           use(player);
           player.removeAllEffects();
           use(player);
-          helper.assertFalse(player.hasEffect(MobEffects.DAMAGE_BOOST), "cooldown: no second use");
+          helper.assertFalse(player.hasEffect(MobEffects.STRENGTH), "cooldown: no second use");
         });
     helper.succeed();
   }
