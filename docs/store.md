@@ -65,7 +65,7 @@ A Norse village in the taiga at sunrise.
 An Egyptian village in the desert.
 
 - **Labrys of the Minotaur** charges you forward and knocks back what is in your way.
-- **Fenrir's Charm** gives you Strength and Speed for twenty seconds, at the cost of some food.
+- **Fenrir Charm** gives you Strength and Speed for twenty seconds, at the cost of some food.
 - **Ankh of the Sphinx** makes every creature within 24 blocks glow.
 - **Kitsune Fan** blinks you up to eight blocks along your sight line.
 

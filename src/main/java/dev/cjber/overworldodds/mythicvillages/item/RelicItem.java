@@ -73,7 +73,7 @@ public final class RelicItem extends Item {
   private static boolean charge(ServerLevel level, Player player) {
     Vec3 look = player.getLookAngle();
     Vec3 dir = new Vec3(look.x, 0.0, look.z);
-    if (dir.lengthSqr() < 1.0E-4) {
+    if (player.isPassenger() || dir.lengthSqr() < 1.0E-4) {
       return false;
     }
     dir = dir.normalize();
@@ -140,6 +140,9 @@ public final class RelicItem extends Item {
 
   /** Teleports along the line of sight to the last free spot, up to the blink distance. */
   private static boolean blink(ServerLevel level, Player player) {
+    if (player.isPassenger()) {
+      return false;
+    }
     Vec3 eye = player.getEyePosition();
     Vec3 look = player.getLookAngle();
     Vec3 end = eye.add(look.scale(BLINK_DISTANCE));

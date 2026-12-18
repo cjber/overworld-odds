@@ -169,10 +169,10 @@ Each trophy forges into a relic: craft three of the culture's coins, the trophy 
 
 | Relic | Ability |
 |---|---|
-| Labrys of the Minotaur | Charges you 8 blocks forward and knocks back the mobs you hit |
-| Fenrir's Charm | Strength and Speed for 20 seconds, for 2 shanks of hunger |
+| Labrys of the Minotaur | Charges you forward and hurts and knocks back the mobs within 8 blocks ahead |
+| Fenrir Charm | Strength and Speed for 20 seconds, for 2 shanks of hunger |
 | Ankh of the Sphinx | Makes every creature within 24 blocks glow for 20 seconds |
-| Kitsune Fan | Blinks you up to 8 blocks along your sight line, stopping at walls |
+| Kitsune Fan | Blinks you up to 8 blocks along your sight line, stopping where your sight line meets a block |
 
 ![Villagers glowing in an Egyptian village after the Ankh of the Sphinx is used](docs/screenshots/mythic-villages-egyptian-ankh.png)
 

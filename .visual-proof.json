@@ -10,7 +10,7 @@
   },
   "review": {
     "reviewer": "model:claude-sonnet-5-5",
-    "reviewed_at": "2026-12-18T11:01:13Z",
+    "reviewed_at": "2026-12-18T11:05:44Z",
     "coverage": {
       "verdict": "pass",
       "note": "Every feature has at least one capture: ghosts, golems, mythic villages with a relic, holdfasts, regional resources and retrogen."

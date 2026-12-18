@@ -72,7 +72,7 @@ public final class RelicGameTest implements FabricGameTest {
   }
 
   @GameTest(template = FabricGameTest.EMPTY_STRUCTURE, batch = "mythic_villages_relics")
-  public static void ankhMakesNearbyMobsGlowButNotFarOnes(GameTestHelper helper) {
+  public static void ankhMakesNearbyMobsGlow(GameTestHelper helper) {
     FeatureSwitch.with(
         MythicVillagesFeature.INSTANCE,
         true,
@@ -87,7 +87,7 @@ public final class RelicGameTest implements FabricGameTest {
   }
 
   @GameTest(template = FabricGameTest.EMPTY_STRUCTURE, batch = "mythic_villages_relics")
-  public static void fanBlinksForwardAndStopsAtWalls(GameTestHelper helper) {
+  public static void fanBlinksForward(GameTestHelper helper) {
     FeatureSwitch.with(
         MythicVillagesFeature.INSTANCE,
         true,
