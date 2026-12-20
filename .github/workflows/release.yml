@@ -60,6 +60,33 @@ jobs:
           ' CHANGELOG.md > "$RUNNER_TEMP/release-notes.md"
           grep -q '[[:alnum:]]' "$RUNNER_TEMP/release-notes.md"
           echo "version=$version" >> "$GITHUB_OUTPUT"
+      - name: Resolve release types from loader versions
+        id: types
+        run: |
+          set -euo pipefail
+          channel() {
+            case "$1" in
+              *-beta*|*-alpha*|*-rc*|*-snapshot*) echo beta ;;
+              *) echo release ;;
+            esac
+          }
+          {
+            for cell in fabric:1.20.1 forge:1.20.1 fabric:1.21.1 neoforge:1.21.1 \
+                fabric:1.21.11 neoforge:1.21.11 fabric:26.4.1 neoforge:26.4.1; do
+              loader=${cell%%:*}
+              minecraft=${cell#*:}
+              if [ "$loader" = fabric ]; then
+                file=gradle.properties
+                key=fabric_loader_version
+              else
+                file=versions/$minecraft/gradle.properties
+                key=${loader}_loader_version
+              fi
+              loader_version=$(sed -n "s/^${key}=//p" "$file")
+              test -n "$loader_version"
+              echo "${loader}_$(echo "$minecraft" | tr . _)=$(channel "$loader_version")"
+            done
+          } >> "$GITHUB_OUTPUT"
       - name: Build and test every cell
         env:
           JAVA25_HOME: ${{ steps.java25.outputs.path }}
@@ -216,6 +243,18 @@ jobs:
           uploads=()
           for cell in "${cells[@]}"; do
             read -r LOADER MINECRAFT JAVA LOADER_NAME <<< "$cell"
+            if [ "$LOADER" = fabric ]; then
+              file=gradle.properties
+              key=fabric_loader_version
+            else
+              file="versions/$MINECRAFT/gradle.properties"
+              key="${LOADER}_loader_version"
+            fi
+            loader_version=$(sed -n "s/^${key}=//p" "$file")
+            release_type=release
+            case "$loader_version" in
+              *-beta*|*-alpha*|*-rc*|*-snapshot*) release_type=beta ;;
+            esac
             ids=$(jq -c --argjson types "$types" --arg mc "$MINECRAFT" --arg java "Java $JAVA" --arg loader "$LOADER_NAME" '
               ($types | map({key: (.id | tostring), value: .slug}) | from_entries) as $slug
               | map(select(
@@ -229,8 +268,9 @@ jobs:
               exit 1
             fi
             metadata=$(jq -n --rawfile notes "$RUNNER_TEMP/release-notes.md" --argjson ids "$ids" \
-              --arg name "Overworld Odds $VERSION for Minecraft $MINECRAFT ($LOADER)" --arg loader "$LOADER" '
-              {changelog: $notes, changelogType: "markdown", displayName: $name, gameVersions: $ids, releaseType: "release"}
+              --arg name "Overworld Odds $VERSION for Minecraft $MINECRAFT ($LOADER)" --arg loader "$LOADER" \
+              --arg releaseType "$release_type" '
+              {changelog: $notes, changelogType: "markdown", displayName: $name, gameVersions: $ids, releaseType: $releaseType}
               + (if $loader == "fabric" then {relations: {projects: [{slug: "fabric-api", type: "requiredDependency"}]}} else {} end)')
             jar="dist/overworld-odds-${LOADER}-${VERSION}+${MINECRAFT}.jar"
             test -f "$jar"
@@ -260,7 +300,7 @@ jobs:
           files: dist/overworld-odds-fabric-${{ steps.release.outputs.version }}+1.20.1.jar
           name: Overworld Odds ${{ steps.release.outputs.version }} for Minecraft 1.20.1 (fabric)
           version: ${{ steps.release.outputs.version }}+1.20.1-fabric
-          version-type: release
+          version-type: ${{ steps.types.outputs.fabric_1_20_1 }}
           changelog-file: ${{ runner.temp }}/release-notes.md
           loaders: fabric
           game-versions: 1.20.1
@@ -275,7 +315,7 @@ jobs:
           files: dist/overworld-odds-forge-${{ steps.release.outputs.version }}+1.20.1.jar
           name: Overworld Odds ${{ steps.release.outputs.version }} for Minecraft 1.20.1 (forge)
           version: ${{ steps.release.outputs.version }}+1.20.1-forge
-          version-type: release
+          version-type: ${{ steps.types.outputs.forge_1_20_1 }}
           changelog-file: ${{ runner.temp }}/release-notes.md
           loaders: forge
           game-versions: 1.20.1
@@ -289,7 +329,7 @@ jobs:
           files: dist/overworld-odds-fabric-${{ steps.release.outputs.version }}+1.21.1.jar
           name: Overworld Odds ${{ steps.release.outputs.version }} for Minecraft 1.21.1 (fabric)
           version: ${{ steps.release.outputs.version }}+1.21.1-fabric
-          version-type: release
+          version-type: ${{ steps.types.outputs.fabric_1_21_1 }}
           changelog-file: ${{ runner.temp }}/release-notes.md
           loaders: fabric
           game-versions: 1.21.1
@@ -304,7 +344,7 @@ jobs:
           files: dist/overworld-odds-neoforge-${{ steps.release.outputs.version }}+1.21.1.jar
           name: Overworld Odds ${{ steps.release.outputs.version }} for Minecraft 1.21.1 (neoforge)
           version: ${{ steps.release.outputs.version }}+1.21.1-neoforge
-          version-type: release
+          version-type: ${{ steps.types.outputs.neoforge_1_21_1 }}
           changelog-file: ${{ runner.temp }}/release-notes.md
           loaders: neoforge
           game-versions: 1.21.1
@@ -318,7 +358,7 @@ jobs:
           files: dist/overworld-odds-fabric-${{ steps.release.outputs.version }}+1.21.11.jar
           name: Overworld Odds ${{ steps.release.outputs.version }} for Minecraft 1.21.11 (fabric)
           version: ${{ steps.release.outputs.version }}+1.21.11-fabric
-          version-type: release
+          version-type: ${{ steps.types.outputs.fabric_1_21_11 }}
           changelog-file: ${{ runner.temp }}/release-notes.md
           loaders: fabric
           game-versions: 1.21.11
@@ -333,7 +373,7 @@ jobs:
           files: dist/overworld-odds-neoforge-${{ steps.release.outputs.version }}+1.21.11.jar
           name: Overworld Odds ${{ steps.release.outputs.version }} for Minecraft 1.21.11 (neoforge)
           version: ${{ steps.release.outputs.version }}+1.21.11-neoforge
-          version-type: release
+          version-type: ${{ steps.types.outputs.neoforge_1_21_11 }}
           changelog-file: ${{ runner.temp }}/release-notes.md
           loaders: neoforge
           game-versions: 1.21.11
@@ -347,7 +387,7 @@ jobs:
           files: dist/overworld-odds-fabric-${{ steps.release.outputs.version }}+26.4.1.jar
           name: Overworld Odds ${{ steps.release.outputs.version }} for Minecraft 26.4.1 (fabric)
           version: ${{ steps.release.outputs.version }}+26.4.1-fabric
-          version-type: release
+          version-type: ${{ steps.types.outputs.fabric_26_4_1 }}
           changelog-file: ${{ runner.temp }}/release-notes.md
           loaders: fabric
           game-versions: 26.4.1
@@ -362,7 +402,7 @@ jobs:
           files: dist/overworld-odds-neoforge-${{ steps.release.outputs.version }}+26.4.1.jar
           name: Overworld Odds ${{ steps.release.outputs.version }} for Minecraft 26.4.1 (neoforge)
           version: ${{ steps.release.outputs.version }}+26.4.1-neoforge
-          version-type: release
+          version-type: ${{ steps.types.outputs.neoforge_26_4_1 }}
           changelog-file: ${{ runner.temp }}/release-notes.md
           loaders: neoforge
           game-versions: 26.4.1

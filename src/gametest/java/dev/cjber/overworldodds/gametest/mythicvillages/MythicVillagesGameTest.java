@@ -431,11 +431,15 @@ public final class MythicVillagesGameTest {
           assertTrue(
               placementChunks(level, placement) == 0, "villages generate while the feature is off");
 //? if >=26.4.1 {
-/*          // Map trades are data here, dropped at load by the feature_enabled condition.
-          assertTrue(
-              !dev.cjber.overworldodds.config.FeatureEnabledCondition.enabled(
-                  MythicVillagesFeature.INSTANCE.id()),
-              "map trades load while the feature is off");
+/*          // Map trades are data, dropped at load by the feature_enabled condition.
+          var tradeSets = loadTradeSets(level).lookupOrThrow(Registries.TRADE_SET);
+          for (Culture culture : Culture.values()) {
+            assertTrue(
+                TestCompat.get(
+                        tradeSets, MythicVillagesFeature.data(culture.id() + "_level_2"))
+                    == null,
+                culture + " map trade loads while the feature is off");
+          }
 *///?} else {
           for (Culture culture : Culture.values()) {
             Villager trader = new Villager(EntityType.VILLAGER, level);
@@ -445,8 +449,37 @@ public final class MythicVillagesGameTest {
           }
 //?}
         });
+//? if >=26.4.1 {
+/*    // The same load with the switch restored on keeps the map trades.
+    var tradeSets = loadTradeSets(level).lookupOrThrow(Registries.TRADE_SET);
+    for (Culture culture : Culture.values()) {
+      assertTrue(
+          TestCompat.get(tradeSets, MythicVillagesFeature.data(culture.id() + "_level_2"))
+              != null,
+          culture + " map trade is missing from the loaded registry");
+    }
+*///?}
     helper.succeed();
   }
+
+//? if >=26.4.1 {
+/*  // Loads the data-driven trade sets from the server's resource packs under the current feature
+  // switch, so the test checks the feature_enabled condition against a loaded registry.
+  @SuppressWarnings("deprecation")
+  private static net.minecraft.core.RegistryAccess.Frozen loadTradeSets(ServerLevel level) {
+    var data =
+        net.minecraft.resources.RegistryDataLoader.WORLD_REGISTRIES.stream()
+            .filter(entry -> entry.key().equals(Registries.TRADE_SET))
+            .toList();
+    assertTrue(data.size() == 1, "trade sets are a loadable registry");
+    return net.minecraft.resources.RegistryDataLoader.load(
+            level.getServer().getResourceManager(),
+            level.registryAccess().listRegistries().toList(),
+            data,
+            Runnable::run)
+        .join();
+  }
+*///?}
 
 //? if <26.4.1 {
   private static MerchantOffer mapOffer(ServerLevel level, Villager trader, Culture culture) {

@@ -72,6 +72,11 @@ jobs:
             cp "$jar" dist/
           done
           test "$(find dist -name '*.jar' | wc -l)" -eq 1
+      - name: Boot a dedicated server with the built mod
+        if: matrix.minecraft == '1.21.1' && matrix.loader == 'fabric'
+        run: |
+          jar=$(ls dist/*.jar)
+          scripts/server-smoke.sh "$jar" "${{ matrix.minecraft }}"
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: overworld-odds-${{ matrix.loader }}-${{ matrix.minecraft }}

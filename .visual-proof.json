@@ -1,27 +1,27 @@
 {
   "schema": "mod-visual-proof/1",
   "standard": "mod-look/1",
-  "input_digest": "64452b7de3056204ecffdf43d4259b3e202937c882dcd4059d33fad4f3c685f6",
+  "input_digest": "0eddc4f2c810b6d8e15e0cc7afe27433f1f6724fc9b634849181fe098034d796",
   "digest_scheme": 3,
-  "source_commit": "c988f75a306be7fd4dd3776e5c21b85d1e24121d",
+  "source_commit": "9e2473bf21f80d8fe9526d12397faccfb7d2c871",
   "capture": {
     "script": "scripts/capture.sh",
-    "where": "https://github.com/cjber/overworld-odds/actions/runs/50406834486",
-    "finished_at": "2026-12-18T23:25:07Z"
+    "where": "https://github.com/cjber/overworld-odds/actions/runs/50693186184",
+    "finished_at": "2026-12-20T23:34:36Z"
   },
   "review": {
-    "reviewer": "model:claude-opus-5-5",
-    "reviewed_at": "2026-12-18T23:27:34Z",
+    "reviewer": "model:deepseek-v4.1-flash",
+    "reviewed_at": "2026-12-20T23:44:04Z",
     "coverage": {
       "verdict": "pass",
-      "note": "every bundled feature is shown by at least one capture"
+      "note": "every bundled feature is shown by at least one capture; all 20 captures and the icon reviewed against mod-look/1"
     }
   },
   "images": [
     {
       "path": "docs/screenshots/ghosts-friend-warns.png",
       "kind": "capture",
-      "sha256": "53c32d379c0c895123e961929d201ae224d90f3e93a768763a6402b7cd41af8a",
+      "sha256": "7fb09fa231df4e7405c99818c17abec15b997a2c407ae6767bbfb9e235640167",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -32,12 +32,12 @@
         "LOOK-7": "pass",
         "LOOK-8": "pass"
       },
-      "note": "real capture of the 1.21.1 Fabric build from CI run 50406834486; same scene as the previous gallery"
+      "note": "Friendly ghost with hearts beside a village house and a zombie glowing through the wall."
     },
     {
       "path": "docs/screenshots/ghosts-grumpy-lights.png",
       "kind": "capture",
-      "sha256": "7491accc55b50750f8c762d0727881f84b9c088c0af322a4fb65c5f94e568900",
+      "sha256": "666a84d9098daf1ec020ad24c28cabd1095f975a3004d0f56103134525bffbf0",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -48,12 +48,12 @@
         "LOOK-7": "pass",
         "LOOK-8": "pass"
       },
-      "note": "real capture of the 1.21.1 Fabric build from CI run 50406834486; same scene as the previous gallery"
+      "note": "Grumpy ghost with angry particles by a snuffed campfire and candle cake with smoke."
     },
     {
       "path": "docs/screenshots/ghosts-phases-blocks.png",
       "kind": "capture",
-      "sha256": "d4748fd4adb7b3eeb1cf640d0c8d564d867e9de4dfe1ed1dfc7d79ef16956148",
+      "sha256": "fea057127ed11fd501da6f70a3e174fd35acefff1568877a566895da47af4b47",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -64,12 +64,12 @@
         "LOOK-7": "pass",
         "LOOK-8": "pass"
       },
-      "note": "real capture of the 1.21.1 Fabric build from CI run 50406834486; same scene as the previous gallery"
+      "note": "Playful ghost halfway through a village wall at night, lit by a lantern."
     },
     {
       "path": "docs/screenshots/ghosts-playful-door.png",
       "kind": "capture",
-      "sha256": "f6707bd70f968d67cef5f7257a65b105913d464628de17d1abcbad7180e3e021",
+      "sha256": "efb48928019ace8e35d22eadba96225cc703d09f501b77394d0b8c8131282efa",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -80,12 +80,12 @@
         "LOOK-7": "pass",
         "LOOK-8": "pass"
       },
-      "note": "real capture of the 1.21.1 Fabric build from CI run 50406834486; same scene as the previous gallery"
+      "note": "Playful ghost beside an opened village door with hearts."
     },
     {
       "path": "docs/screenshots/ghosts-shy-hides.png",
       "kind": "capture",
-      "sha256": "6918bf338ee9ed879276fdf970df0d1845b767c059b8e1b7c1d5600dc373d026",
+      "sha256": "cd0f8e79e92b98128e9adf62cde3b09ac3257b5252825c6fd2b636fe3df3e048",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -96,12 +96,12 @@
         "LOOK-7": "pass",
         "LOOK-8": "pass"
       },
-      "note": "real capture of the 1.21.1 Fabric build from CI run 50406834486; same scene as the previous gallery"
+      "note": "Shy ghost tucked against hay bales by a house with cloud puff particles."
     },
     {
       "path": "docs/screenshots/holdfasts-cache-chest.png",
       "kind": "capture",
-      "sha256": "a8e6eefb6ded0699d30b30b2a50c7b7e109a0f25a69b22f14ff2dbd12461543b",
+      "sha256": "ca39b306a64032f9a3f45a329cfa27ebeb892db2b1584468b7f46c872896e95c",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -112,12 +112,12 @@
         "LOOK-7": "pass",
         "LOOK-8": "pass"
       },
-      "note": "real capture of the 1.21.1 Fabric build from CI run 50406834486; same scene as the previous gallery"
+      "note": "Holdfast cache chest interior with barrels, blast furnace, hay and lantern."
     },
     {
       "path": "docs/screenshots/holdfasts-plains-fort.png",
       "kind": "capture",
-      "sha256": "3af7c4793a8181c03ed75c951903ae56201ac780631f78b821bc03aa3a05f54b",
+      "sha256": "8530a385e118fa8b8deb395edbb1d7026da370d945c17449d99f417e75c3d83a",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -128,12 +128,12 @@
         "LOOK-7": "pass",
         "LOOK-8": "pass"
       },
-      "note": "real capture of the 1.21.1 Fabric build from CI run 50406834486; same scene as the previous gallery"
+      "note": "Small walled fort on the plains at sunrise with clear silhouette."
     },
     {
       "path": "docs/screenshots/mythic-villages-egyptian-ankh.png",
       "kind": "capture",
-      "sha256": "6b3cba9202256dec16c7e964a6bc95a64f475dd88c08e63888afcf101275c7a1",
+      "sha256": "86ff7902100b124c3b22cbda9b17c55302af8f601843cb1f73b02243c8cb8f1a",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -144,12 +144,12 @@
         "LOOK-7": "pass",
         "LOOK-8": "pass"
       },
-      "note": "real capture of the 1.21.1 Fabric build from CI run 50406834486; same scene as the previous gallery"
+      "note": "Ankh of the Sphinx effect: nearby villagers and animals glow with outlines in the village."
     },
     {
       "path": "docs/screenshots/mythic-villages-egyptian-village.png",
       "kind": "capture",
-      "sha256": "b70e8350c13db5ac5295241741e65b122be773876313a71213a31997ef9ec0b5",
+      "sha256": "08d4f5a4c09e876b607f45a991828235806dbd93e5883234f64f28f1cd0e6689",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -160,12 +160,12 @@
         "LOOK-7": "pass",
         "LOOK-8": "pass"
       },
-      "note": "real capture of the 1.21.1 Fabric build from CI run 50406834486; same scene as the previous gallery"
+      "note": "Egyptian sandstone village at sunrise with banners and villagers in view."
     },
     {
       "path": "docs/screenshots/mythic-villages-hellenic-guardian.png",
       "kind": "capture",
-      "sha256": "9fdbc71472a6adf0cf67b272eaac6693af2b27a6b1f01f1accf6e38f818cc790",
+      "sha256": "76cda0e4c085d1cab55bfa4077836a2994b3f323c3918640bbbfa848a0617ada",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -176,12 +176,12 @@
         "LOOK-7": "pass",
         "LOOK-8": "pass"
       },
-      "note": "real capture of the 1.21.1 Fabric build from CI run 50406834486; same scene as the previous gallery"
+      "note": "Minotaur centered before the temple, boss bar readable at top; no cursor or overlay."
     },
     {
       "path": "docs/screenshots/mythic-villages-hellenic-village.png",
       "kind": "capture",
-      "sha256": "9637cd12e93edddf6a61dbb321a3edb32ec0b1170925d475f6cbc19dbe004906",
+      "sha256": "54a2cca736f9d514573372f2d3c6d31790800fca7fc5a464018cfc2510b1c2fc",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -192,12 +192,12 @@
         "LOOK-7": "pass",
         "LOOK-8": "pass"
       },
-      "note": "real capture of the 1.21.1 Fabric build from CI run 50406834486; same scene as the previous gallery"
+      "note": "Hellenic village at sunset with temple and villagers out; clear architecture and lighting."
     },
     {
       "path": "docs/screenshots/mythic-villages-japanese-village.png",
       "kind": "capture",
-      "sha256": "e117565a9b0a0f3abfd48141022761cd61b636fc2555eb80f30fc4a0b2b8ea7a",
+      "sha256": "726825d8744bb9adce025b6e72446f51c1904bb385c1b937735a5e33b473d36d",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -208,12 +208,12 @@
         "LOOK-7": "pass",
         "LOOK-8": "pass"
       },
-      "note": "real capture of the 1.21.1 Fabric build from CI run 50406834486; same scene as the previous gallery"
+      "note": "Lead: composed Japanese village at sunset in a cherry grove, pagodas and villagers in the street, clear focal point."
     },
     {
       "path": "docs/screenshots/mythic-villages-norse-village.png",
       "kind": "capture",
-      "sha256": "e77744c36e223b45c12145db1b335aea2a3b60a0aaeb8abd52e19bac50212e1c",
+      "sha256": "236f81dd8d02bec0dc787073c8094699a52bf8d2fb990dad6bf3b3566ed326a2",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -224,12 +224,12 @@
         "LOOK-7": "pass",
         "LOOK-8": "pass"
       },
-      "note": "real capture of the 1.21.1 Fabric build from CI run 50406834486; same scene as the previous gallery"
+      "note": "Norse longhouse village in the taiga at sunrise, villagers on the path."
     },
     {
       "path": "docs/screenshots/regional-resources-compass-reading.png",
       "kind": "capture",
-      "sha256": "2edf9981a2ecd279385281de36ceeeb01d243c4c6384beb657629ea434ec320d",
+      "sha256": "5e68c2733ae0f7204824daabefe72720404be0dae6cdf7d10f9dae8e6e04ab3e",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -240,7 +240,7 @@
         "LOOK-7": "pass",
         "LOOK-8": "pass"
       },
-      "note": "real capture of the 1.21.1 Fabric build from CI run 50406834486; same scene as the previous gallery"
+      "note": "Prospector compass in hand with readable diamond region chat readout in a melon region."
     },
     {
       "path": "docs/screenshots/regional-resources-iron-cluster.png",
@@ -256,12 +256,12 @@
         "LOOK-7": "pass",
         "LOOK-8": "pass"
       },
-      "note": "real capture of the 1.21.1 Fabric build from CI run 50406834486; same scene as the previous gallery"
+      "note": "Iron ore cluster in a cave wall, all iron with no other ore in view."
     },
     {
       "path": "docs/screenshots/retrogen-preview.png",
       "kind": "capture",
-      "sha256": "c85045d41fe8be18b7091235ca7d806d9f1c5a8cba1a5f4c68bbfc0f9f7f5476",
+      "sha256": "66e73c55186dfe52ccde13f12f41b0b21e3bee97ae90aa2821a89b1f3ebac2bf",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -272,12 +272,12 @@
         "LOOK-7": "pass",
         "LOOK-8": "pass"
       },
-      "note": "real capture of the 1.21.1 Fabric build from CI run 50406834486; same scene as the previous gallery"
+      "note": "Retrogen preview chat text bottom left names the plains village that would be placed."
     },
     {
       "path": "docs/screenshots/retrogen-village.png",
       "kind": "capture",
-      "sha256": "dd613504f91c89b0eccf82d9539a391554862432d8d89bb2ec0db87a3a8899f1",
+      "sha256": "00983607e53b72e1574a09c247414e9ecf1a69bc7d6abc18c78a7575fb744aaf",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -288,12 +288,12 @@
         "LOOK-7": "pass",
         "LOOK-8": "pass"
       },
-      "note": "real capture of the 1.21.1 Fabric build from CI run 50406834486; same scene as the previous gallery"
+      "note": "The same explored plains area with the retrogen village placed."
     },
     {
       "path": "docs/screenshots/zombie-golems-curing.png",
       "kind": "capture",
-      "sha256": "d75cc7cf1c6fa9c8f309095f204cb2549e97acd293cddb29f94c2e12de3b157a",
+      "sha256": "90805fb8e5a0eb77e0f0e37b19d6a465e1e65cbb8d57234b328989e0ec97a68c",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -304,12 +304,12 @@
         "LOOK-7": "pass",
         "LOOK-8": "pass"
       },
-      "note": "real capture of the 1.21.1 Fabric build from CI run 50406834486; same scene as the previous gallery"
+      "note": "Player holding a golden apple before a weakened zombie golem with cure particles."
     },
     {
       "path": "docs/screenshots/zombie-golems-infected-core-tooltip.png",
       "kind": "capture",
-      "sha256": "07494c7d48aae8ca88efd78d8f23ba1aec7ad449910ae4d54cd90c1f10d24b17",
+      "sha256": "1a6ffa83e0d31dc1af4296e4aa81bf15f6ef447f9fca9421db01ed98f5d8f177",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -320,12 +320,12 @@
         "LOOK-7": "pass",
         "LOOK-8": "pass"
       },
-      "note": "real capture of the 1.21.1 Fabric build from CI run 50406834486; same scene as the previous gallery"
+      "note": "Infected Core tooltip fully readable in the inventory over the game world."
     },
     {
       "path": "docs/screenshots/zombie-golems-raid.png",
       "kind": "capture",
-      "sha256": "2e88946396c1f43860dca4360445d3a81d7850f63406b2103dcddef66f2a2dc8",
+      "sha256": "42935ca38f93be2206e4082334c8862b88899ea1ff8fd6f72cb1cd713605fb12",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -336,7 +336,7 @@
         "LOOK-7": "pass",
         "LOOK-8": "pass"
       },
-      "note": "real capture of the 1.21.1 Fabric build from CI run 50406834486; same scene as the previous gallery"
+      "note": "Zombie golem leading a pack of zombies into a plains village at sunset."
     },
     {
       "path": "media/icon-400.png",
@@ -345,7 +345,7 @@
       "checks": {
         "LOOK-10": "pass"
       },
-      "note": "unchanged pixel-art icon, readable at 64 px"
+      "note": "Pixel-art ghost over a green hill and ground with sun on a plain navy background; crisp at 64 px."
     }
   ]
 }
