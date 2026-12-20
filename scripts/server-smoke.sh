@@ -24,6 +24,8 @@ mkfifo "$dir/console"
 exec 3<>"$dir/console"
 (cd "$dir" && exec "${JAVA:-java}" -Xmx2G -jar server.jar nogui) <&3 > "$dir/server.log" 2>&1 &
 pid=$!
+server_reaped=0
+server_survived=0
 kill_bounded() {
   local sig=$1 ticks=$2
   kill "-$sig" "$pid" 2>/dev/null || true
@@ -32,16 +34,33 @@ kill_bounded() {
     sleep 1
   done
 }
-cleanup() {
+stop_server() {
   set +e
   kill_bounded TERM 10
   if kill -0 "$pid" 2>/dev/null; then
     kill_bounded KILL 5
   fi
+  if kill -0 "$pid" 2>/dev/null; then
+    echo "The dedicated server PID $pid did not exit after KILL." >&2
+    server_survived=1
+    return 1
+  fi
   wait "$pid" 2>/dev/null || true
+  server_reaped=1
+  return 0
+}
+cleanup() {
+  set +e
+  trap '' INT TERM
+  trap - EXIT
+  if [[ -n ${pid:-} && $server_reaped -eq 0 && $server_survived -eq 0 ]]; then
+    stop_server || true
+  fi
   exec 3>&- 2>/dev/null || true
 }
 trap cleanup EXIT
+trap 'exit 130' INT
+trap 'exit 143' TERM
 
 deadline=$((SECONDS + 600))
 until grep -q 'Done (' "$dir/server.log"; do
@@ -64,17 +83,17 @@ while kill -0 "$pid" 2>/dev/null && (( SECONDS < stop_deadline )); do
 done
 status=0
 if kill -0 "$pid" 2>/dev/null; then
-  kill_bounded TERM 10
-  if kill -0 "$pid" 2>/dev/null; then
-    kill_bounded KILL 5
+  if ! stop_server; then
+    tail -n 120 "$dir/server.log"
+    exit 1
   fi
-  wait "$pid" 2>/dev/null || true
   status=1
 else
   wait "$pid" || status=$?
+  server_reaped=1
 fi
 exec 3>&-
-trap - EXIT
+trap - EXIT INT TERM
 if [ "$status" -ne 0 ]; then
   tail -n 120 "$dir/server.log"
   echo "The dedicated server exited or stopped with status $status." >&2
