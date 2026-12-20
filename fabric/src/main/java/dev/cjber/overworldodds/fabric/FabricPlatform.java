@@ -24,22 +24,14 @@ import net.fabricmc.fabric.api.biome.v1.BiomeModifications;
 import net.fabricmc.fabric.api.biome.v1.BiomeSelectors;
 import net.fabricmc.fabric.api.biome.v1.ModificationPhase;
 //? if >=26.4.1 {
-/*import net.fabricmc.fabric.api.client.rendering.v1.ModelLayerRegistry;
-import net.fabricmc.fabric.api.creativetab.v1.CreativeModeTabEvents;
+/*import net.fabricmc.fabric.api.creativetab.v1.CreativeModeTabEvents;
 import net.fabricmc.fabric.api.creativetab.v1.FabricCreativeModeTab;
-import net.minecraft.client.core.registries.BuiltInClientRegistries;
 *///?} else {
-import net.fabricmc.fabric.api.client.rendering.v1.EntityModelLayerRegistry;
 import net.fabricmc.fabric.api.itemgroup.v1.FabricItemGroup;
 import net.fabricmc.fabric.api.itemgroup.v1.ItemGroupEvents;
 import net.fabricmc.fabric.api.object.builder.v1.trade.TradeOfferHelper;
 import net.fabricmc.fabric.api.object.builder.v1.world.poi.PointOfInterestHelper;
 //?}
-//? if >=1.21.11 {
-import net.minecraft.client.renderer.entity.EntityRenderers;
-//?} else {
-/*import net.fabricmc.fabric.api.client.rendering.v1.EntityRendererRegistry;
-*///?}
 import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback;
 import net.fabricmc.fabric.api.entity.event.v1.ServerEntityCombatEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
@@ -50,9 +42,6 @@ import net.fabricmc.fabric.api.resource.conditions.v1.ResourceConditionType;
 //?}
 import net.fabricmc.fabric.api.resource.conditions.v1.ResourceConditions;
 import net.fabricmc.loader.api.FabricLoader;
-import net.minecraft.client.model.geom.ModelLayerLocation;
-import net.minecraft.client.model.geom.builders.LayerDefinition;
-import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.core.Registry;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -319,28 +308,6 @@ public final class FabricPlatform implements Platform {
 /*    ServerEntityCombatEvents.AFTER_KILLED_OTHER_ENTITY.register(
         (level, killer, killed) -> listener.afterKilled(level, killer, killed));
 *///?}
-  }
-
-  @Override
-  public <T extends Entity> void registerEntityRenderer(
-      Supplier<EntityType<? extends T>> type, EntityRendererProvider<T> provider) {
-//? if >=26.4.1 {
-/*    EntityRenderers.register(BuiltInClientRegistries.ENTITY_RENDERER, type.get(), provider);
-*///?} else if >=1.21.11 {
-    EntityRenderers.register(type.get(), provider);
-//?} else {
-/*    EntityRendererRegistry.register(type.get(), provider);
-*///?}
-  }
-
-  @Override
-  public void registerModelLayer(
-      ModelLayerLocation location, Supplier<LayerDefinition> definition) {
-//? if >=26.4.1 {
-/*    ModelLayerRegistry.registerModelLayer(location, definition::get);
-*///?} else {
-    EntityModelLayerRegistry.registerModelLayer(location, definition::get);
-//?}
   }
 
   private static void registerCondition() {

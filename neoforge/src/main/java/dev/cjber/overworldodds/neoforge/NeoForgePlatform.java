@@ -7,11 +7,9 @@ import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import dev.cjber.overworldodds.OverworldOdds;
 import dev.cjber.overworldodds.config.FeatureEnabledCondition;
-import dev.cjber.overworldodds.ghosts.PhaseGhostFeature;
 import dev.cjber.overworldodds.ghosts.entity.ModEntities;
+import dev.cjber.overworldodds.platform.BiomeModifierRules;
 import dev.cjber.overworldodds.platform.Platform;
-import dev.cjber.overworldodds.regionalresources.RegionalResourcesFeature;
-import dev.cjber.overworldodds.regionalresources.ResourceConfig;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.Collection;
@@ -23,9 +21,6 @@ import java.util.Optional;
 import java.util.Set;
 import java.util.function.Consumer;
 import java.util.function.Supplier;
-import net.minecraft.client.model.geom.ModelLayerLocation;
-import net.minecraft.client.model.geom.builders.LayerDefinition;
-import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.core.Holder;
 import net.minecraft.core.HolderSet;
@@ -61,14 +56,9 @@ import net.minecraft.world.level.levelgen.structure.StructureType;
 import net.minecraft.world.level.levelgen.structure.placement.StructurePlacementType;
 //?}
 import net.minecraft.world.level.levelgen.structure.placement.StructurePlacement;
-//? if >=26.4.1 {
-/*import net.minecraft.client.core.registries.ClientRegistries;
-import net.neoforged.neoforge.registries.RegisterEvent;
-*///?}
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.event.lifecycle.FMLCommonSetupEvent;
 import net.neoforged.fml.loading.FMLPaths;
-import net.neoforged.neoforge.client.event.EntityRenderersEvent;
 import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.common.conditions.ICondition;
 import net.neoforged.neoforge.common.world.BiomeModifier;
@@ -120,12 +110,6 @@ public final class NeoForgePlatform implements Platform {
   private final List<Consumer<CommandDispatcher<CommandSourceStack>>> commands = new ArrayList<>();
   private final List<Consumer<ServerLevel>> ticks = new ArrayList<>();
   private final List<AfterKilledOther> afterKills = new ArrayList<>();
-//? if <26.4.1 {
-  private final List<Consumer<EntityRenderersEvent.RegisterRenderers>> renderers =
-      new ArrayList<>();
-//?}
-  private final List<Consumer<EntityRenderersEvent.RegisterLayerDefinitions>> layers =
-      new ArrayList<>();
   private final IEventBus modBus;
 
 //? if <26.4.1 {
@@ -401,41 +385,6 @@ public final class NeoForgePlatform implements Platform {
     afterKills.add(listener);
   }
 
-  @Override
-  public <T extends Entity> void registerEntityRenderer(
-      Supplier<EntityType<? extends T>> type, EntityRendererProvider<T> provider) {
-//? if >=26.4.1 {
-/*    modBus.addListener(
-        RegisterEvent.class,
-        event ->
-            event.register(
-                ClientRegistries.ENTITY_RENDERER,
-                helper ->
-                    helper.register(
-                        net.minecraft.core.registries.BuiltInRegistries.ENTITY_TYPE.getKey(
-                            type.get()),
-                        provider)));
-*///?} else {
-    renderers.add(event -> event.registerEntityRenderer(type.get(), provider));
-//?}
-  }
-
-  @Override
-  public void registerModelLayer(
-      ModelLayerLocation location, Supplier<LayerDefinition> definition) {
-    layers.add(event -> event.registerLayerDefinition(location, definition));
-  }
-
-//? if <26.4.1 {
-  List<Consumer<EntityRenderersEvent.RegisterRenderers>> renderers() {
-    return renderers;
-  }
-//?}
-
-  List<Consumer<EntityRenderersEvent.RegisterLayerDefinitions>> layers() {
-    return layers;
-  }
-
   /** NeoForge's data pack condition {@code overworldodds:feature_enabled}. */
   public record FeatureCondition(String feature) implements ICondition {
     public static final MapCodec<FeatureCondition> CODEC =
@@ -490,60 +439,47 @@ public final class NeoForgePlatform implements Platform {
       if (!biomes.contains(biome)) {
         return;
       }
-      switch (goal) {
-        case "ghosts" -> {
-          if (phase == Phase.ADD
-              && PhaseGhostFeature.INSTANCE.enabled()
-              && PhaseGhostFeature.settings().naturalSpawns
-              && PhaseGhostFeature.settings().spawnWeight > 0
-              && ModEntities.GHOST != null) {
+      BiomeModifierRules.apply(
+          goal,
+          phase == Phase.ADD,
+          phase == Phase.REMOVE,
+          features,
+          step,
+          new BiomeModifierRules.Sink() {
+            @Override
+            public void addGhostSpawn(int weight) {
 //? if >=26.4.1 {
-/*            builder
-                .getMobSpawnSettings()
-                .getSpawner(MobCategory.AMBIENT)
-                .add(
-                    new MobSpawnSettings.SpawnerData(
-                        ModEntities.GHOST, net.minecraft.util.valueproviders.ConstantInt.of(1)),
-                    PhaseGhostFeature.settings().spawnWeight);
+/*              builder
+                  .getMobSpawnSettings()
+                  .getSpawner(MobCategory.AMBIENT)
+                  .add(
+                      new MobSpawnSettings.SpawnerData(
+                          ModEntities.GHOST, net.minecraft.util.valueproviders.ConstantInt.of(1)),
+                      weight);
 *///?} else if >=1.21.11 {
-            builder
-                .getMobSpawnSettings()
-                .addSpawn(
-                    MobCategory.AMBIENT,
-                    PhaseGhostFeature.settings().spawnWeight,
-                    new MobSpawnSettings.SpawnerData(ModEntities.GHOST, 1, 1));
+              builder
+                  .getMobSpawnSettings()
+                  .addSpawn(
+                      MobCategory.AMBIENT,
+                      weight,
+                      new MobSpawnSettings.SpawnerData(ModEntities.GHOST, 1, 1));
 //?} else {
-/*            builder
-                .getMobSpawnSettings()
-                .addSpawn(
-                    MobCategory.AMBIENT,
-                    new MobSpawnSettings.SpawnerData(
-                        ModEntities.GHOST, PhaseGhostFeature.settings().spawnWeight, 1, 1));
+/*              builder
+                  .getMobSpawnSettings()
+                  .addSpawn(
+                      MobCategory.AMBIENT,
+                      new MobSpawnSettings.SpawnerData(ModEntities.GHOST, weight, 1, 1));
 *///?}
-          }
-        }
-        case "features" -> {
-          if (phase == Phase.ADD
-              && RegionalResourcesFeature.INSTANCE.enabled()
-              && features.isPresent()
-              && step.isPresent()) {
-            for (Holder<PlacedFeature> feature : features.get()) {
-              builder.getGenerationSettings().addFeature(step.get(), feature);
             }
-          }
-        }
-        case "remove" -> {
-          if (phase == Phase.REMOVE && RegionalResourcesFeature.INSTANCE.enabled()) {
-            Set<Identifier> removed = new HashSet<>();
-            for (ResourceConfig resource : RegionalResourcesFeature.INSTANCE.config().resources) {
-              for (String replaced : resource.replace) {
-                Identifier id = Identifier.tryParse(replaced);
-                if (id != null) {
-                  removed.add(id);
-                }
-              }
+
+            @Override
+            public void addFeature(
+                GenerationStep.Decoration decoration, Holder<PlacedFeature> feature) {
+              builder.getGenerationSettings().addFeature(decoration, feature);
             }
-            if (!removed.isEmpty()) {
+
+            @Override
+            public void removeFeatures(Set<Identifier> removed) {
               for (GenerationStep.Decoration decoration : GenerationStep.Decoration.values()) {
                 builder
                     .getGenerationSettings()
@@ -556,10 +492,7 @@ public final class NeoForgePlatform implements Platform {
                                 .orElse(false));
               }
             }
-          }
-        }
-        default -> {}
-      }
+          });
     }
 
     @Override

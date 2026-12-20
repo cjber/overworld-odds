@@ -9,9 +9,6 @@ import java.util.Collection;
 import java.util.List;
 import java.util.function.Consumer;
 import java.util.function.Supplier;
-import net.minecraft.client.model.geom.ModelLayerLocation;
-import net.minecraft.client.model.geom.builders.LayerDefinition;
-import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceKey;
@@ -146,11 +143,6 @@ public interface Platform {
   interface AfterKilledOther {
     void afterKilled(ServerLevel level, Entity killer, LivingEntity killed);
   }
-
-  <T extends Entity> void registerEntityRenderer(
-      Supplier<EntityType<? extends T>> type, EntityRendererProvider<T> provider);
-
-  void registerModelLayer(ModelLayerLocation location, Supplier<LayerDefinition> definition);
 
   /** Runs work once every loader registration event is complete. */
   void runAfterContentRegistered(Runnable action);

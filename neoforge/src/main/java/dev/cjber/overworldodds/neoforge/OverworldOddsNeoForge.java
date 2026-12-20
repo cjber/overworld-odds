@@ -1,7 +1,6 @@
 package dev.cjber.overworldodds.neoforge;
 
 import dev.cjber.overworldodds.OverworldOdds;
-import dev.cjber.overworldodds.client.OverworldOddsClient;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.common.Mod;
 import net.neoforged.fml.loading.FMLEnvironment;
@@ -19,7 +18,7 @@ public final class OverworldOddsNeoForge {
 //?} else {
 /*    if (FMLEnvironment.dist.isClient()) {
 *///?}
-      NeoForgeClient.init(modBus, platform);
+      NeoForgeClient.init(modBus, new NeoForgeClientPlatform());
     }
   }
 }

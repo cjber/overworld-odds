@@ -6,11 +6,9 @@ import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import dev.cjber.overworldodds.OverworldOdds;
 import dev.cjber.overworldodds.config.FeatureEnabledCondition;
-import dev.cjber.overworldodds.ghosts.PhaseGhostFeature;
 import dev.cjber.overworldodds.ghosts.entity.ModEntities;
+import dev.cjber.overworldodds.platform.BiomeModifierRules;
 import dev.cjber.overworldodds.platform.Platform;
-import dev.cjber.overworldodds.regionalresources.RegionalResourcesFeature;
-import dev.cjber.overworldodds.regionalresources.ResourceConfig;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.Collection;
@@ -22,9 +20,6 @@ import java.util.Optional;
 import java.util.Set;
 import java.util.function.Consumer;
 import java.util.function.Supplier;
-import net.minecraft.client.model.geom.ModelLayerLocation;
-import net.minecraft.client.model.geom.builders.LayerDefinition;
-import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.core.Holder;
 import net.minecraft.core.HolderSet;
@@ -55,7 +50,6 @@ import net.minecraft.world.level.levelgen.feature.Feature;
 import net.minecraft.world.level.levelgen.placement.PlacedFeature;
 import net.minecraft.world.level.levelgen.structure.StructureType;
 import net.minecraft.world.level.levelgen.structure.placement.StructurePlacementType;
-import net.minecraftforge.client.event.EntityRenderersEvent;
 import net.minecraftforge.common.MinecraftForge;
 import net.minecraftforge.common.crafting.CraftingHelper;
 import net.minecraftforge.common.crafting.conditions.ICondition;
@@ -98,11 +92,7 @@ public final class ForgePlatform implements Platform {
   private final List<Consumer<CommandDispatcher<CommandSourceStack>>> commands = new ArrayList<>();
   private final List<Consumer<ServerLevel>> ticks = new ArrayList<>();
   private final List<AfterKilledOther> afterKills = new ArrayList<>();
-  private final List<Consumer<EntityRenderersEvent.RegisterRenderers>> renderers =
-      new ArrayList<>();
   private final IEventBus modBus;
-  private final List<Consumer<EntityRenderersEvent.RegisterLayerDefinitions>> layers =
-      new ArrayList<>();
 
   private record OfferRegistration(
       VillagerProfession profession,
@@ -305,26 +295,6 @@ public final class ForgePlatform implements Platform {
     afterKills.add(listener);
   }
 
-  @Override
-  public <T extends Entity> void registerEntityRenderer(
-      Supplier<EntityType<? extends T>> type, EntityRendererProvider<T> provider) {
-    renderers.add(event -> event.registerEntityRenderer(type.get(), provider));
-  }
-
-  @Override
-  public void registerModelLayer(
-      ModelLayerLocation location, Supplier<LayerDefinition> definition) {
-    layers.add(event -> event.registerLayerDefinition(location, definition));
-  }
-
-  List<Consumer<EntityRenderersEvent.RegisterRenderers>> renderers() {
-    return renderers;
-  }
-
-  List<Consumer<EntityRenderersEvent.RegisterLayerDefinitions>> layers() {
-    return layers;
-  }
-
   /** Forge's data pack condition {@code overworldodds:feature_enabled}. */
   public record FeatureCondition(String feature) implements ICondition {
     public static final ResourceLocation ID = OverworldOdds.id("feature_enabled");
@@ -386,43 +356,30 @@ public final class ForgePlatform implements Platform {
       if (!biomes.contains(biome)) {
         return;
       }
-      switch (goal) {
-        case "ghosts" -> {
-          if (phase == BiomeModifier.Phase.ADD
-              && PhaseGhostFeature.INSTANCE.enabled()
-              && PhaseGhostFeature.settings().naturalSpawns
-              && PhaseGhostFeature.settings().spawnWeight > 0
-              && ModEntities.GHOST != null) {
-            builder
-                .getMobSpawnSettings()
-                .addSpawn(
-                    MobCategory.AMBIENT,
-                    new MobSpawnSettings.SpawnerData(
-                        ModEntities.GHOST, PhaseGhostFeature.settings().spawnWeight, 1, 1));
-          }
-        }
-        case "features" -> {
-          if (phase == BiomeModifier.Phase.ADD
-              && RegionalResourcesFeature.INSTANCE.enabled()
-              && features.isPresent()
-              && step.isPresent()) {
-            for (Holder<PlacedFeature> feature : features.get()) {
-              builder.getGenerationSettings().addFeature(step.get(), feature);
+      BiomeModifierRules.apply(
+          goal,
+          phase == BiomeModifier.Phase.ADD,
+          phase == BiomeModifier.Phase.REMOVE,
+          features,
+          step,
+          new BiomeModifierRules.Sink() {
+            @Override
+            public void addGhostSpawn(int weight) {
+              builder
+                  .getMobSpawnSettings()
+                  .addSpawn(
+                      MobCategory.AMBIENT,
+                      new MobSpawnSettings.SpawnerData(ModEntities.GHOST, weight, 1, 1));
             }
-          }
-        }
-        case "remove" -> {
-          if (phase == BiomeModifier.Phase.REMOVE && RegionalResourcesFeature.INSTANCE.enabled()) {
-            Set<ResourceLocation> removed = new HashSet<>();
-            for (ResourceConfig resource : RegionalResourcesFeature.INSTANCE.config().resources) {
-              for (String replaced : resource.replace) {
-                ResourceLocation id = ResourceLocation.tryParse(replaced);
-                if (id != null) {
-                  removed.add(id);
-                }
-              }
+
+            @Override
+            public void addFeature(
+                GenerationStep.Decoration decoration, Holder<PlacedFeature> feature) {
+              builder.getGenerationSettings().addFeature(decoration, feature);
             }
-            if (!removed.isEmpty()) {
+
+            @Override
+            public void removeFeatures(Set<ResourceLocation> removed) {
               for (GenerationStep.Decoration decoration : GenerationStep.Decoration.values()) {
                 builder
                     .getGenerationSettings()
@@ -434,10 +391,7 @@ public final class ForgePlatform implements Platform {
                             .orElse(false));
               }
             }
-          }
-        }
-        default -> {}
-      }
+          });
     }
 
     @Override

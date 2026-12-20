@@ -60,9 +60,9 @@ public final class GhostsGameTest {
   }
 
 //? if >=1.21.11 {
-  @net.fabricmc.fabric.api.gametest.v1.GameTest(maxTicks = 600, environment = "overworldodds_test:ghosts_follow")
+  @net.fabricmc.fabric.api.gametest.v1.GameTest(maxTicks = 300, environment = "overworldodds_test:ghosts_follow")
 //?} else {
-/*  @net.minecraft.gametest.framework.GameTest(template = "fabric-gametest-api-v1:empty", timeoutTicks = 600, batch = "ghosts_follow")
+/*  @net.minecraft.gametest.framework.GameTest(template = "fabric-gametest-api-v1:empty", timeoutTicks = 300, batch = "ghosts_follow")
 *///?}
   public void curiousGhostFollowsThroughWall(GameTestHelper helper) {
     test.curiousGhostFollowsThroughWall(helper);
