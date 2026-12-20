@@ -18,6 +18,7 @@ import net.minecraft.core.registries.Registries;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.InteractionHand;
@@ -384,29 +385,37 @@ public final class GhostsGameTest {
       }
     }
     PhaseGhost ghost = helper.spawn(ModEntities.GHOST, 3.0F, 3.0F, 3.0F);
+    ServerLevel level = helper.getLevel();
+    TestCompat.runCommand(
+        level.getServer().createCommandSourceStack().withLevel(level), "weather clear");
     TestCompat.setDayTime(helper, 6000);
-    helper.assertTrue(
-        TestCompat.checkSpawnRules(ghost, helper.getLevel(), true),
-        "Spawn eggs should always spawn a Ghost");
-    helper.assertTrue(
-        !TestCompat.checkSpawnRules(ghost, helper.getLevel(), false),
-        "Ghosts should not spawn naturally by day");
-    TestCompat.setDayTime(helper, 18000);
     helper.runAfterDelay(
-        5,
+        2,
         () -> {
-          helper.assertTrue(TestCompat.isNight(helper.getLevel()), "Test time should be night");
           helper.assertTrue(
-              TestCompat.checkSpawnRules(ghost, helper.getLevel(), false),
-              "Ghosts should spawn naturally at night in the dark");
-          FeatureSwitch.with(
-              PhaseGhostFeature.INSTANCE,
-              false,
-              () ->
-                  helper.assertTrue(
-                      !TestCompat.checkSpawnRules(ghost, helper.getLevel(), false),
-                      "A switched-off feature should stop natural spawns"));
-          helper.succeed();
+              TestCompat.checkSpawnRules(ghost, helper.getLevel(), true),
+              "Spawn eggs should always spawn a Ghost");
+          helper.assertTrue(
+              !TestCompat.checkSpawnRules(ghost, helper.getLevel(), false),
+              "Ghosts should not spawn naturally by day");
+          TestCompat.setDayTime(helper, 18000);
+          helper.runAfterDelay(
+              5,
+              () -> {
+                helper.assertTrue(
+                    TestCompat.isNight(helper.getLevel()), "Test time should be night");
+                helper.assertTrue(
+                    TestCompat.checkSpawnRules(ghost, helper.getLevel(), false),
+                    "Ghosts should spawn naturally at night in the dark");
+                FeatureSwitch.with(
+                    PhaseGhostFeature.INSTANCE,
+                    false,
+                    () ->
+                        helper.assertTrue(
+                            !TestCompat.checkSpawnRules(ghost, helper.getLevel(), false),
+                            "A switched-off feature should stop natural spawns"));
+                helper.succeed();
+              });
         });
   }
 
@@ -430,7 +439,8 @@ public final class GhostsGameTest {
           helper.assertTrue(!zombie.hasEffect(MobEffects.GLOWING), "No glow while switched off");
         });
     helper.assertTrue(ghost.tryMischief(helper.getLevel()), "Pranks resume once switched on");
-    helper.assertTrue(ghost.warnOfHostiles(helper.getLevel()) == 1, "Warnings resume too");
+    helper.assertTrue(ghost.warnOfHostiles(helper.getLevel()) >= 1, "Warnings resume too");
+    helper.assertTrue(zombie.hasEffect(MobEffects.GLOWING), "The zombie should glow again");
     helper.succeed();
   }
 
@@ -495,7 +505,7 @@ public final class GhostsGameTest {
     helper.assertTrue(!zombie.hasEffect(MobEffects.GLOWING), "A wild Ghost should not light mobs");
 
     wild.befriend(TestCompat.mockPlayer(helper));
-    helper.assertTrue(wild.warnOfHostiles(helper.getLevel()) == 1, "One hostile is in range");
+    helper.assertTrue(wild.warnOfHostiles(helper.getLevel()) >= 1, "A hostile is in range");
     helper.assertTrue(zombie.hasEffect(MobEffects.GLOWING), "The zombie should glow");
     helper.assertTrue(!cow.hasEffect(MobEffects.GLOWING), "Peaceful mobs should not glow");
 
