@@ -393,11 +393,19 @@ public final class ZombieGolemsGameTest {
     }
     assertCalm(golem, player);
 
+    var uncured = Compat.create(ModEntities.ZOMBIE_GOLEM, world);
+    TestCompat.loadWithoutId(uncured, angrySave, world);
+    helper.assertTrue(
+        uncured.getPersistentAngerTarget() != null, "An uncured golem should remember its target");
+
     // Older saves can contain both a running cure and the original anger target.
     angrySave.putInt("CureTicks", 100);
     var restored = Compat.create(ModEntities.ZOMBIE_GOLEM, world);
     TestCompat.loadWithoutId(restored, angrySave, world);
     assertCalm(restored, player);
+    var reloaded = Compat.create(ModEntities.ZOMBIE_GOLEM, world);
+    TestCompat.loadWithoutId(reloaded, TestCompat.saveWithoutId(restored, world), world);
+    assertCalm(reloaded, player);
     golem.startCuring(5);
     helper.runAfterDelay(
         20,
