@@ -5,6 +5,7 @@ import java.util.List;
 import java.util.function.Supplier;
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
+import net.fabricmc.fabric.api.client.rendering.v1.WorldRenderEvents;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.Screenshot;
 import net.minecraft.core.RegistryAccess;
@@ -41,6 +42,7 @@ public final class CaptureClient implements ClientModInitializer {
   private static int totalTicks;
   private static File pendingFile;
   private static int screenshotTicks;
+  private static boolean rendered;
 
   @Override
   public void onInitializeClient() {
@@ -54,6 +56,7 @@ public final class CaptureClient implements ClientModInitializer {
     capture = supplier.get();
     steps = capture.steps();
     ClientTickEvents.END_CLIENT_TICK.register(CaptureClient::tick);
+    WorldRenderEvents.END.register(context -> rendered = true);
   }
 
   private static void tick(Minecraft client) {
@@ -88,15 +91,21 @@ public final class CaptureClient implements ClientModInitializer {
             fail(client, "Step " + current.name() + " threw " + e);
             return;
           }
+          // Several catch-up ticks can run without drawing the action to the framebuffer.
+          rendered = false;
           phase = 1;
           ticks = 0;
         }
       }
       case 1 -> {
+        if (current.shot() != null && !current.ready().test(client)) {
+          rendered = false;
+          return;
+        }
         if (ticks >= current.delay() && client.levelRenderer.hasRenderedAllSections()) {
           if (current.shot() == null) {
             next();
-          } else {
+          } else if (rendered) {
             beginScreenshot(client, current.shot());
             phase = 2;
           }
