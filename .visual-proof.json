@@ -11,7 +11,7 @@
   },
   "review": {
     "reviewer": "model:deepseek-v4.1-flash",
-    "reviewed_at": "2026-12-20T23:44:04Z",
+    "reviewed_at": "2026-12-21T12:28:26Z",
     "coverage": {
       "verdict": "pass",
       "note": "every bundled feature is shown by at least one capture; all 20 captures and the icon reviewed against mod-look/1"
@@ -341,11 +341,11 @@
     {
       "path": "media/icon-400.png",
       "kind": "icon",
-      "sha256": "de7ad26ff7e0a0752b8ee77eda09c9e7f7cb43b72242ebc5f4ca15f09497270c",
+      "sha256": "464a8f5ce134c1aece1bb13cb163f542484abb9b13f40e7bf272f3b85aa0b987",
       "checks": {
         "LOOK-10": "pass"
       },
-      "note": "Pixel-art ghost over a green hill and ground with sun on a plain navy background; crisp at 64 px."
+      "note": "Isometric voxel Phaseghost with glowing cyan eyes hovering over a mossy stone ruin plinth with gold inlay on a plain twilight-navy background; crisp silhouette and contrast at 64 px."
     }
   ]
 }
