@@ -4,7 +4,8 @@
   "package": "dev.cjber.overworldodds.gametest.mixin",
   "compatibilityLevel": "JAVA_17",
   "mixins": [
-    "StructureManagerMixin"
+    "StructureManagerMixin",
+    "WorldOptionsMixin"
   ],
   "injectors": {
     "defaultRequire": 1

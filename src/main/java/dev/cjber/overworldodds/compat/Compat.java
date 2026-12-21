@@ -32,6 +32,7 @@ import net.minecraft.world.entity.Mob;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.trading.MerchantOffer;
+import net.minecraft.world.item.trading.MerchantOffers;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
 //? if >=1.21.11 {
@@ -171,6 +172,55 @@ public final class Compat {
     return state.is(BlockTags.DIRT);
 //?}
   }
+
+//? if <26.4.1 {
+  /** The profession of a villager on every version, as a plain profession for comparison. */
+  public static net.minecraft.world.entity.npc.villager.VillagerProfession villagerProfession(
+      net.minecraft.world.entity.npc.villager.VillagerData data) {
+//? if >=1.21.11 {
+    return data.profession().value();
+//?} else {
+/*    return data.getProfession();
+*///?}
+  }
+
+  public static Identifier villagerProfessionId(
+      net.minecraft.world.entity.npc.villager.VillagerProfession profession) {
+    return BuiltInRegistries.VILLAGER_PROFESSION.getKey(profession);
+  }
+
+  public static Identifier cartographerProfessionId() {
+//? if >=1.21.11 {
+    return net.minecraft.world.entity.npc.villager.VillagerProfession.CARTOGRAPHER.identifier();
+//?} else {
+/*    return BuiltInRegistries.VILLAGER_PROFESSION.getKey(
+        net.minecraft.world.entity.npc.villager.VillagerProfession.CARTOGRAPHER);
+*///?}
+  }
+
+  public static int villagerLevel(
+      net.minecraft.world.entity.npc.villager.VillagerData data) {
+//? if >=1.21.11 {
+    return data.level();
+//?} else {
+/*    return data.getLevel();
+*///?}
+  }
+
+  /** Sends the villager's current offers to an open trade screen after an asynchronous map offer. */
+  public static void resendVillagerOffers(
+      ServerPlayer player,
+      net.minecraft.world.entity.npc.villager.Villager villager,
+      MerchantOffers offers) {
+    player.sendMerchantOffers(
+        player.containerMenu.containerId,
+        offers,
+        villagerLevel(villager.getVillagerData()),
+        villager.getVillagerXp(),
+        villager.showProgressBar(),
+        villager.canRestock());
+  }
+//?}
 
   public static SuggestionProvider<CommandSourceStack> stringSuggestions(
       Supplier<Iterable<String>> values) {

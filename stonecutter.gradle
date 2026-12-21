@@ -9,7 +9,23 @@ plugins {
 
 stonecutter.active '1.21.11' /* [SC] DO NOT EDIT */
 
-repositories { mavenCentral() }
+// Fabric Loader and Architectury are not on Maven Central; keep their floating lookups off it.
+allprojects {
+    repositories.withType(org.gradle.api.artifacts.repositories.MavenArtifactRepository).configureEach { repo ->
+        def host = repo.url?.host
+        if (host == 'repo.maven.apache.org' || host == 'maven-central.storage-download.googleapis.com') {
+            repo.content {
+                excludeGroup 'net.fabricmc'
+                excludeGroup 'dev.architectury'
+            }
+        }
+    }
+}
+
+repositories {
+    gradlePluginPortal()
+    mavenCentral()
+}
 
 // One format pass over the shared tree. Files carrying //? markers are formatted by hand because
 // google-java-format rewrites the markers Stonecutter reads.

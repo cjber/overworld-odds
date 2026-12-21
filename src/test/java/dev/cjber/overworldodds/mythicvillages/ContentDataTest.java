@@ -100,6 +100,86 @@ class ContentDataTest {
   }
 
   @Test
+  void everyMythicRecipeUnlocksFromItsIngredients() throws IOException {
+    Map<String, String> triggers =
+        Map.ofEntries(
+            Map.entry("bearded_axe", "minecraft:iron_ingot"),
+            Map.entry("egyptian_stall", "overworldodds:scarab_talisman"),
+            Map.entry("fenrir_charm", "overworldodds:fenrir_fang"),
+            Map.entry("hellenic_stall", "overworldodds:drachma"),
+            Map.entry("hoplite_spear", "minecraft:iron_ingot"),
+            Map.entry("japanese_stall", "overworldodds:koban"),
+            Map.entry("katana", "minecraft:iron_ingot"),
+            Map.entry("khopesh", "minecraft:gold_ingot"),
+            Map.entry("kitsune_fan", "overworldodds:kitsune_tail"),
+            Map.entry("minotaur_labrys", "overworldodds:minotaur_horn"),
+            Map.entry("norse_stall", "overworldodds:silver_arm_ring"),
+            Map.entry("sphinx_ankh", "overworldodds:sphinx_riddle_stone"));
+    for (Map.Entry<String, String> entry : triggers.entrySet()) {
+      String recipe = "overworldodds:mythic_villages/" + entry.getKey();
+      JsonObject advancement =
+          json(
+              "/data/overworldodds/advancement/mythic_villages/recipes/"
+                  + entry.getKey()
+                  + ".json");
+      assertEquals("minecraft:recipes/root", advancement.get("parent").getAsString());
+      JsonObject criteria = advancement.getAsJsonObject("criteria");
+      JsonObject unlock = criteria.getAsJsonObject("has_the_recipe");
+      assertEquals("minecraft:recipe_unlocked", unlock.get("trigger").getAsString());
+      JsonObject conditions = unlock.getAsJsonObject("conditions");
+      JsonElement unlockRecipe =
+          conditions.has("recipe") ? conditions.get("recipe") : conditions.get("recipes");
+      assertEquals(recipe, unlockRecipe.getAsString());
+      JsonObject ingredient = criteria.getAsJsonObject("has_ingredient");
+      assertEquals("minecraft:inventory_changed", ingredient.get("trigger").getAsString());
+      assertEquals(
+          entry.getValue(),
+          ingredient
+              .getAsJsonObject("conditions")
+              .getAsJsonArray("items")
+              .get(0)
+              .getAsJsonObject()
+              .get("items")
+              .getAsString());
+      assertEquals(
+          recipe,
+          advancement.getAsJsonObject("rewards").getAsJsonArray("recipes").get(0).getAsString());
+      assertEquals(
+          "mythic_villages",
+          advancement
+              .getAsJsonArray("fabric:load_conditions")
+              .get(0)
+              .getAsJsonObject()
+              .get("feature")
+              .getAsString());
+      assertEquals(
+          "mythic_villages",
+          advancement
+              .getAsJsonArray("neoforge:conditions")
+              .get(0)
+              .getAsJsonObject()
+              .get("feature")
+              .getAsString());
+      assertEquals(
+          "mythic_villages",
+          advancement
+              .getAsJsonArray("forge:conditions")
+              .get(0)
+              .getAsJsonObject()
+              .get("feature")
+              .getAsString());
+      assertEquals(
+          "mythic_villages",
+          advancement
+              .getAsJsonArray("conditions")
+              .get(0)
+              .getAsJsonObject()
+              .get("feature")
+              .getAsString());
+    }
+  }
+
+  @Test
   void advancementPathHasRootGuardiansAndTrophyChallenge() throws IOException {
     JsonObject root = json("/data/overworldodds/advancement/mythic_villages/root.json");
     assertNotNull(root.getAsJsonObject("criteria").get("started"));

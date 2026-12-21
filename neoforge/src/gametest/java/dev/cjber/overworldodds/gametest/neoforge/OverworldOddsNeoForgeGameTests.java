@@ -187,6 +187,9 @@ public final class OverworldOddsNeoForgeGameTests {
         fortWorldgenTests::fortsLoadOnlyWhileSwitchedOn);
     register(event, mythic_villages_contentEnv, "minecraft:empty", "overworldodds_test:mythic_villages_game_test_all_cultures_have_distinct_registered_content", 100,
         mythicVillagesGameTest::allCulturesHaveDistinctRegisteredContent);
+    register(event, mythic_villages_contentEnv, "minecraft:empty", "overworldodds_test:mythic_villages_game_test_mythic_recipes_unlock_in_limited_crafting", 100,
+        mythicVillagesGameTest::mythicRecipesUnlockInLimitedCrafting);
+
     register(event, mythic_villages_traitsEnv, "minecraft:empty", "overworldodds_test:mythic_villages_game_test_guardian_traits_match_the_readme", 100,
         mythicVillagesGameTest::guardianTraitsMatchTheReadme);
     register(event, mythic_villages_kitsuneEnv, "minecraft:empty", "overworldodds_test:mythic_villages_game_test_kitsune_teleports_when_hurt", 100,
@@ -209,6 +212,8 @@ public final class OverworldOddsNeoForgeGameTests {
         mythicVillagesGameTest::villagesShareOnePlacement);
     register(event, mythic_villages_offEnv, "minecraft:empty", "overworldodds_test:mythic_villages_game_test_switched_off_no_villages_and_no_map_trades", 100,
         mythicVillagesGameTest::switchedOffNoVillagesAndNoMapTrades);
+    register(event, mythic_villages_mapsEnv, "minecraft:empty", "overworldodds_test:mythic_villages_game_test_apprentice_map_search_does_not_block_the_server", dev.cjber.overworldodds.gametest.mythicvillages.MythicVillagesGameTest.apprenticeMapTimeoutTicks(),
+        mythicVillagesGameTest::apprenticeMapSearchDoesNotBlockTheServer);
     register(event, mythic_villages_mapsEnv, "minecraft:empty", "overworldodds_test:mythic_villages_game_test_merchants_sell_maps_to_the_next_culture", 100,
         mythicVillagesGameTest::merchantsSellMapsToTheNextCulture);
     register(event, mythic_villages_relicsEnv, "minecraft:empty", "overworldodds_test:relic_game_test_labrys_charges_forward_and_hurts_mobs_in_the_way", 100,

@@ -14,6 +14,13 @@ public final class MythicVillagesGameTest {
   }
 
 //? if <1.21.11 {
+/*  @net.minecraft.gametest.framework.GameTest(template = "empty", timeoutTicks = 100, batch = "mythic_villages_content")
+*///?}
+  public void mythicRecipesUnlockInLimitedCrafting(GameTestHelper helper) {
+    dev.cjber.overworldodds.gametest.mythicvillages.MythicVillagesGameTest.mythicRecipesUnlockInLimitedCrafting(helper);
+  }
+
+//? if <1.21.11 {
 /*  @net.minecraft.gametest.framework.GameTest(template = "empty", timeoutTicks = 100, batch = "mythic_villages_traits")
 *///?}
   public void guardianTraitsMatchTheReadme(GameTestHelper helper) {
@@ -88,6 +95,13 @@ public final class MythicVillagesGameTest {
 *///?}
   public void switchedOffNoVillagesAndNoMapTrades(GameTestHelper helper) {
     dev.cjber.overworldodds.gametest.mythicvillages.MythicVillagesGameTest.switchedOffNoVillagesAndNoMapTrades(helper);
+  }
+
+//? if <1.21.11 {
+/*  @net.minecraft.gametest.framework.GameTest(template = "empty", timeoutTicks = 1200, batch = "mythic_villages_maps")
+*///?}
+  public void apprenticeMapSearchDoesNotBlockTheServer(GameTestHelper helper) {
+    dev.cjber.overworldodds.gametest.mythicvillages.MythicVillagesGameTest.apprenticeMapSearchDoesNotBlockTheServer(helper);
   }
 
 //? if <1.21.11 {

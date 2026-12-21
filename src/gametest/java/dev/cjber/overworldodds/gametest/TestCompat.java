@@ -66,6 +66,9 @@ import net.minecraft.world.level.storage.TagValueOutput;
 
 /** Version differences the gametests meet. */
 public final class TestCompat {
+  /** Test hook letting a map search run in the test server, which starts with structures off. */
+  public static boolean forceStructures;
+
   private TestCompat() {}
 
   public static Player mockPlayer(GameTestHelper helper) {
@@ -234,6 +237,63 @@ public final class TestCompat {
 /*    var recipe = level.getServer().getRecipeManager().byKey(id).orElse(null);
     return recipe == null ? null : recipe.getResultItem(level.registryAccess());
 *///?}
+  }
+
+  public static void triggerInventoryChanged(ServerPlayer player, ItemStack stack) {
+//? if >=26.4.1 {
+/*    net.minecraft.advancements.triggers.CriteriaTriggers.INVENTORY_CHANGED.trigger(
+        player, player.getInventory(), stack);
+*///?} else {
+    net.minecraft.advancements.CriteriaTriggers.INVENTORY_CHANGED.trigger(
+        player, player.getInventory(), stack);
+//?}
+  }
+
+  public static boolean recipeUnlocked(ServerPlayer player, Identifier recipe) {
+//? if >=1.21.11 {
+    return player.getRecipeBook().contains(ResourceKey.create(Registries.RECIPE, recipe));
+//?} else {
+/*    return player.getRecipeBook().contains(recipe);
+*///?}
+  }
+
+  public static void setLimitedCrafting(ServerLevel level, boolean value) {
+//? if >=1.21.11 {
+    level.getGameRules().set(
+        net.minecraft.world.level.gamerules.GameRules.LIMITED_CRAFTING, value, level.getServer());
+//?} else {
+/*    level
+        .getGameRules()
+        .getRule(net.minecraft.world.level.GameRules.RULE_LIMITED_CRAFTING)
+        .set(value, level.getServer());
+*///?}
+  }
+
+  /** The map's target marker in world coordinates, packed into one long. */
+  public static long mapTarget(ServerLevel level, ItemStack stack) {
+//? if >=1.21 {
+    var decorations = stack.get(net.minecraft.core.component.DataComponents.MAP_DECORATIONS);
+    if (decorations != null) {
+      for (var entry : decorations.decorations().values()) {
+        long x = Math.round(entry.x());
+        long z = Math.round(entry.z());
+        return (x << 32) ^ (z & 0xffffffffL);
+      }
+    }
+//?} else {
+/*    if (stack.hasTag() && stack.getTag().contains("Decorations", 9)) {
+      var list = stack.getTag().getList("Decorations", 10);
+      for (int i = 0; i < list.size(); i++) {
+        CompoundTag tag = list.getCompound(i);
+        if ("+".equals(tag.getString("id"))) {
+          long x = Math.round(tag.getDouble("x"));
+          long z = Math.round(tag.getDouble("z"));
+          return (x << 32) ^ (z & 0xffffffffL);
+        }
+      }
+    }
+*///?}
+    return Long.MIN_VALUE;
   }
 
   public static JsonObject encodePoolElement(ServerLevel level, StructurePoolElement element) {
