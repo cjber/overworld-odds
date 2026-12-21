@@ -13,6 +13,7 @@ import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
 import java.util.function.BooleanSupplier;
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.server.IntegratedServer;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
@@ -25,6 +26,7 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.level.ChunkPos;
+import net.minecraft.world.level.LightLayer;
 import net.minecraft.world.level.biome.Biomes;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
@@ -34,10 +36,7 @@ import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 
-/**
- * Seven shots of the Ghost in a plains village: phasing, one prank or habit per mood, the
- * advancement and a friend's warning.
- */
+/** Five shots of the Ghost in a plains village showing phasing, pranks and a friend's warning. */
 public final class GhostsCapture implements Capture {
   private static final int SETTLE_TICKS = 300;
   private static final int FRAME_TICKS = 8;
@@ -71,6 +70,7 @@ public final class GhostsCapture implements Capture {
   private Stage stage;
   private PhaseGhost ghost;
   private Mob companion;
+  private BlockPos lantern;
   private BlockPos campfire;
   private BlockPos candleCake;
 
@@ -121,15 +121,33 @@ public final class GhostsCapture implements Capture {
               },
               SETTLE_TICKS));
       steps.add(
-          Step.shot(
+          new Step(
               scene.shot,
+              scene == Scene.PHASES_WALL ? Step.IN_WORLD.and(this::wallReady) : Step.IN_WORLD,
               client -> {
                 IntegratedServer server = client.getSingleplayerServer();
                 server.executeBlocking(() -> frame(server, scene));
               },
-              FRAME_TICKS));
+              FRAME_TICKS,
+              scene.shot));
     }
     return steps;
+  }
+
+  private boolean wallReady(Minecraft client) {
+    // The first scene can still be receiving light updates after a village teleport.
+    if (client.screen != null
+        || client.getOverlay() != null
+        || !client.level.getBlockState(lantern).is(Blocks.LANTERN)
+        || client.level.getBrightness(LightLayer.BLOCK, lantern) != 15) return false;
+    // Reloading the chunk can change the entity id while retaining the UUID.
+    return !client
+        .level
+        .getEntitiesOfClass(
+            PhaseGhost.class,
+            new AABB(lantern).inflate(3),
+            visible -> visible.getUUID().equals(ghost.getUUID()))
+        .isEmpty();
   }
 
   private void setup(MinecraftServer server, Scene scene) {
@@ -164,7 +182,8 @@ public final class GhostsCapture implements Capture {
         int side = corner.side();
         // A lantern by the wall lights the Ghost and the planks it passes through.
         level.setBlockAndUpdate(stage.block(-side, 0, 0), Blocks.OAK_FENCE.defaultBlockState());
-        level.setBlockAndUpdate(stage.block(-side, 1, 0), Blocks.LANTERN.defaultBlockState());
+        lantern = stage.block(-side, 1, 0);
+        level.setBlockAndUpdate(lantern, Blocks.LANTERN.defaultBlockState());
         spawnGhost(level, stage.at(0, 0.5, -0.5), 35.0 * side, scene.emotion);
       }
       case PLAYFUL_DOOR -> {
