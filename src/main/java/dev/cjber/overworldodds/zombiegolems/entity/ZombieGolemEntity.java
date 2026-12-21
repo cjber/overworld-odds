@@ -142,7 +142,7 @@ public class ZombieGolemEntity extends IronGolem implements Enemy {
   /** Starts the cure: the golem calms down and turns back into an Iron Golem after the delay. */
   public void startCuring(int ticks) {
     cureTicks = Math.max(1, ticks);
-    setTarget(null);
+    stopBeingAngry();
     removeEffect(MobEffects.WEAKNESS);
     addEffect(new MobEffectInstance(MobEffects.STRENGTH, cureTicks, 0));
     level()
@@ -205,6 +205,9 @@ public class ZombieGolemEntity extends IronGolem implements Enemy {
   public void readAdditionalSaveData(ValueInput input) {
     super.readAdditionalSaveData(input);
     cureTicks = input.getIntOr(CURE_TICKS_KEY, 0);
+    if (isCuring()) {
+      stopBeingAngry();
+    }
   }
 //?} else {
 /*  @Override
@@ -217,6 +220,9 @@ public class ZombieGolemEntity extends IronGolem implements Enemy {
   public void readAdditionalSaveData(CompoundTag tag) {
     super.readAdditionalSaveData(tag);
     cureTicks = tag.getInt(CURE_TICKS_KEY);
+    if (isCuring()) {
+      stopBeingAngry();
+    }
   }
 *///?}
 

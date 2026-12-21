@@ -374,6 +374,11 @@ public final class ZombieGolemsGameTest {
     if (golem.isCuring()) {
       throw new AssertionError("a plain apple cured a weakened golem");
     }
+    golem.setTarget(player);
+    golem.updatePersistentAnger(world, true);
+    helper.assertTrue(golem.getPersistentAngerTarget() != null, "Expected a saved anger target");
+    var angrySave = TestCompat.saveWithoutId(golem, world);
+
     ItemStack apples = new ItemStack(Items.GOLDEN_APPLE, 2);
     player.setItemInHand(InteractionHand.MAIN_HAND, apples);
     TestCompat.interactOn(player, golem, InteractionHand.MAIN_HAND);
@@ -386,9 +391,21 @@ public final class ZombieGolemsGameTest {
     if (golem.hasEffect(MobEffects.WEAKNESS) || !golem.hasEffect(MobEffects.STRENGTH)) {
       throw new AssertionError("curing should swap weakness for strength like a zombie villager");
     }
-    if (golem.canAttack(player)) {
-      throw new AssertionError("a curing golem should stop attacking");
-    }
+    assertCalm(golem, player);
+
+    var uncured = Compat.create(ModEntities.ZOMBIE_GOLEM, world);
+    TestCompat.loadWithoutId(uncured, angrySave, world);
+    helper.assertTrue(
+        uncured.getPersistentAngerTarget() != null, "An uncured golem should remember its target");
+
+    // Older saves can contain both a running cure and the original anger target.
+    angrySave.putInt("CureTicks", 100);
+    var restored = Compat.create(ModEntities.ZOMBIE_GOLEM, world);
+    TestCompat.loadWithoutId(restored, angrySave, world);
+    assertCalm(restored, player);
+    var reloaded = Compat.create(ModEntities.ZOMBIE_GOLEM, world);
+    TestCompat.loadWithoutId(reloaded, TestCompat.saveWithoutId(restored, world), world);
+    assertCalm(reloaded, player);
     golem.startCuring(5);
     helper.runAfterDelay(
         20,
@@ -542,5 +559,15 @@ public final class ZombieGolemsGameTest {
     }
     clearTestEntities(helper);
     helper.succeed();
+  }
+
+  private static void assertCalm(ZombieGolemEntity golem, Player player) {
+    if (!golem.isCuring()
+        || golem.canAttack(player)
+        || golem.getTarget() != null
+        || golem.getPersistentAngerTarget() != null
+        || golem.isAngry()) {
+      throw new AssertionError("A curing golem should forget its target and stay calm");
+    }
   }
 }

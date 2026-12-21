@@ -19,3 +19,4 @@ All notable changes to this project are documented here, in [Keep a Changelog](h
 ### Fixed
 
 - Fabric 1.21.1 no longer reports missing vanilla data fixers when registering the six custom mobs.
+- Curing Zombie Golems drop vanilla anger when the cure starts and when an existing save loads, so they stay passive after a reload.
