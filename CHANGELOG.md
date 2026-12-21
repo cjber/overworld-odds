@@ -15,3 +15,7 @@ All notable changes to this project are documented here, in [Keep a Changelog](h
 - Retrogen: `/odds retrogen` places structures from vanilla, mods and data packs into chunks that were already generated, with a preview and a placement record.
 - Mythic Villages: guardian relics. Forge a guardian trophy, three coins and a gold ingot into the Labrys of the Minotaur (charge), Fenrir Charm (Strength and Speed for food), Ankh of the Sphinx (nearby mobs glow) or Kitsune Fan (blink), with 32 uses and a `relicCooldownTicks` setting, plus the Forged in Legend advancement.
 - Holdfasts: walled hill and plains forts with arrow slits, a firing step and a supply chest.
+
+### Fixed
+
+- Fabric 1.21.1 no longer reports missing vanilla data fixers when registering the six custom mobs.
