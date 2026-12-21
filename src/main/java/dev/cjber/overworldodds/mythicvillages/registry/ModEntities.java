@@ -28,14 +28,12 @@ public final class ModEntities {
   private ModEntities() {}
 
   public static void register() {
-    Platform.get()
-        .registerEntityType(OverworldOdds.id("minotaur"), ModEntities::createMinotaur);
+    Platform.get().registerEntityType(OverworldOdds.id("minotaur"), ModEntities::createMinotaur);
     Platform.get().registerEntityType(OverworldOdds.id("fenrir"), ModEntities::createFenrir);
     Platform.get().registerEntityType(OverworldOdds.id("sphinx"), ModEntities::createSphinx);
     Platform.get().registerEntityType(OverworldOdds.id("kitsune"), ModEntities::createKitsune);
     Settings config = MythicVillagesFeature.settings();
-    Platform.get()
-        .registerAttributes(() -> MINOTAUR, () -> Minotaur.createAttributes(config));
+    Platform.get().registerAttributes(() -> MINOTAUR, () -> Minotaur.createAttributes(config));
     Platform.get().registerAttributes(() -> FENRIR, () -> Fenrir.createAttributes(config));
     Platform.get().registerAttributes(() -> SPHINX, () -> Sphinx.createAttributes(config));
     Platform.get().registerAttributes(() -> KITSUNE, () -> Kitsune.createAttributes(config));

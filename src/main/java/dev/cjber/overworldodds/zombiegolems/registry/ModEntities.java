@@ -15,8 +15,7 @@ public final class ModEntities {
     Platform.get()
         .registerEntityType(OverworldOdds.id("zombie_golem"), ModEntities::createZombieGolem);
     Platform.get()
-        .registerAttributes(
-            () -> ZOMBIE_GOLEM, ZombieGolemEntity::createZombieGolemAttributes);
+        .registerAttributes(() -> ZOMBIE_GOLEM, ZombieGolemEntity::createZombieGolemAttributes);
   }
 
   private static EntityType<ZombieGolemEntity> createZombieGolem() {
