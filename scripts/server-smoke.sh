@@ -99,4 +99,9 @@ if [ "$status" -ne 0 ]; then
   echo "The dedicated server exited or stopped with status $status." >&2
   exit 1
 fi
+if [[ "$minecraft" == 1.21.1 ]] && grep -F -e 'No data fixer registered for overworldodds:' \
+    -e 'No data fixer registered for zombie_golem' "$dir/server.log"; then
+  echo "Overworld Odds requested a vanilla data fixer for a custom entity." >&2
+  exit 1
+fi
 echo "The dedicated server loaded Overworld Odds and stopped cleanly."

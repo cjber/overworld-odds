@@ -112,6 +112,16 @@ public final class FabricPlatform implements Platform {
     Registry.register(BuiltInRegistries.BLOCK, id, block.get());
   }
 
+//? if >=1.21.1 && <1.21.11 {
+/*  @Override
+  public <T extends Entity> EntityType<T> buildEntityType(
+      Identifier id, EntityType.Builder<T> builder) {
+    // Fabric API accepts null for mod entities without a vanilla data fixer.
+    // registerEntityType still registers the full id, and saves remain enabled.
+    return builder.build(null);
+  }
+
+*///?}
   @Override
   public <T extends Entity> void registerEntityType(
       Identifier id, Supplier<EntityType<T>> type) {

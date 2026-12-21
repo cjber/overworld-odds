@@ -10,6 +10,7 @@ import java.util.List;
 import java.util.function.Consumer;
 import java.util.function.Supplier;
 import net.minecraft.commands.CommandSourceStack;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.Identifier;
@@ -61,6 +62,15 @@ public interface Platform {
   <T extends Item> void registerItem(Identifier id, Supplier<T> item);
 
   <T extends Block> void registerBlock(Identifier id, Supplier<T> block);
+
+  default <T extends Entity> EntityType<T> buildEntityType(
+      Identifier id, EntityType.Builder<T> builder) {
+//? if >=1.21.11 {
+    return builder.build(ResourceKey.create(Registries.ENTITY_TYPE, id));
+//?} else {
+/*    return builder.build(id.toString());
+*///?}
+  }
 
   <T extends Entity> void registerEntityType(Identifier id, Supplier<EntityType<T>> type);
 
