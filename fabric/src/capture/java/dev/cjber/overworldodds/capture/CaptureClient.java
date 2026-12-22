@@ -98,7 +98,7 @@ public final class CaptureClient implements ClientModInitializer {
         }
       }
       case 1 -> {
-        if (current.shot() != null && !current.ready().test(client)) {
+        if (current.shot() != null && !(current.ready().test(client) && ViewReady.test(client))) {
           rendered = false;
           return;
         }
