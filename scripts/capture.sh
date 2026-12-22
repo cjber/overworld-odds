@@ -50,7 +50,7 @@ for feature in "$@"; do
   pid=
   if grep -q 'Capture failed' "run/capture-${feature}.log" \
     || ! grep -q "Overworld Odds screenshots captured for ${feature}" "run/capture-${feature}.log"; then
-    tail -n 100 "run/capture-${feature}.log" >&2
+    tail -n 2000 "run/capture-${feature}.log" >&2
     echo "Capture run for ${feature} did not finish" >&2
     exit 1
   fi
