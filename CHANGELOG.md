@@ -18,6 +18,7 @@ All notable changes to this project are documented here, in [Keep a Changelog](h
 
 ### Fixed
 
+- New holdfast courtyards keep their floor intact on slopes.
 - The Kitsune Fan travels the full eight blocks when the path is clear.
 
 - Mythic Villages merchants resume interrupted apprentice maps when you reopen the shop and tell you when the map is ready.
