@@ -1,17 +1,17 @@
 {
   "schema": "mod-visual-proof/1",
   "standard": "mod-look/1",
-  "input_digest": "50d735bebc76eed0e582b4d62e10388890c45cf570f9ca952c5fe3d7277e71e4",
+  "input_digest": "13cfa2be5ffb12061bb588ab7b636553b39249e56650376c6bef81d75b923ece",
   "digest_scheme": 3,
-  "source_commit": "7d55bbebb1d10064a497e24cc3e2e7579a7982d0",
+  "source_commit": "5965ef3dccd96d0c97ebb5e5a8423cec8e5d2212",
   "capture": {
     "script": "scripts/capture.sh",
-    "where": "https://github.com/cjber/overworld-odds/actions/runs/50907048540",
-    "finished_at": "2026-12-21T22:07:15Z"
+    "where": "local",
+    "finished_at": "2026-12-22T00:59:40Z"
   },
   "review": {
-    "reviewer": "model:gpt-6",
-    "reviewed_at": "2026-12-21T22:09:06Z",
+    "reviewer": "model:deepseek-v4.1-flash",
+    "reviewed_at": "2026-12-22T00:59:56Z",
     "coverage": {
       "verdict": "pass",
       "note": "Five ghost behaviours, a fort and cache, four cultures with guardian and relic, compass and ore, paired retrogen views and golem raid, drop and cure are visible. The close Egyptian view highlights glowing figures and the wider view establishes the town."
@@ -21,7 +21,7 @@
     {
       "path": "docs/screenshots/ghosts-friend-warns.png",
       "kind": "capture",
-      "sha256": "18923c6385aee6cf74edaa4826a8065a1a41811dd57d5bd03772d7bd542c5a8a",
+      "sha256": "0e21e84228e8165c11e7393f163c3725f6fcc36cd63118513b4e37a1976e872c",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -37,7 +37,7 @@
     {
       "path": "docs/screenshots/ghosts-grumpy-lights.png",
       "kind": "capture",
-      "sha256": "3e44b86d0c2fd3249b100dc50492b9a54d55a41b6910a93cb79e5702ccc89b80",
+      "sha256": "94b477e48dd2b326455dbe68c80944313c84028de461e44a02d4a117f42c9942",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -53,7 +53,7 @@
     {
       "path": "docs/screenshots/ghosts-phases-blocks.png",
       "kind": "capture",
-      "sha256": "87ea366cbddf089650821f052bc9404a97c537d5062aad714aedbe60812cc9b3",
+      "sha256": "babaef230b21bf5835fc034b9d22a07320aea0af93c9a331b884382762f00fc7",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -69,7 +69,7 @@
     {
       "path": "docs/screenshots/ghosts-playful-door.png",
       "kind": "capture",
-      "sha256": "249f8f2226aa90f320f18fddcaa09a06ac6e9d944c186da3046b654e9a9d4e22",
+      "sha256": "876d1837f76fd04eff4d07688487e4c813b694feb3cc9a4ab15c90c2a4013ab8",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -85,7 +85,7 @@
     {
       "path": "docs/screenshots/ghosts-shy-hides.png",
       "kind": "capture",
-      "sha256": "d742de981a9c19a0711e20825839ccc9e91e5764c0a9a9d492247c71f142f16c",
+      "sha256": "daa55d145b1a0eff1a4e74a807572e0a414e2d9090b0a03d608c1997e907bf45",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -101,7 +101,7 @@
     {
       "path": "docs/screenshots/holdfasts-cache-chest.png",
       "kind": "capture",
-      "sha256": "30e9ab68b6828502d5a20e568a6baf1b70a8d4eb7eefbe6c136318c08c18b6d2",
+      "sha256": "56a9af83bb372f43a3379e83188894a080d511e326c6b6a7dcfe380a4981f0a6",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -117,7 +117,7 @@
     {
       "path": "docs/screenshots/holdfasts-plains-fort.png",
       "kind": "capture",
-      "sha256": "9e634464501c28455056c1637d4a2f3aeb76f2d37dd26477de7f0fb357d775ff",
+      "sha256": "e0c5a0a92e675cf02723ec4501f94ec2ccba9f3dbb99e61b07ca88cb2e9c70eb",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -133,7 +133,7 @@
     {
       "path": "docs/screenshots/mythic-villages-egyptian-ankh.png",
       "kind": "capture",
-      "sha256": "04d597fe1c4fa43f75dfb14259ae4c2c76974d495c49b235fbbe67bb16160ead",
+      "sha256": "6f4bef49733434e743fba7ad206c4106a28e4bb3587fda148f9bda7e70e4158c",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -149,7 +149,7 @@
     {
       "path": "docs/screenshots/mythic-villages-egyptian-village.png",
       "kind": "capture",
-      "sha256": "be1b1acc02b02d4ca0b3212859df9cdde36d486c206cd57da259b6cb081a4e8f",
+      "sha256": "74cd40ecaaf3ccbdd9cf08c2114ceae9f97b42aa878f7bd0492eadb1c66b22fa",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -165,7 +165,7 @@
     {
       "path": "docs/screenshots/mythic-villages-hellenic-guardian.png",
       "kind": "capture",
-      "sha256": "7f2e195d52e6f9d0b9b186d1da09410a22793f06dfb8b19fc6a4378295e8af54",
+      "sha256": "27ba4f6d9f85d70166e23454f023b1a67374cadc892cc06536799395e02371c0",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -181,7 +181,7 @@
     {
       "path": "docs/screenshots/mythic-villages-hellenic-village.png",
       "kind": "capture",
-      "sha256": "833f7540c441e5ecd1ded8c70c2dc5e340e1c14dfe78e3da7ad2f57fc44aaecb",
+      "sha256": "fd2fc187db54d046c9633c86ef688cec84ad57291cdb9d8bd3a69365fb88269c",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -197,7 +197,7 @@
     {
       "path": "docs/screenshots/mythic-villages-japanese-village.png",
       "kind": "capture",
-      "sha256": "22361908555dd9d98f79c22bad9ecc0463bf712beb6bad58d2624a58989beb07",
+      "sha256": "ea545ac74e8fd55b68c7d0511e8593ccc6a8b54ffcf69ca8312e31046d601b3c",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -213,7 +213,7 @@
     {
       "path": "docs/screenshots/mythic-villages-norse-village.png",
       "kind": "capture",
-      "sha256": "10f2e9c2b010b31c40d4763b63ef79e17e485d8eb1dba38317e8ad7329cbdbf4",
+      "sha256": "fd795a6179ad7d1ce8b6934018c55bf38971028ebebab1dcdcba020590d8ca9f",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -229,7 +229,7 @@
     {
       "path": "docs/screenshots/regional-resources-compass-reading.png",
       "kind": "capture",
-      "sha256": "597f26ba6c596e31019add09e1393bf25110e6897bea0ed4e960c83892a2aad9",
+      "sha256": "26e7557d165d24511b017f1ef91556514028a55600a3968e5072464a39cbdc69",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -245,7 +245,7 @@
     {
       "path": "docs/screenshots/regional-resources-iron-cluster.png",
       "kind": "capture",
-      "sha256": "713842e1fe889b7dfbd4a114ba668b004adaee2b294ad13bc948fa4b12d35890",
+      "sha256": "b492bc3118d56d64f569d5e2384b1cf61cb7f55b98ccc0ccdac2785946ecf331",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -261,7 +261,7 @@
     {
       "path": "docs/screenshots/retrogen-preview.png",
       "kind": "capture",
-      "sha256": "7f1845214f3643022faad51749a24e86d3f55181ac170df88d748892d1b0d2ed",
+      "sha256": "26b46a023453b329522dedf1946e56370baa45be224da8e46ddcf3eeb9e2d116",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -277,7 +277,7 @@
     {
       "path": "docs/screenshots/retrogen-village.png",
       "kind": "capture",
-      "sha256": "4a8a3d384741157eb469a8a663b4bb2130797b2c7370c2dae4c7f354c275862b",
+      "sha256": "ca29bbd89c4b960591e30b3b41673a960fd58a8c902eb4f698851932a4d0322c",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -293,7 +293,7 @@
     {
       "path": "docs/screenshots/zombie-golems-curing.png",
       "kind": "capture",
-      "sha256": "c7ac6c6668f932ae3709e765248d91374160d85dc6224fc55ce78c59e5d75bb2",
+      "sha256": "fb377ca5bfb94a58e148d74ab250316ef8d98ea63c77ec1280644db708f7e2b7",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -309,7 +309,7 @@
     {
       "path": "docs/screenshots/zombie-golems-infected-core-tooltip.png",
       "kind": "capture",
-      "sha256": "85a0071f49d85055750a21e137688ae5a2cd08eb54956c648dbc68a6ea04382f",
+      "sha256": "8dc22db418196c361bad3bb3ddc25abfbd13c0fd2d0bc661889f7ad44f508ba5",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -325,7 +325,7 @@
     {
       "path": "docs/screenshots/zombie-golems-raid.png",
       "kind": "capture",
-      "sha256": "3092c998d06ed02b695c3be44734def62ab67b70c3db12d7d63078d0cecbc646",
+      "sha256": "bc3a4da24a2a9968a5cd80077e8326f2daa79daecb67ba8b16e7700b0d7b26cc",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
