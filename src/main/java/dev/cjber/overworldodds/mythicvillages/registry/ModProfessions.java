@@ -120,9 +120,7 @@ public final class ModProfessions {
             listings -> {
               listings.add(singleOffer(trophy, 1, new ItemStack(Items.EMERALD, 6), 8, 5, 0.05f));
               // A merchant knows the road to the next culture's village.
-              listings.add(
-                  new CultureMapTrade(
-                      CultureMapTrade.neighbour(culture), OverworldOdds.id(culture.id())));
+              listings.add(CultureMapTrade.forMerchant(culture));
             });
     Platform.get()
         .registerVillagerOffers(

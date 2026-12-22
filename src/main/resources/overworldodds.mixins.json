@@ -5,6 +5,7 @@
   "compatibilityLevel": "JAVA_17",
   "mixins": [
     "mythicvillages.IronGolemMixin",
+    "mythicvillages.VillagerMixin",
     "zombiegolems.NaturalSpawnerMixin"
   ],
   "injectors": {

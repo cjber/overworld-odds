@@ -1,8 +1,13 @@
 package dev.cjber.overworldodds.mythicvillages.trade;
 
+import dev.cjber.overworldodds.OverworldOdds;
 import dev.cjber.overworldodds.compat.Compat;
 import dev.cjber.overworldodds.mythicvillages.MythicVillagesFeature;
 import dev.cjber.overworldodds.mythicvillages.culture.Culture;
+import dev.cjber.overworldodds.mythicvillages.registry.ModProfessions;
+import java.util.Collections;
+import java.util.Map;
+import java.util.WeakHashMap;
 import net.minecraft.core.BlockPos;
 //? if >=1.21 {
 import net.minecraft.core.component.DataComponents;
@@ -93,25 +98,75 @@ public final class CultureMapTrade implements VillagerTrades.ItemListing {
   }
 *///?}
 
-  private void requestOffer(ServerLevel level, Entity trader) {
-    if (!MythicVillagesFeature.INSTANCE.enabled()
-        || !MythicVillagesFeature.settings().cultureEnabled(destination)) {
+  // Only culture merchants have a guaranteed map. Cartographers roll their listings at random.
+  // An unloaded merchant loses the search, but keeps any offer that already reached the shop.
+  private enum Status { CHARTING, UNAVAILABLE }
+
+  private static final Map<Villager, Status> STATUS =
+      Collections.synchronizedMap(new WeakHashMap<>());
+
+  public static CultureMapTrade forMerchant(Culture culture) {
+    return new CultureMapTrade(neighbour(culture), OverworldOdds.id(culture.id()));
+  }
+
+  public static void onTradeOpened(Villager villager) {
+    if (!(villager.level() instanceof ServerLevel level)
+        || !MythicVillagesFeature.INSTANCE.enabled()
+        || Compat.villagerLevel(villager.getVillagerData()) < 2) return;
+    var profession = Compat.villagerProfession(villager.getVillagerData());
+    for (Culture culture : Culture.values()) {
+      if (profession != ModProfessions.profession(culture)) continue;
+      CultureMapTrade trade = forMerchant(culture);
+      if (villager.getOffers().stream().anyMatch(trade::isCultureMapOffer)) return;
+      if (!MythicVillagesFeature.settings().cultureEnabled(trade.destination)) return;
+      if (STATUS.get(villager) == Status.UNAVAILABLE) {
+        tell(villager, "unavailable");
+        return;
+      }
+      trade.requestOffer(level, villager);
+      if (STATUS.get(villager) == Status.CHARTING) tell(villager, "charting");
       return;
     }
+  }
+
+  private static void tell(Villager villager, String key) {
+    if (villager.getTradingPlayer() instanceof ServerPlayer player) {
+      player.sendSystemMessage(Component.translatable("message.overworldodds.mythic_villages." + key));
+    }
+  }
+
+  private void requestOffer(ServerLevel level, Entity trader) {
+    if (!(trader instanceof Villager villager)
+        || !MythicVillagesFeature.INSTANCE.enabled()
+        || !MythicVillagesFeature.settings().cultureEnabled(destination)) return;
+    boolean merchant = expectedProfession != null
+        && !expectedProfession.equals(Compat.cartographerProfessionId());
+    if (merchant && STATUS.putIfAbsent(villager, Status.CHARTING) != null) return;
     CultureMapSearch.find(
         level,
         trader.blockPosition(),
         destination,
-        target -> publishOffer(level, trader, target));
+        target -> {
+          if (target == null) {
+            if (merchant) {
+              STATUS.put(villager, Status.UNAVAILABLE);
+              tell(villager, "unavailable");
+            }
+            return false;
+          }
+          if (merchant) STATUS.remove(villager);
+          if (!publishOffer(level, villager, target)) return false;
+          if (merchant) tell(villager, "ready");
+          return true;
+        });
   }
 
-  private boolean publishOffer(ServerLevel level, Entity trader, BlockPos target) {
+  private boolean publishOffer(ServerLevel level, Villager villager, BlockPos target) {
     if (!MythicVillagesFeature.INSTANCE.enabled()
         || !MythicVillagesFeature.settings().cultureEnabled(destination)) {
       return false;
     }
-    if (!(trader instanceof Villager villager)
-        || !villager.isAlive()
+    if (!villager.isAlive()
         || villager.isRemoved()
         || villager.level() != level) {
       return false;

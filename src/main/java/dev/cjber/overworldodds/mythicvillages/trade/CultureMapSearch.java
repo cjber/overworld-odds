@@ -17,6 +17,7 @@ import java.util.concurrent.Executors;
 import java.util.concurrent.TimeUnit;
 import java.util.function.Predicate;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.QuartPos;
 import net.minecraft.core.RegistryAccess;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.nbt.CompoundTag;
@@ -35,6 +36,7 @@ import net.minecraft.world.level.biome.BiomeSource;
 import net.minecraft.world.level.chunk.ChunkGenerator;
 import net.minecraft.world.level.chunk.ChunkGeneratorStructureState;
 import net.minecraft.world.level.dimension.DimensionType;
+import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.level.levelgen.LegacyRandomSource;
 import net.minecraft.world.level.levelgen.RandomState;
 import net.minecraft.world.level.levelgen.WorldgenRandom;
@@ -79,12 +81,13 @@ final class CultureMapSearch {
   private CultureMapSearch() {}
 
   /**
-   * Calls {@code deliver} on the server thread with a map target. Returning false aborts the search
-   * without consuming the target, for a merchant that is gone or already has the map.
+   * Calls {@code deliver} on the server thread with a map target or null if none was found.
+   * Returning false leaves the destination available to another merchant.
    */
   static void find(
       ServerLevel level, BlockPos origin, Culture destination, Predicate<BlockPos> deliver) {
     if (!level.getServer().getWorldData().worldGenOptions().generateStructures()) {
+      deliver.test(null);
       return;
     }
     RegistryAccess registries = level.registryAccess();
@@ -106,14 +109,17 @@ final class CultureMapSearch {
     if (!(structure instanceof VillageStructure village)
         || set == null
         || !(set.placement() instanceof RandomSpreadStructurePlacement spread)) {
+      deliver.test(null);
       return;
     }
     if (!MythicVillagesFeature.settings().cultureEnabled(destination)) {
+      deliver.test(null);
       return;
     }
     ChunkGenerator generator = level.getChunkSource().getGenerator();
     BiomeSource biomeSource = generator.getBiomeSource();
     if (structure.biomes().stream().noneMatch(biomeSource.possibleBiomes()::contains)) {
+      deliver.test(null);
       return;
     }
     int minY = level.getMinY();
@@ -168,13 +174,12 @@ final class CultureMapSearch {
             (candidate, error) -> {
               if (error != null) {
                 OverworldOdds.LOGGER.warn("Village map search failed", error);
-                return;
               }
               state.server.execute(
                   () -> {
                     if (state.server.getLevel(state.dimension) != state.level) return;
-                    if (candidate == null) return;
-                    probe(state, candidate, deliver);
+                    if (candidate == null) deliver.test(null);
+                    else probe(state, candidate, deliver);
                   });
             });
   }
@@ -444,7 +449,7 @@ final class CultureMapSearch {
 
     ChunkPos nextValidChunk() {
       ChunkPos candidate;
-      while ((candidate = nextCandidate()) != null) {
+      while (!server.isStopped() && (candidate = nextCandidate()) != null) {
         int chunkX = Compat.chunkX(candidate);
         int chunkZ = Compat.chunkZ(candidate);
         String key = keyPrefix + "|" + chunkX + "," + chunkZ;
@@ -455,7 +460,30 @@ final class CultureMapSearch {
       return null;
     }
 
+    /**
+     * Mirrors the mandatory chunk-centre biome check in {@code VillageStructure.findSite}.
+     * findSite samples this height and returns empty when the predicate fails, before sampling the
+     * surroundings or placing pieces, so a false result proves the destination cannot start here.
+     * A true result is only necessary: the weighted roll below still has to select the destination.
+     */
+    private boolean destinationCanStart(ChunkPos chunk) {
+      int x = chunk.getMiddleBlockX();
+      int z = chunk.getMiddleBlockZ();
+      int y =
+          generator.getFirstFreeHeight(
+              x, z, Heightmap.Types.WORLD_SURFACE_WG, heightAccessor, randomState);
+      return village
+          .biomes()
+          .contains(
+              biomeSource.getNoiseBiome(
+                  QuartPos.fromBlock(x),
+                  QuartPos.fromBlock(y),
+                  QuartPos.fromBlock(z),
+                  randomState.sampler()));
+    }
+
     private boolean hasTargetVillage(ChunkPos chunk) {
+      if (!destinationCanStart(chunk)) return false;
       List<StructureSet.StructureSelectionEntry> remaining =
           new ArrayList<>(villageSet.structures());
       WorldgenRandom choiceRandom = new WorldgenRandom(new LegacyRandomSource(0));

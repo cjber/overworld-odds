@@ -568,13 +568,8 @@ public final class MythicVillagesGameTest {
     return chunks;
   }
 
-  public static int apprenticeMapTimeoutTicks() {
-//? if >=1.21.11 {
-    return 1500000;
-//?} else {
-/*    return 60000;
-*///?}
-  }
+  // GameTest servers can run unthrottled while the map worker runs in real time.
+  public static final int MAP_TIMEOUT_TICKS = 1500000;
 
   public static void apprenticeMapSearchDoesNotBlockTheServer(GameTestHelper helper) {
 //? if <26.4.1 {
@@ -596,7 +591,20 @@ public final class MythicVillagesGameTest {
           assertTrue(firstTarget != null, "the first map has no saved target");
           Villager second = Compat.create(EntityType.VILLAGER, hills);
           assertTrue(second != null, "could not create the second test trader");
-          mapOfferWithStructures(hills, second, Culture.HELLENIC);
+          var data = TestCompat.withProfession(
+              second.getVillagerData(), ModProfessions.profession(Culture.JAPANESE));
+          // Keep the novice offers, as if the apprentice saved before the map arrived.
+          second.setVillagerData(TestCompat.withLevel(data, 1));
+          second.getOffers();
+          second.setVillagerData(TestCompat.withLevel(data, 2));
+          boolean previous = TestCompat.forceStructures;
+          TestCompat.forceStructures = true;
+          try {
+            CultureMapTrade.onTradeOpened(second);
+            CultureMapTrade.onTradeOpened(second);
+          } finally {
+            TestCompat.forceStructures = previous;
+          }
           waitForMap(
               helper,
               second,
