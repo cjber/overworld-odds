@@ -5,6 +5,8 @@ import dev.cjber.overworldodds.compat.Compat;
 import dev.cjber.overworldodds.mythicvillages.MythicVillagesFeature;
 import dev.cjber.overworldodds.mythicvillages.culture.Culture;
 import dev.cjber.overworldodds.mythicvillages.worldgen.VillageStructure;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
@@ -32,6 +34,7 @@ import net.minecraft.world.level.LevelHeightAccessor;
 import net.minecraft.world.level.biome.BiomeSource;
 import net.minecraft.world.level.chunk.ChunkGenerator;
 import net.minecraft.world.level.chunk.ChunkGeneratorStructureState;
+import net.minecraft.world.level.dimension.DimensionType;
 import net.minecraft.world.level.levelgen.LegacyRandomSource;
 import net.minecraft.world.level.levelgen.RandomState;
 import net.minecraft.world.level.levelgen.WorldgenRandom;
@@ -40,6 +43,7 @@ import net.minecraft.world.level.levelgen.structure.StructureSet;
 import net.minecraft.world.level.levelgen.structure.StructureStart;
 import net.minecraft.world.level.levelgen.structure.placement.RandomSpreadStructurePlacement;
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemplateManager;
+import net.minecraft.world.level.storage.LevelResource;
 //? if >=1.21.11 {
 import com.mojang.serialization.Codec;
 //?} else if >=1.21 {
@@ -126,6 +130,11 @@ final class CultureMapSearch {
             return minY;
           }
         };
+    MappedVillages mapped = MappedVillages.get(level);
+    Path regionFolder =
+        DimensionType.getStorageFolder(
+                level.dimension(), level.getServer().getWorldPath(LevelResource.ROOT))
+            .resolve("region");
     SearchState state =
         new SearchState(
             level,
@@ -146,7 +155,9 @@ final class CultureMapSearch {
             level.getSeed(),
             heightAccessor,
             level.getChunkSource(),
-            MappedVillages.get(level),
+            mapped,
+            mapped.snapshot(),
+            regionFolder,
             destination.id());
     step(state, deliver);
   }
@@ -176,6 +187,12 @@ final class CultureMapSearch {
       step(state, deliver);
       return;
     }
+    Path regionFile =
+        state.regionFolder.resolve("r." + (chunkX >> 5) + "." + (chunkZ >> 5) + ".mca");
+    if (!Files.isRegularFile(regionFile)) {
+      accept(state, candidate, key, deliver);
+      return;
+    }
     CollectFields fields =
         new CollectFields(
             new FieldSelector(IntTag.TYPE, "DataVersion"),
@@ -193,7 +210,7 @@ final class CultureMapSearch {
               state.server.execute(
                   () -> {
                     if (state.server.getLevel(state.dimension) != state.level) return;
-                    if (!available || state.mapped.contains(key)) {
+                    if (!available) {
                       if (error != null) {
                         OverworldOdds.LOGGER.warn(
                             "Could not check the village map target at {}", candidate, error);
@@ -201,11 +218,20 @@ final class CultureMapSearch {
                       step(state, deliver);
                       return;
                     }
-                    BlockPos target = state.spread.getLocatePos(candidate);
-                    if (!deliver.test(target)) return;
-                    state.mapped.record(key);
+                    accept(state, candidate, key, deliver);
                   });
             });
+  }
+
+  private static void accept(
+      SearchState state, ChunkPos candidate, String key, Predicate<BlockPos> deliver) {
+    if (state.mapped.contains(key)) {
+      step(state, deliver);
+      return;
+    }
+    BlockPos target = state.spread.getLocatePos(candidate);
+    if (!deliver.test(target)) return;
+    state.mapped.record(key);
   }
 
   /** True when the stored chunk has no target start yet, or has one still open to a map. */
@@ -308,6 +334,10 @@ final class CultureMapSearch {
       return targets.contains(key);
     }
 
+    Set<String> snapshot() {
+      return new HashSet<>(targets);
+    }
+
     void record(String key) {
       if (targets.add(key)) setDirty();
     }
@@ -358,6 +388,8 @@ final class CultureMapSearch {
     final LevelHeightAccessor heightAccessor;
     final ServerChunkCache chunkSource;
     final MappedVillages mapped;
+    final Set<String> mappedSnapshot;
+    final Path regionFolder;
     final String keyPrefix;
     int ring;
     int i;
@@ -383,6 +415,8 @@ final class CultureMapSearch {
         LevelHeightAccessor heightAccessor,
         ServerChunkCache chunkSource,
         MappedVillages mapped,
+        Set<String> mappedSnapshot,
+        Path regionFolder,
         String keyPrefix) {
       this.level = level;
       this.server = server;
@@ -403,16 +437,19 @@ final class CultureMapSearch {
       this.heightAccessor = heightAccessor;
       this.chunkSource = chunkSource;
       this.mapped = mapped;
+      this.mappedSnapshot = mappedSnapshot;
+      this.regionFolder = regionFolder;
       this.keyPrefix = keyPrefix;
     }
 
     ChunkPos nextValidChunk() {
       ChunkPos candidate;
       while ((candidate = nextCandidate()) != null) {
-        if (!spread.isStructureChunk(
-            generatorState, Compat.chunkX(candidate), Compat.chunkZ(candidate))) {
-          continue;
-        }
+        int chunkX = Compat.chunkX(candidate);
+        int chunkZ = Compat.chunkZ(candidate);
+        String key = keyPrefix + "|" + chunkX + "," + chunkZ;
+        if (mappedSnapshot.contains(key)) continue;
+        if (!spread.isStructureChunk(generatorState, chunkX, chunkZ)) continue;
         if (hasTargetVillage(candidate)) return candidate;
       }
       return null;

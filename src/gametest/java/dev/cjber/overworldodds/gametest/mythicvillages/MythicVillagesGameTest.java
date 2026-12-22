@@ -570,7 +570,7 @@ public final class MythicVillagesGameTest {
 
   public static int apprenticeMapTimeoutTicks() {
 //? if >=1.21.11 {
-    return 3000000;
+    return 1500000;
 //?} else {
 /*    return 1200;
 *///?}
