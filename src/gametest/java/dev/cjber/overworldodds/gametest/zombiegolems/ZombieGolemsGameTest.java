@@ -338,6 +338,17 @@ public final class ZombieGolemsGameTest {
         || Items.APPLE.getDefaultInstance().is(ModTags.GOLEM_CURES)) {
       throw new AssertionError("golem_cures should hold golden apples and iron blocks only");
     }
+    buildFloor(helper);
+    ZombieGolemEntity golem = helper.spawn(ModEntities.ZOMBIE_GOLEM, 2, 1, 2);
+    Zombie zombie = helper.spawn(EntityType.ZOMBIE, 4, 1, 4);
+    IronGolem ironGolem = helper.spawn(EntityType.IRON_GOLEM, 6, 1, 6);
+    if (zombie.canAttack(golem)) {
+      throw new AssertionError("golem_infectors should leave a zombie golem alone");
+    }
+    if (!zombie.canAttack(ironGolem) || !ironGolem.canAttack(golem)) {
+      throw new AssertionError("zombies and iron golems should keep their other targets");
+    }
+    clearTestEntities(helper);
     helper.succeed();
   }
 
