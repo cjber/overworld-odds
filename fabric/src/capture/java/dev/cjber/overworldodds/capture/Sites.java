@@ -260,7 +260,7 @@ public final class Sites {
     int seen = 0;
     int points = 0;
     for (double fx : new double[] {0.1, 0.5, 0.9}) {
-      for (double fy : new double[] {0.3, 0.8}) {
+      for (double fy : new double[] {0.1, 0.3, 0.8}) {
         for (double fz : new double[] {0.1, 0.5, 0.9}) {
           Vec3 point =
               new Vec3(
