@@ -543,14 +543,4 @@ final class CultureMapSearch {
     }
   }
 }
-//?} else {
-/*final class CultureMapSearch {
-  private CultureMapSearch() {}
-
-  static boolean find(
-      net.minecraft.server.level.ServerLevel level,
-      net.minecraft.core.BlockPos origin,
-      dev.cjber.overworldodds.mythicvillages.culture.Culture destination,
-      java.util.function.Predicate<net.minecraft.core.BlockPos> deliver) {}
-}
-*///?}
+//?}
