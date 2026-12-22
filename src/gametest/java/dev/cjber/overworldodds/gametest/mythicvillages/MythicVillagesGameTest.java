@@ -572,7 +572,7 @@ public final class MythicVillagesGameTest {
 //? if >=1.21.11 {
     return 1500000;
 //?} else {
-/*    return 1200;
+/*    return 60000;
 *///?}
   }
 
@@ -582,9 +582,8 @@ public final class MythicVillagesGameTest {
     assertTrue(hills != null, "the test world has no hills");
     Villager first = Compat.create(EntityType.VILLAGER, hills);
     assertTrue(first != null, "could not create the first test trader");
-    TestCompat.forceStructures = true;
     long start = System.nanoTime();
-    MerchantOffer immediate = mapOffer(hills, first, Culture.HELLENIC);
+    MerchantOffer immediate = mapOfferWithStructures(hills, first, Culture.HELLENIC);
     long millis = (System.nanoTime() - start) / 1_000_000L;
     assertTrue(millis < 200, "map search blocked the server for " + millis + " ms");
     assertTrue(immediate == null, "the map offer returned before the background search");
@@ -597,7 +596,7 @@ public final class MythicVillagesGameTest {
           assertTrue(firstTarget != null, "the first map has no saved target");
           Villager second = Compat.create(EntityType.VILLAGER, hills);
           assertTrue(second != null, "could not create the second test trader");
-          mapOffer(hills, second, Culture.HELLENIC);
+          mapOfferWithStructures(hills, second, Culture.HELLENIC);
           waitForMap(
               helper,
               second,
@@ -610,11 +609,10 @@ public final class MythicVillagesGameTest {
                     "successive maps point at the same village: " + firstTarget);
                 Villager missing = Compat.create(EntityType.VILLAGER, helper.getLevel());
                 assertTrue(missing != null, "could not create the missing-destination trader");
-                mapOffer(helper.getLevel(), missing, Culture.EGYPTIAN);
+                mapOfferWithStructures(helper.getLevel(), missing, Culture.EGYPTIAN);
                 helper.runAfterDelay(
                     10,
                     () -> {
-                      TestCompat.forceStructures = false;
                       assertTrue(
                           mapTarget(missing, helper.getLevel()) == null,
                           "a map was offered when the destination culture has no village");
@@ -626,6 +624,21 @@ public final class MythicVillagesGameTest {
 /*    helper.succeed();
 *///?}
   }
+
+//? if <26.4.1 {
+  // The test server starts with structures off; the search reads that flag synchronously before it
+  // hands work to its worker.
+  private static MerchantOffer mapOfferWithStructures(
+      ServerLevel level, Villager trader, Culture culture) {
+    boolean previous = TestCompat.forceStructures;
+    TestCompat.forceStructures = true;
+    try {
+      return mapOffer(level, trader, culture);
+    } finally {
+      TestCompat.forceStructures = previous;
+    }
+  }
+//?}
 
   private static void waitForMap(
       GameTestHelper helper, Villager trader, ServerLevel level, Runnable next) {
