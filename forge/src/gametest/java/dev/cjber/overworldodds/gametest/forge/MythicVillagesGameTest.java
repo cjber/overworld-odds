@@ -16,6 +16,15 @@ public final class MythicVillagesGameTest {
   @net.minecraft.gametest.framework.GameTest(
       template = "empty",
       timeoutTicks = 100,
+      batch = "mythic_villages_content")
+  public void mythicRecipesUnlockInLimitedCrafting(GameTestHelper helper) {
+    dev.cjber.overworldodds.gametest.mythicvillages.MythicVillagesGameTest
+        .mythicRecipesUnlockInLimitedCrafting(helper);
+  }
+
+  @net.minecraft.gametest.framework.GameTest(
+      template = "empty",
+      timeoutTicks = 100,
       batch = "mythic_villages_traits")
   public void guardianTraitsMatchTheReadme(GameTestHelper helper) {
     dev.cjber.overworldodds.gametest.mythicvillages.MythicVillagesGameTest
@@ -107,6 +116,15 @@ public final class MythicVillagesGameTest {
   public void switchedOffNoVillagesAndNoMapTrades(GameTestHelper helper) {
     dev.cjber.overworldodds.gametest.mythicvillages.MythicVillagesGameTest
         .switchedOffNoVillagesAndNoMapTrades(helper);
+  }
+
+  @net.minecraft.gametest.framework.GameTest(
+      template = "empty",
+      timeoutTicks = 60000,
+      batch = "mythic_villages_maps")
+  public void apprenticeMapSearchDoesNotBlockTheServer(GameTestHelper helper) {
+    dev.cjber.overworldodds.gametest.mythicvillages.MythicVillagesGameTest
+        .apprenticeMapSearchDoesNotBlockTheServer(helper);
   }
 
   @net.minecraft.gametest.framework.GameTest(

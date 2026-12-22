@@ -1,0 +1,56 @@
+{
+  "fabric:load_conditions": [
+    {
+      "condition": "overworldodds:feature_enabled",
+      "feature": "mythic_villages"
+    }
+  ],
+  "neoforge:conditions": [
+    {
+      "type": "overworldodds:feature_enabled",
+      "feature": "mythic_villages"
+    }
+  ],
+  "forge:conditions": [
+    {
+      "type": "overworldodds:feature_enabled",
+      "feature": "mythic_villages"
+    }
+  ],
+  "conditions": [
+    {
+      "type": "overworldodds:feature_enabled",
+      "feature": "mythic_villages"
+    }
+  ],
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has_ingredient": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "overworldodds:drachma"
+          }
+        ]
+      }
+    },
+    "has_the_recipe": {
+      "trigger": "minecraft:recipe_unlocked",
+      "conditions": {
+        "recipe": "overworldodds:mythic_villages/hellenic_stall"
+      }
+    }
+  },
+  "requirements": [
+    [
+      "has_the_recipe",
+      "has_ingredient"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "overworldodds:mythic_villages/hellenic_stall"
+    ]
+  }
+}

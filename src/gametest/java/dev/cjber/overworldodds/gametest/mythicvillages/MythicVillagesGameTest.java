@@ -1,6 +1,7 @@
 package dev.cjber.overworldodds.gametest.mythicvillages;
 
 import dev.cjber.overworldodds.compat.Compat;
+import dev.cjber.overworldodds.compat.Ids;
 import dev.cjber.overworldodds.OverworldOdds;
 import dev.cjber.overworldodds.gametest.FeatureSwitch;
 import dev.cjber.overworldodds.gametest.TestCompat;
@@ -199,6 +200,65 @@ public final class MythicVillagesGameTest {
         TestCompat.advancementLoaded(level.getServer(), MythicVillagesFeature.data("trophies")),
         "trophy advancement is not loaded");
     helper.succeed();
+  }
+
+  public static void mythicRecipesUnlockInLimitedCrafting(GameTestHelper helper) {
+    ServerLevel level = helper.getLevel();
+    ServerPlayer player = TestCompat.mockServerPlayer(helper);
+    TestCompat.setLimitedCrafting(level, true);
+    try {
+      Identifier axe = MythicVillagesFeature.data("bearded_axe");
+      Identifier spear = MythicVillagesFeature.data("hoplite_spear");
+      Identifier katana = MythicVillagesFeature.data("katana");
+      Identifier khopesh = MythicVillagesFeature.data("khopesh");
+      helper.assertTrue(!TestCompat.recipeUnlocked(player, axe), "a recipe starts unlocked");
+      giveAndNotify(helper, player, Ids.parse("minecraft:iron_ingot"));
+      helper.assertTrue(
+          TestCompat.recipeUnlocked(player, axe), "iron did not unlock the bearded axe");
+      helper.assertTrue(
+          TestCompat.recipeUnlocked(player, spear), "iron did not unlock the hoplite spear");
+      helper.assertTrue(
+          TestCompat.recipeUnlocked(player, katana), "iron did not unlock the katana");
+      helper.assertTrue(
+          !TestCompat.recipeUnlocked(player, khopesh), "iron unlocked the khopesh");
+      giveAndNotify(helper, player, Ids.parse("minecraft:gold_ingot"));
+      helper.assertTrue(
+          TestCompat.recipeUnlocked(player, khopesh), "gold did not unlock the khopesh");
+      for (Culture culture : Culture.values()) {
+        Identifier stall = MythicVillagesFeature.data(culture.stallId());
+        Identifier relic = MythicVillagesFeature.data(culture.relicItem());
+        helper.assertTrue(
+            !TestCompat.recipeUnlocked(player, stall),
+            culture + " stall recipe started unlocked");
+        helper.assertTrue(
+            !TestCompat.recipeUnlocked(player, relic),
+            culture + " relic recipe started unlocked");
+        giveAndNotify(helper, player, OverworldOdds.id(culture.currencyItem()));
+        helper.assertTrue(
+            TestCompat.recipeUnlocked(player, stall),
+            culture + " coin did not unlock the stall recipe");
+        helper.assertTrue(
+            !TestCompat.recipeUnlocked(player, relic),
+            culture + " coin unlocked the relic recipe");
+        giveAndNotify(helper, player, OverworldOdds.id(culture.trophyItem()));
+        helper.assertTrue(
+            TestCompat.recipeUnlocked(player, relic),
+            culture + " trophy did not unlock the relic recipe");
+      }
+    } finally {
+      TestCompat.setLimitedCrafting(level, false);
+      player.discard();
+    }
+    helper.succeed();
+  }
+
+  @SuppressWarnings("deprecation")
+  private static void giveAndNotify(
+      GameTestHelper helper, ServerPlayer player, Identifier itemId) {
+    Item item = TestCompat.get(BuiltInRegistries.ITEM, itemId);
+    ItemStack offered = new ItemStack(item);
+    helper.assertTrue(player.getInventory().add(offered), "could not give " + itemId);
+    TestCompat.triggerInventoryChanged(player, new ItemStack(item));
   }
 
   public static void guardianTraitsMatchTheReadme(GameTestHelper helper) {
@@ -506,6 +566,101 @@ public final class MythicVillagesGameTest {
       }
     }
     return chunks;
+  }
+
+  public static int apprenticeMapTimeoutTicks() {
+//? if >=1.21.11 {
+    return 1500000;
+//?} else {
+/*    return 60000;
+*///?}
+  }
+
+  public static void apprenticeMapSearchDoesNotBlockTheServer(GameTestHelper helper) {
+//? if <26.4.1 {
+    ServerLevel hills = helper.getLevel().getServer().getLevel(VillageWorldgenTests.HILLS);
+    assertTrue(hills != null, "the test world has no hills");
+    Villager first = Compat.create(EntityType.VILLAGER, hills);
+    assertTrue(first != null, "could not create the first test trader");
+    long start = System.nanoTime();
+    MerchantOffer immediate = mapOfferWithStructures(hills, first, Culture.HELLENIC);
+    long millis = (System.nanoTime() - start) / 1_000_000L;
+    assertTrue(millis < 200, "map search blocked the server for " + millis + " ms");
+    assertTrue(immediate == null, "the map offer returned before the background search");
+    waitForMap(
+        helper,
+        first,
+        hills,
+        () -> {
+          Long firstTarget = mapTarget(first, hills);
+          assertTrue(firstTarget != null, "the first map has no saved target");
+          Villager second = Compat.create(EntityType.VILLAGER, hills);
+          assertTrue(second != null, "could not create the second test trader");
+          mapOfferWithStructures(hills, second, Culture.HELLENIC);
+          waitForMap(
+              helper,
+              second,
+              hills,
+              () -> {
+                Long secondTarget = mapTarget(second, hills);
+                assertTrue(secondTarget != null, "the second map has no saved target");
+                assertTrue(
+                    !firstTarget.equals(secondTarget),
+                    "successive maps point at the same village: " + firstTarget);
+                Villager missing = Compat.create(EntityType.VILLAGER, helper.getLevel());
+                assertTrue(missing != null, "could not create the missing-destination trader");
+                mapOfferWithStructures(helper.getLevel(), missing, Culture.EGYPTIAN);
+                helper.runAfterDelay(
+                    10,
+                    () -> {
+                      assertTrue(
+                          mapTarget(missing, helper.getLevel()) == null,
+                          "a map was offered when the destination culture has no village");
+                      helper.succeed();
+                    });
+              });
+        });
+//?} else {
+/*    helper.succeed();
+*///?}
+  }
+
+//? if <26.4.1 {
+  // The test server starts with structures off; the search reads that flag synchronously before it
+  // hands work to its worker.
+  private static MerchantOffer mapOfferWithStructures(
+      ServerLevel level, Villager trader, Culture culture) {
+    boolean previous = TestCompat.forceStructures;
+    TestCompat.forceStructures = true;
+    try {
+      return mapOffer(level, trader, culture);
+    } finally {
+      TestCompat.forceStructures = previous;
+    }
+  }
+//?}
+
+  private static void waitForMap(
+      GameTestHelper helper, Villager trader, ServerLevel level, Runnable next) {
+    helper.runAfterDelay(
+        10,
+        () -> {
+          if (mapTarget(trader, level) != null) {
+            next.run();
+          } else {
+            waitForMap(helper, trader, level, next);
+          }
+        });
+  }
+
+  private static Long mapTarget(Villager trader, ServerLevel level) {
+    for (MerchantOffer offer : trader.getOffers()) {
+      if (offer.getResult().is(Items.FILLED_MAP)) {
+        long target = TestCompat.mapTarget(level, offer.getResult());
+        if (target != Long.MIN_VALUE) return target;
+      }
+    }
+    return null;
   }
 
   public static void merchantsSellMapsToTheNextCulture(GameTestHelper helper) {

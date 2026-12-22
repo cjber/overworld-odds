@@ -11,17 +11,21 @@ import net.minecraft.core.component.DataComponents;
 *///?}
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.tags.TagKey;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.Entity;
 //? if <26.4.1 {
+import net.minecraft.world.entity.npc.villager.Villager;
 import net.minecraft.world.entity.npc.villager.VillagerTrades;
 //?}
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.MapItem;
 import net.minecraft.world.item.trading.MerchantOffer;
+import net.minecraft.world.item.trading.MerchantOffers;
 import net.minecraft.world.level.levelgen.structure.Structure;
 //? if >=1.21 {
 import net.minecraft.world.level.saveddata.maps.MapDecorationTypes;
@@ -47,9 +51,15 @@ public final class CultureMapTrade implements VillagerTrades.ItemListing {
   private static final int VILLAGER_XP = 5;
 
   private final Culture destination;
+  private final Identifier expectedProfession;
 
   public CultureMapTrade(Culture destination) {
+    this(destination, null);
+  }
+
+  public CultureMapTrade(Culture destination, Identifier expectedProfession) {
     this.destination = destination;
+    this.expectedProfession = expectedProfession;
   }
 //?}
 
@@ -69,7 +79,8 @@ public final class CultureMapTrade implements VillagerTrades.ItemListing {
 //? if >=1.21.11 {
   @Override
   public MerchantOffer getOffer(ServerLevel level, Entity trader, RandomSource random) {
-    return findOffer(level, trader);
+    requestOffer(level, trader);
+    return null;
   }
 //?} else {
 /*  @Override
@@ -77,19 +88,60 @@ public final class CultureMapTrade implements VillagerTrades.ItemListing {
     if (!(trader.level() instanceof ServerLevel level)) {
       return null;
     }
-    return findOffer(level, trader);
+    requestOffer(level, trader);
+    return null;
   }
 *///?}
 
-  private MerchantOffer findOffer(ServerLevel level, Entity trader) {
+  private void requestOffer(ServerLevel level, Entity trader) {
     if (!MythicVillagesFeature.INSTANCE.enabled()
         || !MythicVillagesFeature.settings().cultureEnabled(destination)) {
-      return null;
+      return;
     }
-    BlockPos target =
-        level.findNearestMapStructure(
-            mapTag(destination), trader.blockPosition(), SEARCH_RADIUS, true);
-    return target == null ? null : buildOffer(level, destination, target);
+    CultureMapSearch.find(
+        level,
+        trader.blockPosition(),
+        destination,
+        target -> publishOffer(level, trader, target));
+  }
+
+  private boolean publishOffer(ServerLevel level, Entity trader, BlockPos target) {
+    if (!MythicVillagesFeature.INSTANCE.enabled()
+        || !MythicVillagesFeature.settings().cultureEnabled(destination)) {
+      return false;
+    }
+    if (!(trader instanceof Villager villager)
+        || !villager.isAlive()
+        || villager.isRemoved()
+        || villager.level() != level) {
+      return false;
+    }
+    if (expectedProfession != null
+        && !expectedProfession.equals(
+            Compat.villagerProfessionId(
+                Compat.villagerProfession(villager.getVillagerData())))) {
+      return false;
+    }
+    MerchantOffers offers = villager.getOffers();
+    for (MerchantOffer offer : offers) {
+      if (isCultureMapOffer(offer)) return false;
+    }
+    offers.add(buildOffer(level, destination, target));
+    if (villager.getTradingPlayer() instanceof ServerPlayer player) {
+      Compat.resendVillagerOffers(player, villager, offers);
+    }
+    return true;
+  }
+
+  private boolean isCultureMapOffer(MerchantOffer offer) {
+    ItemStack result = offer.getResult();
+    return result.is(Items.FILLED_MAP)
+        && result
+            .getHoverName()
+            .equals(
+                Component.translatable(
+                    "filled_map.overworldodds.mythic_villages."
+                        + destination.villageStructureId()));
   }
 
   /** The offer for a map that points at {@code target}. */
