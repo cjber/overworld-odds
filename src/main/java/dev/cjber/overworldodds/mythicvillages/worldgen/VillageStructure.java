@@ -166,12 +166,18 @@ public final class VillageStructure extends Structure {
 *///?}
   }
 
+  public static boolean allowsCentre(GenerationContext context) {
+    int x = context.chunkPos().getMiddleBlockX();
+    int z = context.chunkPos().getMiddleBlockZ();
+    return isBiomeAllowed(context, x, ground(context, x, z), z);
+  }
+
   private Optional<BlockPos> findSite(GenerationContext context) {
     ChunkPos chunk = context.chunkPos();
     int x = chunk.getMiddleBlockX();
     int z = chunk.getMiddleBlockZ();
     // Most chunks are in another biome: leave before sampling the ground around them.
-    if (!isBiomeAllowed(context, x, ground(context, x, z), z)) return Optional.empty();
+    if (!allowsCentre(context)) return Optional.empty();
     int reach = SEARCH + SURROUNDINGS;
     int[][] ground = new int[2 * reach + 1][2 * reach + 1];
     for (int i = 0; i < ground.length; i++) {

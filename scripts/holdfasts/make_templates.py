@@ -145,9 +145,10 @@ def _variants(*names):
     return [(name,) for name in names]
 
 
+# A single-layer courtyard can span a slope, so its floor must stay up without support.
 HILL = {
     "foundation": _variants("minecraft:cobblestone", "minecraft:stone", "minecraft:cobblestone", "minecraft:andesite"),
-    "floor": _variants("minecraft:gravel", "minecraft:cobblestone", "minecraft:coarse_dirt", "minecraft:gravel", "minecraft:stone"),
+    "floor": _variants("minecraft:andesite", "minecraft:cobblestone", "minecraft:coarse_dirt", "minecraft:andesite", "minecraft:stone"),
     "wall": _variants(
         "minecraft:stone_bricks",
         "minecraft:stone_bricks",
@@ -168,7 +169,7 @@ HILL = {
 
 PLAINS = {
     "foundation": _variants("minecraft:cobblestone", "minecraft:cobblestone", "minecraft:mossy_cobblestone", "minecraft:stone"),
-    "floor": _variants("minecraft:dirt_path", "minecraft:coarse_dirt", "minecraft:dirt_path", "minecraft:gravel", "minecraft:packed_mud"),
+    "floor": _variants("minecraft:dirt_path", "minecraft:coarse_dirt", "minecraft:dirt_path", "minecraft:cobblestone", "minecraft:packed_mud"),
     "wall": _variants(
         "minecraft:cobblestone",
         "minecraft:cobblestone",

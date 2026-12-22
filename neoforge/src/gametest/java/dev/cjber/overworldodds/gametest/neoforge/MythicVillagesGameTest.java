@@ -98,7 +98,7 @@ public final class MythicVillagesGameTest {
   }
 
 //? if <1.21.11 {
-/*  @net.minecraft.gametest.framework.GameTest(template = "empty", timeoutTicks = 60000, batch = "mythic_villages_maps")
+/*  @net.minecraft.gametest.framework.GameTest(template = "empty", timeoutTicks = dev.cjber.overworldodds.gametest.mythicvillages.MythicVillagesGameTest.MAP_TIMEOUT_TICKS, batch = "mythic_villages_maps")
 *///?}
   public void apprenticeMapSearchDoesNotBlockTheServer(GameTestHelper helper) {
     dev.cjber.overworldodds.gametest.mythicvillages.MythicVillagesGameTest.apprenticeMapSearchDoesNotBlockTheServer(helper);
