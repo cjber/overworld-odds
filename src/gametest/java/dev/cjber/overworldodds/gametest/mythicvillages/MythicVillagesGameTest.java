@@ -29,6 +29,8 @@ import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
@@ -598,20 +600,34 @@ public final class MythicVillagesGameTest {
           second.setVillagerData(TestCompat.withLevel(data, 1));
           second.getOffers();
           second.setVillagerData(TestCompat.withLevel(data, 2));
+          ServerPlayer buyer = TestCompat.mockServerPlayer(helper);
+          buyer.addEffect(new MobEffectInstance(MobEffects.HERO_OF_THE_VILLAGE, MAP_TIMEOUT_TICKS));
           boolean previous = TestCompat.forceStructures;
           TestCompat.forceStructures = true;
           try {
-            CultureMapTrade.onTradeOpened(second);
-            CultureMapTrade.onTradeOpened(second);
+            TestCompat.interactOn(buyer, second, InteractionHand.MAIN_HAND);
           } finally {
             TestCompat.forceStructures = previous;
           }
+          assertTrue(second.getTradingPlayer() == buyer, "the apprentice shop did not open");
+          int[] quotes =
+              second.getOffers().stream().mapToInt(MerchantOffer::getSpecialPriceDiff).toArray();
           waitForMap(
               helper,
               second,
               hills,
               start,
               () -> {
+                var offers = second.getOffers();
+                assertTrue(offers.size() == quotes.length + 1, "expected one extra offer");
+                assertTrue(offers.get(quotes.length).getSpecialPriceDiff() == -3,
+                    "the new map missed the Hero I discount");
+                for (int i = 0; i < quotes.length; i++) {
+                  assertTrue(offers.get(i).getSpecialPriceDiff() == quotes[i],
+                      "adding the map changed an existing quote");
+                }
+                buyer.closeContainer();
+                TestCompat.interactOn(buyer, second, InteractionHand.MAIN_HAND);
                 Long secondTarget = mapTarget(second, hills);
                 assertTrue(secondTarget != null, "the second map has no saved target");
                 assertTrue(
