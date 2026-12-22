@@ -30,6 +30,7 @@ public final class CaptureClient implements ClientModInitializer {
   private static final Logger LOGGER = LoggerFactory.getLogger("overworldodds-capture");
   private static final int STEP_TIMEOUT = 3600;
   private static final int TOTAL_TIMEOUT = 24000;
+  private static final long STOP_STALL_MILLIS = 120_000;
 
   private static String feature;
   private static Capture capture;
@@ -72,8 +73,7 @@ public final class CaptureClient implements ClientModInitializer {
     }
     if (step >= steps.size()) {
       LOGGER.info("Overworld Odds screenshots captured for {}", feature);
-      done = true;
-      client.stop();
+      stop(client);
       return;
     }
     Step current = steps.get(step);
@@ -200,7 +200,30 @@ public final class CaptureClient implements ClientModInitializer {
 
   private static void fail(Minecraft client, String message) {
     LOGGER.error("Capture failed: {}", message);
+    stop(client);
+  }
+
+  private static void stop(Minecraft client) {
     done = true;
+    Thread watchdog = new Thread(CaptureClient::dumpStalledStop, "capture-stop-watchdog");
+    watchdog.setDaemon(true);
+    watchdog.start();
     client.stop();
+  }
+
+  /** A stalled world save would otherwise reach capture.sh's timeout with nothing to diagnose. */
+  private static void dumpStalledStop() {
+    try {
+      Thread.sleep(STOP_STALL_MILLIS);
+    } catch (InterruptedException e) {
+      return;
+    }
+    StringBuilder dump = new StringBuilder("Client is still stopping, thread dump:");
+    Thread.getAllStackTraces()
+        .forEach((thread, frames) -> {
+          dump.append("\n\n").append(thread.getName()).append(' ').append(thread.getState());
+          for (StackTraceElement frame : frames) dump.append("\n  at ").append(frame);
+        });
+    LOGGER.error("{}", dump);
   }
 }

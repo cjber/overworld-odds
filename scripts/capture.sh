@@ -43,13 +43,14 @@ for feature in "$@"; do
     > "run/capture-${feature}.log" 2>&1 &
   pid=$!
   if ! wait "$pid"; then
-    tail -n 100 "run/capture-${feature}.log" >&2
+    # Long enough to keep the thread dump of a client that stalled while stopping.
+    tail -n 2000 "run/capture-${feature}.log" >&2
     exit 1
   fi
   pid=
   if grep -q 'Capture failed' "run/capture-${feature}.log" \
     || ! grep -q "Overworld Odds screenshots captured for ${feature}" "run/capture-${feature}.log"; then
-    tail -n 100 "run/capture-${feature}.log" >&2
+    tail -n 2000 "run/capture-${feature}.log" >&2
     echo "Capture run for ${feature} did not finish" >&2
     exit 1
   fi
