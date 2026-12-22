@@ -83,7 +83,8 @@ public final class CaptureClient implements ClientModInitializer {
     }
     switch (phase) {
       case 0 -> {
-        if (current.ready().test(client)) {
+        // A shot's action shows short-lived effects, so the view is built before it runs.
+        if (current.ready().test(client) && (current.shot() == null || ViewReady.test(client))) {
           try {
             current.action().accept(client);
           } catch (RuntimeException e) {
@@ -98,7 +99,7 @@ public final class CaptureClient implements ClientModInitializer {
         }
       }
       case 1 -> {
-        if (current.shot() != null && !current.ready().test(client)) {
+        if (current.shot() != null && !(current.ready().test(client) && ViewReady.test(client))) {
           rendered = false;
           return;
         }
