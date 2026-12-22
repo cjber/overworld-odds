@@ -193,7 +193,7 @@ final class CultureMapSearch {
               state.server.execute(
                   () -> {
                     if (state.server.getLevel(state.dimension) != state.level) return;
-                    if (!available) {
+                    if (!available || state.mapped.contains(key)) {
                       if (error != null) {
                         OverworldOdds.LOGGER.warn(
                             "Could not check the village map target at {}", candidate, error);
