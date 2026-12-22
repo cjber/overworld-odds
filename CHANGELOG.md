@@ -18,6 +18,8 @@ All notable changes to this project are documented here, in [Keep a Changelog](h
 
 ### Fixed
 
+- The Kitsune Fan travels the full eight blocks when the path is clear.
+
 - Mythic Villages merchants resume interrupted apprentice maps when you reopen the shop and tell you when the map is ready.
 - Maps added while trading include your reputation and Hero of the Village discounts immediately.
 

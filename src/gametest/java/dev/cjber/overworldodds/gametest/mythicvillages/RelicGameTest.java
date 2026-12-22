@@ -88,7 +88,7 @@ public final class RelicGameTest {
           ServerPlayer player = holding(helper, Culture.JAPANESE);
           double z = player.getZ();
           use(player);
-          helper.assertTrue(player.getZ() > z + 4.0, "the player blinked south");
+          helper.assertTrue(player.getZ() == z + 8.0, "the player blinked eight blocks south");
         });
     helper.succeed();
   }
