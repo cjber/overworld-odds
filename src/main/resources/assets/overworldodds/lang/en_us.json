@@ -1,7 +1,7 @@
 {
   "message.overworldodds.mythic_villages.charting": "Charting village map...",
   "message.overworldodds.mythic_villages.ready": "Village map ready.",
-  "message.overworldodds.mythic_villages.unavailable": "No village found.",
+  "message.overworldodds.mythic_villages.unavailable": "Map unavailable. Try again later.",
   "advancements.overworldodds.ghosts.befriend_ghost.description": "Feed a Ghost glow berries, sweet berries, a cookie or an amethyst shard.",
   "advancements.overworldodds.ghosts.befriend_ghost.title": "A Familiar Spirit",
   "advancements.overworldodds.ghosts.ruffled_ghost.description": "Hit a Ghost and see its grumpy side.",

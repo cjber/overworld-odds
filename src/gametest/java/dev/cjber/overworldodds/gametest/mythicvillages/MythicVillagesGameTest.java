@@ -586,6 +586,7 @@ public final class MythicVillagesGameTest {
         helper,
         first,
         hills,
+        start,
         () -> {
           Long firstTarget = mapTarget(first, hills);
           assertTrue(firstTarget != null, "the first map has no saved target");
@@ -609,6 +610,7 @@ public final class MythicVillagesGameTest {
               helper,
               second,
               hills,
+              start,
               () -> {
                 Long secondTarget = mapTarget(second, hills);
                 assertTrue(secondTarget != null, "the second map has no saved target");
@@ -624,6 +626,11 @@ public final class MythicVillagesGameTest {
                       assertTrue(
                           mapTarget(missing, helper.getLevel()) == null,
                           "a map was offered when the destination culture has no village");
+                      assertTrue(
+                          second.getOffers().stream()
+                                  .filter(offer -> offer.getResult().is(Items.FILLED_MAP))
+                                  .count() == 1,
+                          "reopening the shop duplicated the apprentice map");
                       helper.succeed();
                     });
               });
@@ -649,14 +656,15 @@ public final class MythicVillagesGameTest {
 //?}
 
   private static void waitForMap(
-      GameTestHelper helper, Villager trader, ServerLevel level, Runnable next) {
+      GameTestHelper helper, Villager trader, ServerLevel level, long start, Runnable next) {
     helper.runAfterDelay(
         10,
         () -> {
           if (mapTarget(trader, level) != null) {
             next.run();
           } else {
-            waitForMap(helper, trader, level, next);
+            assertTrue(System.nanoTime() - start < 60_000_000_000L, "map search exceeded one minute");
+            waitForMap(helper, trader, level, start, next);
           }
         });
   }

@@ -19,6 +19,7 @@ All notable changes to this project are documented here, in [Keep a Changelog](h
 ### Fixed
 
 - Mythic Villages merchants resume interrupted apprentice maps when you reopen the shop and tell you when the map is ready.
+- Maps added while trading include your reputation and Hero of the Village discounts immediately.
 
 - Merchant apprentice maps no longer stall the server while searching for the next culture's village; the search runs in the background and successive maps still point at different villages.
 - Mythic Villages stalls, weapons and guardian relic recipes now unlock in the recipe book when their ingredients are obtained, including with limited crafting.

@@ -2,11 +2,12 @@ package dev.cjber.overworldodds.mythicvillages.trade;
 
 import dev.cjber.overworldodds.OverworldOdds;
 import dev.cjber.overworldodds.compat.Compat;
+import dev.cjber.overworldodds.mixin.mythicvillages.VillagerPrices;
 import dev.cjber.overworldodds.mythicvillages.MythicVillagesFeature;
 import dev.cjber.overworldodds.mythicvillages.culture.Culture;
 import dev.cjber.overworldodds.mythicvillages.registry.ModProfessions;
 import java.util.Collections;
-import java.util.Map;
+import java.util.Set;
 import java.util.WeakHashMap;
 import net.minecraft.core.BlockPos;
 //? if >=1.21 {
@@ -100,10 +101,8 @@ public final class CultureMapTrade implements VillagerTrades.ItemListing {
 
   // Only culture merchants have a guaranteed map. Cartographers roll their listings at random.
   // An unloaded merchant loses the search, but keeps any offer that already reached the shop.
-  private enum Status { CHARTING, UNAVAILABLE }
-
-  private static final Map<Villager, Status> STATUS =
-      Collections.synchronizedMap(new WeakHashMap<>());
+  private static final Set<Villager> CHARTING =
+      Collections.synchronizedSet(Collections.newSetFromMap(new WeakHashMap<>()));
 
   public static CultureMapTrade forMerchant(Culture culture) {
     return new CultureMapTrade(neighbour(culture), OverworldOdds.id(culture.id()));
@@ -118,13 +117,8 @@ public final class CultureMapTrade implements VillagerTrades.ItemListing {
       if (profession != ModProfessions.profession(culture)) continue;
       CultureMapTrade trade = forMerchant(culture);
       if (villager.getOffers().stream().anyMatch(trade::isCultureMapOffer)) return;
-      if (!MythicVillagesFeature.settings().cultureEnabled(trade.destination)) return;
-      if (STATUS.get(villager) == Status.UNAVAILABLE) {
-        tell(villager, "unavailable");
-        return;
-      }
       trade.requestOffer(level, villager);
-      if (STATUS.get(villager) == Status.CHARTING) tell(villager, "charting");
+      if (CHARTING.contains(villager)) tell(villager, "charting");
       return;
     }
   }
@@ -141,20 +135,17 @@ public final class CultureMapTrade implements VillagerTrades.ItemListing {
         || !MythicVillagesFeature.settings().cultureEnabled(destination)) return;
     boolean merchant = expectedProfession != null
         && !expectedProfession.equals(Compat.cartographerProfessionId());
-    if (merchant && STATUS.putIfAbsent(villager, Status.CHARTING) != null) return;
+    if (merchant && !CHARTING.add(villager)) return;
     CultureMapSearch.find(
         level,
         trader.blockPosition(),
         destination,
         target -> {
+          if (merchant) CHARTING.remove(villager);
           if (target == null) {
-            if (merchant) {
-              STATUS.put(villager, Status.UNAVAILABLE);
-              tell(villager, "unavailable");
-            }
+            if (merchant) tell(villager, "unavailable");
             return false;
           }
-          if (merchant) STATUS.remove(villager);
           if (!publishOffer(level, villager, target)) return false;
           if (merchant) tell(villager, "ready");
           return true;
@@ -183,6 +174,14 @@ public final class CultureMapTrade implements VillagerTrades.ItemListing {
     }
     offers.add(buildOffer(level, destination, target));
     if (villager.getTradingPlayer() instanceof ServerPlayer player) {
+      // Vanilla adjusts every offer additively. Keep the quotes the player already saw.
+      int[] prices =
+          offers.stream()
+              .limit(offers.size() - 1)
+              .mapToInt(MerchantOffer::getSpecialPriceDiff)
+              .toArray();
+      ((VillagerPrices) villager).overworldodds$updateSpecialPrices(player);
+      for (int i = 0; i < prices.length; i++) offers.get(i).setSpecialPriceDiff(prices[i]);
       Compat.resendVillagerOffers(player, villager, offers);
     }
     return true;
