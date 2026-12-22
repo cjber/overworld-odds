@@ -83,7 +83,7 @@ Data pack tags: block tags `overworldodds:ghosts/openables`, `levers`, `bells`, 
 
 ## Zombie Golems
 
-Zombie villagers that gather in a group can raise a Zombie Golem: a slow, tough, hostile cousin of the Iron Golem. It attacks villagers, players and Iron Golems.
+Zombie villagers that gather in a group can raise a Zombie Golem: a slow, tough, hostile cousin of the Iron Golem. It attacks villagers, players and Iron Golems, and the zombies leave it alone.
 
 ![A zombie golem leading a pack of zombies into a village at sunset](docs/screenshots/zombie-golems-raid.png)
 
