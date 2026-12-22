@@ -86,9 +86,12 @@ public final class RelicGameTest {
         true,
         () -> {
           ServerPlayer player = holding(helper, Culture.JAPANESE);
+          // Start above the test enclosure so its barrier does not shorten the blink.
+          player.setPos(helper.absoluteVec(new Vec3(2.5, 16.0, 2.5)));
           double z = player.getZ();
           use(player);
-          helper.assertTrue(player.getZ() > z + 4.0, "the player blinked south");
+          double distance = player.getZ() - z;
+          helper.assertTrue(distance == 8.0, "expected eight blocks south, travelled " + distance);
         });
     helper.succeed();
   }

@@ -35,9 +35,7 @@ import net.minecraft.world.level.biome.BiomeSource;
 import net.minecraft.world.level.chunk.ChunkGenerator;
 import net.minecraft.world.level.chunk.ChunkGeneratorStructureState;
 import net.minecraft.world.level.dimension.DimensionType;
-import net.minecraft.world.level.levelgen.LegacyRandomSource;
 import net.minecraft.world.level.levelgen.RandomState;
-import net.minecraft.world.level.levelgen.WorldgenRandom;
 import net.minecraft.world.level.levelgen.structure.Structure;
 import net.minecraft.world.level.levelgen.structure.StructureSet;
 import net.minecraft.world.level.levelgen.structure.StructureStart;
@@ -79,13 +77,14 @@ final class CultureMapSearch {
   private CultureMapSearch() {}
 
   /**
-   * Calls {@code deliver} on the server thread with a map target. Returning false aborts the search
-   * without consuming the target, for a merchant that is gone or already has the map.
+   * Calls {@code deliver} on the server thread with a map target or null if none was found.
+   * The callback can decline a destination without consuming it. If no search can be started,
+   * this method returns false without calling the callback.
    */
-  static void find(
+  static boolean find(
       ServerLevel level, BlockPos origin, Culture destination, Predicate<BlockPos> deliver) {
     if (!level.getServer().getWorldData().worldGenOptions().generateStructures()) {
-      return;
+      return false;
     }
     RegistryAccess registries = level.registryAccess();
     Structure structure =
@@ -106,15 +105,15 @@ final class CultureMapSearch {
     if (!(structure instanceof VillageStructure village)
         || set == null
         || !(set.placement() instanceof RandomSpreadStructurePlacement spread)) {
-      return;
+      return false;
     }
     if (!MythicVillagesFeature.settings().cultureEnabled(destination)) {
-      return;
+      return false;
     }
     ChunkGenerator generator = level.getChunkSource().getGenerator();
     BiomeSource biomeSource = generator.getBiomeSource();
     if (structure.biomes().stream().noneMatch(biomeSource.possibleBiomes()::contains)) {
-      return;
+      return false;
     }
     int minY = level.getMinY();
     int height = level.getHeight();
@@ -160,6 +159,7 @@ final class CultureMapSearch {
             regionFolder,
             destination.id());
     step(state, deliver);
+    return true;
   }
 
   private static void step(SearchState state, Predicate<BlockPos> deliver) {
@@ -168,13 +168,13 @@ final class CultureMapSearch {
             (candidate, error) -> {
               if (error != null) {
                 OverworldOdds.LOGGER.warn("Village map search failed", error);
-                return;
               }
               state.server.execute(
                   () -> {
-                    if (state.server.getLevel(state.dimension) != state.level) return;
-                    if (candidate == null) return;
-                    probe(state, candidate, deliver);
+                    if (state.server.isStopped()
+                        || state.server.getLevel(state.dimension) != state.level) return;
+                    if (candidate == null) deliver.test(null);
+                    else probe(state, candidate, deliver);
                   });
             });
   }
@@ -209,7 +209,8 @@ final class CultureMapSearch {
                   error == null && targetAvailable(fields.getResult(), state.targetId);
               state.server.execute(
                   () -> {
-                    if (state.server.getLevel(state.dimension) != state.level) return;
+                    if (state.server.isStopped()
+                        || state.server.getLevel(state.dimension) != state.level) return;
                     if (!available) {
                       if (error != null) {
                         OverworldOdds.LOGGER.warn(
@@ -444,7 +445,7 @@ final class CultureMapSearch {
 
     ChunkPos nextValidChunk() {
       ChunkPos candidate;
-      while ((candidate = nextCandidate()) != null) {
+      while (!server.isStopped() && (candidate = nextCandidate()) != null) {
         int chunkX = Compat.chunkX(candidate);
         int chunkZ = Compat.chunkZ(candidate);
         String key = keyPrefix + "|" + chunkX + "," + chunkZ;
@@ -456,17 +457,21 @@ final class CultureMapSearch {
     }
 
     private boolean hasTargetVillage(ChunkPos chunk) {
+      // Skip the weighted roll only if the destination would fail its mandatory site check.
+      var context =
+          new Structure.GenerationContext(
+              registries, generator, biomeSource, randomState, templates, seed, chunk,
+              heightAccessor, village.biomes()::contains);
+      if (!VillageStructure.allowsCentre(context)) return false;
       List<StructureSet.StructureSelectionEntry> remaining =
           new ArrayList<>(villageSet.structures());
-      WorldgenRandom choiceRandom = new WorldgenRandom(new LegacyRandomSource(0));
-      choiceRandom.setLargeFeatureSeed(seed, Compat.chunkX(chunk), Compat.chunkZ(chunk));
       while (!remaining.isEmpty()) {
         int totalWeight = 0;
         for (StructureSet.StructureSelectionEntry entry : remaining) {
           totalWeight += entry.weight();
         }
         if (totalWeight <= 0) return false;
-        int pick = choiceRandom.nextInt(totalWeight);
+        int pick = context.random().nextInt(totalWeight);
         int index = 0;
         for (; index < remaining.size(); index++) {
           pick -= remaining.get(index).weight();
@@ -538,14 +543,4 @@ final class CultureMapSearch {
     }
   }
 }
-//?} else {
-/*final class CultureMapSearch {
-  private CultureMapSearch() {}
-
-  static void find(
-      net.minecraft.server.level.ServerLevel level,
-      net.minecraft.core.BlockPos origin,
-      dev.cjber.overworldodds.mythicvillages.culture.Culture destination,
-      java.util.function.Predicate<net.minecraft.core.BlockPos> deliver) {}
-}
-*///?}
+//?}

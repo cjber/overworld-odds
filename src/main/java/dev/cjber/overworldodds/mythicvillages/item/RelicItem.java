@@ -209,8 +209,10 @@ public final class RelicItem extends Item {
         level.clip(
             new ClipContext(eye, end, ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, player));
     double reach =
-        hit.getType() == HitResult.Type.MISS ? BLINK_DISTANCE : eye.distanceTo(hit.getLocation());
-    for (double d = reach - 0.5; d >= 1.0; d -= 0.5) {
+        hit.getType() == HitResult.Type.MISS
+            ? BLINK_DISTANCE
+            : eye.distanceTo(hit.getLocation()) - 0.5;
+    for (double d = reach; d >= 1.0; d -= 0.5) {
       Vec3 offset = look.scale(d);
       if (level.noCollision(player, player.getBoundingBox().move(offset))) {
         Vec3 from = player.position();

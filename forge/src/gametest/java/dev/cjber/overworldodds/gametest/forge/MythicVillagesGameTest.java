@@ -120,7 +120,8 @@ public final class MythicVillagesGameTest {
 
   @net.minecraft.gametest.framework.GameTest(
       template = "empty",
-      timeoutTicks = 60000,
+      timeoutTicks =
+          dev.cjber.overworldodds.gametest.mythicvillages.MythicVillagesGameTest.MAP_TIMEOUT_TICKS,
       batch = "mythic_villages_maps")
   public void apprenticeMapSearchDoesNotBlockTheServer(GameTestHelper helper) {
     dev.cjber.overworldodds.gametest.mythicvillages.MythicVillagesGameTest

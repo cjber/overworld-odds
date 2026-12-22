@@ -212,7 +212,7 @@ public final class OverworldOddsNeoForgeGameTests {
         mythicVillagesGameTest::villagesShareOnePlacement);
     register(event, mythic_villages_offEnv, "minecraft:empty", "overworldodds_test:mythic_villages_game_test_switched_off_no_villages_and_no_map_trades", 100,
         mythicVillagesGameTest::switchedOffNoVillagesAndNoMapTrades);
-    register(event, mythic_villages_mapsEnv, "minecraft:empty", "overworldodds_test:mythic_villages_game_test_apprentice_map_search_does_not_block_the_server", dev.cjber.overworldodds.gametest.mythicvillages.MythicVillagesGameTest.apprenticeMapTimeoutTicks(),
+    register(event, mythic_villages_mapsEnv, "minecraft:empty", "overworldodds_test:mythic_villages_game_test_apprentice_map_search_does_not_block_the_server", dev.cjber.overworldodds.gametest.mythicvillages.MythicVillagesGameTest.MAP_TIMEOUT_TICKS,
         mythicVillagesGameTest::apprenticeMapSearchDoesNotBlockTheServer);
     register(event, mythic_villages_mapsEnv, "minecraft:empty", "overworldodds_test:mythic_villages_game_test_merchants_sell_maps_to_the_next_culture", 100,
         mythicVillagesGameTest::merchantsSellMapsToTheNextCulture);
