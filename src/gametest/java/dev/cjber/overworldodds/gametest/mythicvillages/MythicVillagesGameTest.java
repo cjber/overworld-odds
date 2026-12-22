@@ -603,8 +603,13 @@ public final class MythicVillagesGameTest {
           ServerPlayer buyer = TestCompat.mockServerPlayer(helper);
           buyer.addEffect(new MobEffectInstance(MobEffects.HERO_OF_THE_VILLAGE, MAP_TIMEOUT_TICKS));
           boolean previous = TestCompat.forceStructures;
+          // The test server has structures off. A failed first attempt must allow a retry.
+          TestCompat.interactOn(buyer, second, InteractionHand.MAIN_HAND);
+          buyer.closeContainer();
           TestCompat.forceStructures = true;
           try {
+            TestCompat.interactOn(buyer, second, InteractionHand.MAIN_HAND);
+            buyer.closeContainer();
             TestCompat.interactOn(buyer, second, InteractionHand.MAIN_HAND);
           } finally {
             TestCompat.forceStructures = previous;
@@ -616,7 +621,7 @@ public final class MythicVillagesGameTest {
               helper,
               second,
               hills,
-              start,
+              System.nanoTime(),
               () -> {
                 var offers = second.getOffers();
                 assertTrue(offers.size() == quotes.length + 1, "expected one extra offer");
