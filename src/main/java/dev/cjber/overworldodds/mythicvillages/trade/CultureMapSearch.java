@@ -5,47 +5,49 @@ import dev.cjber.overworldodds.compat.Compat;
 import dev.cjber.overworldodds.mythicvillages.MythicVillagesFeature;
 import dev.cjber.overworldodds.mythicvillages.culture.Culture;
 import dev.cjber.overworldodds.mythicvillages.worldgen.VillageStructure;
+import java.util.ArrayList;
 import java.util.HashSet;
+import java.util.List;
 import java.util.Set;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
-import java.util.function.Consumer;
+import java.util.concurrent.TimeUnit;
+import java.util.function.Predicate;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.RegistryAccess;
 import net.minecraft.core.registries.Registries;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.IntTag;
+import net.minecraft.nbt.Tag;
+import net.minecraft.nbt.visitors.CollectFields;
+import net.minecraft.nbt.visitors.FieldSelector;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.level.ServerChunkCache;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelHeightAccessor;
 import net.minecraft.world.level.biome.BiomeSource;
-import net.minecraft.world.level.chunk.ChunkAccess;
 import net.minecraft.world.level.chunk.ChunkGenerator;
-//? if >=1.21 {
-import net.minecraft.world.level.chunk.status.ChunkStatus;
-//?} else {
-/*import net.minecraft.world.level.chunk.ChunkStatus;
-*///?}
+import net.minecraft.world.level.chunk.ChunkGeneratorStructureState;
+import net.minecraft.world.level.levelgen.LegacyRandomSource;
 import net.minecraft.world.level.levelgen.RandomState;
+import net.minecraft.world.level.levelgen.WorldgenRandom;
 import net.minecraft.world.level.levelgen.structure.Structure;
-import net.minecraft.world.level.levelgen.structure.Structure.GenerationContext;
 import net.minecraft.world.level.levelgen.structure.StructureSet;
 import net.minecraft.world.level.levelgen.structure.StructureStart;
 import net.minecraft.world.level.levelgen.structure.placement.RandomSpreadStructurePlacement;
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemplateManager;
 //? if >=1.21.11 {
 import com.mojang.serialization.Codec;
-import java.util.ArrayList;
 //?} else if >=1.21 {
 /*import net.minecraft.core.HolderLookup;
 *///?}
 //? if <1.21.11 {
-/*import net.minecraft.nbt.CompoundTag;
-import net.minecraft.nbt.ListTag;
+/*import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.StringTag;
-import net.minecraft.nbt.Tag;
 *///?}
 import net.minecraft.world.level.saveddata.SavedData;
 //? if >=1.21.11 {
@@ -55,9 +57,10 @@ import net.minecraft.world.level.saveddata.SavedDataType;
 //? if <26.4.1 {
 /**
  * Finds the nearest next-culture village for a merchant map without running the expensive structure
- * search on the server thread. The worker only reads the immutable world-generation snapshot; the
- * server thread still checks existing structure starts and records each sold target, so successive
- * maps keep their exploration semantics.
+ * search on the server thread. The worker only reads an immutable world-generation snapshot to
+ * predict a village start; the server thread then checks the chunk storage for an existing start
+ * and records each sold target, so maps keep their exploration semantics without loading chunks
+ * on the server thread.
  */
 final class CultureMapSearch {
   private static final ExecutorService WORKER =
@@ -67,17 +70,17 @@ final class CultureMapSearch {
             thread.setDaemon(true);
             return thread;
           });
+  private static final long PROBE_TIMEOUT_SECONDS = 10;
 
   private CultureMapSearch() {}
 
   /**
-   * Calls {@code callback} on the server thread with the map target, or null when no village can be
-   * found. The caller decides whether a missing target still offers a trade.
+   * Calls {@code deliver} on the server thread with a map target. Returning false aborts the search
+   * without consuming the target, for a merchant that is gone or already has the map.
    */
   static void find(
-      ServerLevel level, BlockPos origin, Culture destination, Consumer<BlockPos> callback) {
+      ServerLevel level, BlockPos origin, Culture destination, Predicate<BlockPos> deliver) {
     if (!level.getServer().getWorldData().worldGenOptions().generateStructures()) {
-      callback.accept(null);
       return;
     }
     RegistryAccess registries = level.registryAccess();
@@ -99,17 +102,14 @@ final class CultureMapSearch {
     if (!(structure instanceof VillageStructure village)
         || set == null
         || !(set.placement() instanceof RandomSpreadStructurePlacement spread)) {
-      callback.accept(null);
       return;
     }
     if (!MythicVillagesFeature.settings().cultureEnabled(destination)) {
-      callback.accept(null);
       return;
     }
     ChunkGenerator generator = level.getChunkSource().getGenerator();
     BiomeSource biomeSource = generator.getBiomeSource();
     if (structure.biomes().stream().noneMatch(biomeSource.possibleBiomes()::contains)) {
-      callback.accept(null);
       return;
     }
     int minY = level.getMinY();
@@ -134,20 +134,24 @@ final class CultureMapSearch {
             origin.getX() >> 4,
             origin.getZ() >> 4,
             spread,
+            set,
             village,
+            MythicVillagesFeature.data(destination.villageStructureId()).toString(),
             registries,
             generator,
             biomeSource,
             level.getChunkSource().randomState(),
+            level.getChunkSource().getGeneratorState(),
             level.getStructureManager(),
             level.getSeed(),
             heightAccessor,
+            level.getChunkSource(),
             MappedVillages.get(level),
             destination.id());
-    step(state, callback);
+    step(state, deliver);
   }
 
-  private static void step(SearchState state, Consumer<BlockPos> callback) {
+  private static void step(SearchState state, Predicate<BlockPos> deliver) {
     CompletableFuture.supplyAsync(state::nextValidChunk, WORKER)
         .whenComplete(
             (candidate, error) -> {
@@ -158,37 +162,107 @@ final class CultureMapSearch {
               state.server.execute(
                   () -> {
                     if (state.server.getLevel(state.dimension) != state.level) return;
-                    if (candidate == null) {
-                      callback.accept(null);
-                      return;
-                    }
-                    BlockPos target = verify(state, candidate);
-                    if (target == null) {
-                      step(state, callback);
-                    } else {
-                      callback.accept(target);
-                    }
+                    if (candidate == null) return;
+                    probe(state, candidate, deliver);
                   });
             });
   }
 
-  private static BlockPos verify(SearchState state, ChunkPos candidate) {
+  private static void probe(SearchState state, ChunkPos candidate, Predicate<BlockPos> deliver) {
     int chunkX = Compat.chunkX(candidate);
     int chunkZ = Compat.chunkZ(candidate);
     String key = state.keyPrefix + "|" + chunkX + "," + chunkZ;
-    if (state.mapped.contains(key)) return null;
-    ChunkAccess chunk =
-        state.level.getChunkSource().getChunk(chunkX, chunkZ, ChunkStatus.STRUCTURE_STARTS, false);
-    if (chunk != null) {
-      StructureStart start = chunk.getStartForStructure(state.village);
-      if (start == null || !Compat.structureValid(start)) return null;
-      if (!start.canBeReferenced()) return null;
-      state.level.structureManager().addReference(start);
-      state.mapped.record(key);
-      return state.spread.getLocatePos(start.getChunkPos());
+    if (state.mapped.contains(key)) {
+      step(state, deliver);
+      return;
     }
-    state.mapped.record(key);
-    return state.spread.getLocatePos(candidate);
+    CollectFields fields =
+        new CollectFields(
+            new FieldSelector(IntTag.TYPE, "DataVersion"),
+            new FieldSelector("Level", "Structures", CompoundTag.TYPE, "Starts"),
+            new FieldSelector("structures", CompoundTag.TYPE, "starts"));
+    state
+        .chunkSource
+        .chunkScanner()
+        .scanChunk(candidate, fields)
+        .orTimeout(PROBE_TIMEOUT_SECONDS, TimeUnit.SECONDS)
+        .whenComplete(
+            (ignored, error) -> {
+              boolean available =
+                  error == null && targetAvailable(fields.getResult(), state.targetId);
+              state.server.execute(
+                  () -> {
+                    if (state.server.getLevel(state.dimension) != state.level) return;
+                    if (!available) {
+                      if (error != null) {
+                        OverworldOdds.LOGGER.warn(
+                            "Could not check the village map target at {}", candidate, error);
+                      }
+                      step(state, deliver);
+                      return;
+                    }
+                    BlockPos target = state.spread.getLocatePos(candidate);
+                    if (!deliver.test(target)) return;
+                    state.mapped.record(key);
+                  });
+            });
+  }
+
+  /** True when the stored chunk has no target start yet, or has one still open to a map. */
+  private static boolean targetAvailable(Tag result, String targetId) {
+    if (!(result instanceof CompoundTag root) || !has(root, "DataVersion")) return true;
+    CompoundTag starts = starts(root);
+    if (starts == null || !has(starts, targetId)) return false;
+    CompoundTag start = child(starts, targetId);
+    if (start.isEmpty() || "INVALID".equals(string(start, "id"))) return false;
+    return intValue(start, "references") == 0;
+  }
+
+  private static CompoundTag starts(CompoundTag root) {
+    if (has(root, "structures")) {
+      CompoundTag structures = child(root, "structures");
+      if (has(structures, "starts")) return child(structures, "starts");
+    }
+    if (has(root, "Level")) {
+      CompoundTag level = child(root, "Level");
+      if (has(level, "Structures")) {
+        CompoundTag structures = child(level, "Structures");
+        if (has(structures, "Starts")) return child(structures, "Starts");
+      }
+    }
+    return null;
+  }
+
+  private static boolean has(CompoundTag tag, String key) {
+//? if >=1.21.11 {
+    return tag.contains(key);
+//?} else {
+/*    return tag.contains(key);
+*///?}
+  }
+
+  private static CompoundTag child(CompoundTag tag, String key) {
+//? if >=1.21.11 {
+    return tag.getCompoundOrEmpty(key);
+//?} else {
+/*    return tag.getCompound(key);
+*///?}
+  }
+
+  private static int intValue(CompoundTag tag, String key) {
+//? if >=1.21.11 {
+    return tag.getIntOr(key, 0);
+//?} else {
+/*    return tag.getInt(key);
+*///?}
+  }
+
+  private static String string(CompoundTag tag, String key) {
+//? if >=1.21.11 {
+    return tag.getStringOr(key, "");
+//?} else {
+/*    return tag.getString(key);
+*///?}
   }
 
   private static final class MappedVillages extends SavedData {
@@ -271,14 +345,18 @@ final class CultureMapSearch {
     final int originChunkX;
     final int originChunkZ;
     final RandomSpreadStructurePlacement spread;
+    final StructureSet villageSet;
     final VillageStructure village;
+    final String targetId;
     final RegistryAccess registries;
     final ChunkGenerator generator;
     final BiomeSource biomeSource;
     final RandomState randomState;
+    final ChunkGeneratorStructureState generatorState;
     final StructureTemplateManager templates;
     final long seed;
     final LevelHeightAccessor heightAccessor;
+    final ServerChunkCache chunkSource;
     final MappedVillages mapped;
     final String keyPrefix;
     int ring;
@@ -292,14 +370,18 @@ final class CultureMapSearch {
         int originChunkX,
         int originChunkZ,
         RandomSpreadStructurePlacement spread,
+        StructureSet villageSet,
         VillageStructure village,
+        String targetId,
         RegistryAccess registries,
         ChunkGenerator generator,
         BiomeSource biomeSource,
         RandomState randomState,
+        ChunkGeneratorStructureState generatorState,
         StructureTemplateManager templates,
         long seed,
         LevelHeightAccessor heightAccessor,
+        ServerChunkCache chunkSource,
         MappedVillages mapped,
         String keyPrefix) {
       this.level = level;
@@ -308,14 +390,18 @@ final class CultureMapSearch {
       this.originChunkX = originChunkX;
       this.originChunkZ = originChunkZ;
       this.spread = spread;
+      this.villageSet = villageSet;
       this.village = village;
+      this.targetId = targetId;
       this.registries = registries;
       this.generator = generator;
       this.biomeSource = biomeSource;
       this.randomState = randomState;
+      this.generatorState = generatorState;
       this.templates = templates;
       this.seed = seed;
       this.heightAccessor = heightAccessor;
+      this.chunkSource = chunkSource;
       this.mapped = mapped;
       this.keyPrefix = keyPrefix;
     }
@@ -323,20 +409,72 @@ final class CultureMapSearch {
     ChunkPos nextValidChunk() {
       ChunkPos candidate;
       while ((candidate = nextCandidate()) != null) {
-        GenerationContext context =
-            new GenerationContext(
-                registries,
-                generator,
-                biomeSource,
-                randomState,
-                templates,
-                seed,
-                candidate,
-                heightAccessor,
-                village.biomes()::contains);
-        if (village.hasSite(context)) return candidate;
+        if (!spread.isStructureChunk(
+            generatorState, Compat.chunkX(candidate), Compat.chunkZ(candidate))) {
+          continue;
+        }
+        if (hasTargetVillage(candidate)) return candidate;
       }
       return null;
+    }
+
+    private boolean hasTargetVillage(ChunkPos chunk) {
+      List<StructureSet.StructureSelectionEntry> remaining =
+          new ArrayList<>(villageSet.structures());
+      WorldgenRandom choiceRandom = new WorldgenRandom(new LegacyRandomSource(0));
+      choiceRandom.setLargeFeatureSeed(seed, Compat.chunkX(chunk), Compat.chunkZ(chunk));
+      while (!remaining.isEmpty()) {
+        int totalWeight = 0;
+        for (StructureSet.StructureSelectionEntry entry : remaining) {
+          totalWeight += entry.weight();
+        }
+        if (totalWeight <= 0) return false;
+        int pick = choiceRandom.nextInt(totalWeight);
+        int index = 0;
+        for (; index < remaining.size(); index++) {
+          pick -= remaining.get(index).weight();
+          if (pick < 0) break;
+        }
+        StructureSet.StructureSelectionEntry entry = remaining.get(index);
+        Structure structure = entry.structure().value();
+        StructureStart start = generate(entry, structure, chunk);
+        if (Compat.structureValid(start)) return structure == village;
+        remaining.remove(index);
+      }
+      return false;
+    }
+
+    private StructureStart generate(
+        StructureSet.StructureSelectionEntry entry, Structure structure, ChunkPos chunk) {
+      Predicate<net.minecraft.core.Holder<net.minecraft.world.level.biome.Biome>> biomes =
+          structure.biomes()::contains;
+//? if >=1.21.11 {
+      return structure.generate(
+          entry.structure(),
+          dimension,
+          registries,
+          generator,
+          biomeSource,
+          randomState,
+          templates,
+          seed,
+          chunk,
+          0,
+          heightAccessor,
+          biomes);
+//?} else {
+/*      return structure.generate(
+          registries,
+          generator,
+          biomeSource,
+          randomState,
+          templates,
+          seed,
+          chunk,
+          0,
+          heightAccessor,
+          biomes);
+*///?}
     }
 
     private ChunkPos nextCandidate() {
@@ -371,8 +509,6 @@ final class CultureMapSearch {
       net.minecraft.server.level.ServerLevel level,
       net.minecraft.core.BlockPos origin,
       dev.cjber.overworldodds.mythicvillages.culture.Culture destination,
-      java.util.function.Consumer<net.minecraft.core.BlockPos> callback) {
-    callback.accept(null);
-  }
+      java.util.function.Predicate<net.minecraft.core.BlockPos> deliver) {}
 }
 *///?}

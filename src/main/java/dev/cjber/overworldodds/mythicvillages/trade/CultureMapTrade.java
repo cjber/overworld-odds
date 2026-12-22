@@ -102,33 +102,35 @@ public final class CultureMapTrade implements VillagerTrades.ItemListing {
         level,
         trader.blockPosition(),
         destination,
-        target -> {
-          if (target != null) publishOffer(level, trader, target);
-        });
+        target -> publishOffer(level, trader, target));
   }
 
-  private void publishOffer(ServerLevel level, Entity trader, BlockPos target) {
+  private boolean publishOffer(ServerLevel level, Entity trader, BlockPos target) {
     if (!MythicVillagesFeature.INSTANCE.enabled()
         || !MythicVillagesFeature.settings().cultureEnabled(destination)) {
-      return;
+      return false;
     }
-    if (!(trader instanceof Villager villager) || !villager.isAlive() || villager.isRemoved()) {
-      return;
+    if (!(trader instanceof Villager villager)
+        || !villager.isAlive()
+        || villager.isRemoved()
+        || villager.level() != level) {
+      return false;
     }
     if (expectedProfession != null
         && !expectedProfession.equals(
             Compat.villagerProfessionId(
                 Compat.villagerProfession(villager.getVillagerData())))) {
-      return;
+      return false;
     }
     MerchantOffers offers = villager.getOffers();
     for (MerchantOffer offer : offers) {
-      if (isCultureMapOffer(offer)) return;
+      if (isCultureMapOffer(offer)) return false;
     }
     offers.add(buildOffer(level, destination, target));
     if (villager.getTradingPlayer() instanceof ServerPlayer player) {
       Compat.resendVillagerOffers(player, villager, offers);
     }
+    return true;
   }
 
   private boolean isCultureMapOffer(MerchantOffer offer) {

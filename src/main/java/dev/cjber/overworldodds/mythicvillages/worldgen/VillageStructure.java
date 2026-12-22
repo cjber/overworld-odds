@@ -166,14 +166,6 @@ public final class VillageStructure extends Structure {
 *///?}
   }
 
-  /**
-   * Whether this chunk has a dry, level site for the village. Uses only the generation context, so
-   * a map search can check it on a worker thread without touching mutable world state.
-   */
-  public boolean hasSite(GenerationContext context) {
-    return findSite(context).isPresent();
-  }
-
   private Optional<BlockPos> findSite(GenerationContext context) {
     ChunkPos chunk = context.chunkPos();
     int x = chunk.getMiddleBlockX();
