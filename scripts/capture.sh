@@ -43,7 +43,8 @@ for feature in "$@"; do
     > "run/capture-${feature}.log" 2>&1 &
   pid=$!
   if ! wait "$pid"; then
-    tail -n 100 "run/capture-${feature}.log" >&2
+    # Long enough to keep the thread dump of a client that stalled while stopping.
+    tail -n 2000 "run/capture-${feature}.log" >&2
     exit 1
   fi
   pid=
