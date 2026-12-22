@@ -305,12 +305,13 @@ public final class Sites {
   public record Portrait(Vec3 at, Vec3 eye) {}
 
   /**
-   * Open ground in a village where a creature can be seen with the houses behind it, and no plant
-   * or other creature in front.
+   * Open ground in a village where a creature can be seen whole with the houses behind it, and no
+   * plant or other creature in front.
    */
   public static Portrait portrait(
       ServerLevel level, BoundingBox box, Entity creature, double distance) {
     Vec3 centre = AABB.of(box).getCenter();
+    AABB body = creature.getBoundingBox().move(creature.position().reverse());
     Portrait best = null;
     double bestScore = 0;
     for (int x = box.minX() + 1; x < box.maxX(); x++) {
@@ -325,6 +326,7 @@ public final class Sites {
           Vec3 front = Vec3.directionFromRotation(0, step * 15.0f);
           Vec3 eye = at.add(front.scale(distance)).add(0, 1.8, 0);
           if (!open(level, eye, 1)
+              || share(level, eye, body.move(at)) < 1
               || !level.getEntities(creature, new AABB(eye, middle).inflate(1.5)).isEmpty()) {
             continue;
           }
