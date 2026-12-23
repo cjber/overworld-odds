@@ -24,7 +24,8 @@ class HoldfastsFeatureTest {
     JsonObject placement;
     try (InputStream stream =
         getClass()
-            .getResourceAsStream("/data/overworldodds/worldgen/structure_set/holdfasts/forts.json")) {
+            .getResourceAsStream(
+                "/data/overworldodds/worldgen/structure_set/holdfasts/forts.json")) {
       placement =
           JsonParser.parseString(new String(stream.readAllBytes(), StandardCharsets.UTF_8))
               .getAsJsonObject()
@@ -34,7 +35,8 @@ class HoldfastsFeatureTest {
     List<String> avoided = new ArrayList<>();
     for (var rule : placement.getAsJsonArray("avoid")) {
       var avoid = rule.getAsJsonObject();
-      avoided.add(avoid.get("structure_set").getAsString() + " " + avoid.get("chunk_count").getAsInt());
+      avoided.add(
+          avoid.get("structure_set").getAsString() + " " + avoid.get("chunk_count").getAsInt());
     }
     assertEquals(List.of("minecraft:villages 8", "stillborough:cities 8"), avoided);
   }
