@@ -7,7 +7,8 @@
     "mythicvillages.IronGolemMixin",
     "mythicvillages.VillagerMixin",
     "mythicvillages.VillagerPrices",
-    "regionalresources.OreVeinMixin",    "zombiegolems.LivingEntityMixin",
+    "regionalresources.OreVeinMixin",
+    "zombiegolems.LivingEntityMixin",
     "zombiegolems.NaturalSpawnerMixin"
   ],
   "injectors": {
