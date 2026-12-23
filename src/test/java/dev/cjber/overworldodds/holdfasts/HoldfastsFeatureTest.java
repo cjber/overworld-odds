@@ -3,6 +3,12 @@ package dev.cjber.overworldodds.holdfasts;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
 import com.google.gson.JsonObject;
+import com.google.gson.JsonParser;
+import java.io.IOException;
+import java.io.InputStream;
+import java.nio.charset.StandardCharsets;
+import java.util.ArrayList;
+import java.util.List;
 import org.junit.jupiter.api.Test;
 
 class HoldfastsFeatureTest {
@@ -11,6 +17,25 @@ class HoldfastsFeatureTest {
   @Test
   void idIsHoldfasts() {
     assertEquals("holdfasts", feature.id());
+  }
+
+  @Test
+  void fortsKeepClearOfVillagesAndTowns() throws IOException {
+    JsonObject placement;
+    try (InputStream stream =
+        getClass()
+            .getResourceAsStream("/data/overworldodds/worldgen/structure_set/holdfasts/forts.json")) {
+      placement =
+          JsonParser.parseString(new String(stream.readAllBytes(), StandardCharsets.UTF_8))
+              .getAsJsonObject()
+              .getAsJsonObject("placement");
+    }
+    assertEquals("overworldodds:village_spread", placement.get("type").getAsString());
+    List<String> avoided = new ArrayList<>();
+    for (var rule : placement.getAsJsonArray("avoid")) {
+      avoided.add(rule.getAsJsonObject().get("structure_set").getAsString());
+    }
+    assertEquals(List.of("minecraft:villages", "stillborough:cities"), avoided);
   }
 
   @Test
