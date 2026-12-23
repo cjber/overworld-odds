@@ -207,7 +207,7 @@ Inside a holdfast: the cache chest beside a crafting table and a barrel.
 
 Each fort is 17 by 17 blocks with a five block wall, arrow slits on every side and a firing step reached by stairs beside the gate. A lean-to along the north wall holds a crafting table, a barrel, hay and one chest of supplies: arrows, food, coal, torches, a few raw materials and sometimes a worn bow, crossbow, shield or iron sword. Forts have no mobs and no spawner.
 
-Forts are rare, about one per 36 by 36 chunk area where the biome allows, and they keep clear of vanilla villages and of Stillborough towns. Find the nearest with `/locate structure #overworldodds:holdfasts/forts`. The config section `holdfasts` has only `enabled`.
+Forts are rare: each 36 by 36 chunk area holds at most one, where the biome allows, and none starts within 8 chunks of a place where a vanilla village or a Stillborough town could generate. Villages alone rule out about a quarter of fort places. Find the nearest with `/locate structure #overworldodds:holdfasts/forts`. The config section `holdfasts` has only `enabled`.
 
 ## Regional Resources
 
