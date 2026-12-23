@@ -659,7 +659,7 @@ public final class RegionalGameTest {
         copper ? OreVeinRule.VeinType.COPPER : OreVeinRule.VeinType.IRON;
     DensityFunction all = DensityFunctions.constant(1.0F);
     RuleEvaluator veins =
-        type.create(all, all, DensityFunctions.constant(-1.0F))
+        type.create(all, all, all)
             .compile(
                 new MaterialRuleContext(
                     level.getChunkSource().randomState().materialSystem(),

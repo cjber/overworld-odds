@@ -117,16 +117,14 @@ public final class RegionalResourcesFeature extends Feature<Settings> {
     String id = BuiltInRegistries.BLOCK.getKey(veinOre).toString();
     return VEIN_METALS.stream()
         .filter(metal -> metal.contains(id))
-        .anyMatch(
-            metal ->
-                config().resources.stream()
-                    .anyMatch(
-                        resource ->
-                            resource.isOre()
-                                && ResourceConfig.OVERWORLD.equals(resource.dimension)
-                                && !resource.replace.isEmpty()
-                                && (metal.contains(resource.block)
-                                    || metal.contains(resource.deepslateBlock))));
+        .anyMatch(metal ->
+            config().resources.stream()
+                .anyMatch(resource ->
+                    resource.isOre()
+                        && ResourceConfig.OVERWORLD.equals(resource.dimension)
+                        && !resource.replace.isEmpty()
+                        && (metal.contains(resource.block)
+                            || metal.contains(resource.deepslateBlock))));
   }
 
   /**
