@@ -40,7 +40,7 @@ A zombie golem leads a pack of the undead into a village at sunset.
 
 A golden apple cures a weakened zombie golem.
 
-![The Infected Core tooltip: it cuts hostile spawns within 32 blocks by 75% while carried](https://raw.githubusercontent.com/cjber/overworld-odds/main/docs/screenshots/zombie-golems-infected-core-tooltip.png)
+![The Infected Core tooltip: it cuts hostile spawns within 96 blocks by 75% while carried](https://raw.githubusercontent.com/cjber/overworld-odds/main/docs/screenshots/zombie-golems-infected-core-tooltip.png)
 
 The Infected Core cuts hostile spawns while it is in your inventory.
 

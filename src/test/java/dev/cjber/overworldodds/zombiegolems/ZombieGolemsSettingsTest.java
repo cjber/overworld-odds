@@ -28,7 +28,7 @@ class ZombieGolemsSettingsTest {
     assertEquals(100.0, s.golemMaxHealth, EPSILON);
     assertEquals(15.0, s.golemAttackDamage, EPSILON);
     assertEquals(0.25, s.golemMovementSpeed, EPSILON);
-    assertEquals(32.0, s.coreRadius, EPSILON);
+    assertEquals(96.0, s.coreRadius, EPSILON);
     assertEquals(0.75, s.coreSpawnReduction, EPSILON);
     assertEquals(3600, s.cureTicks);
     assertEquals(0.5, s.ironGolemInfectionChance, EPSILON);
@@ -76,7 +76,7 @@ class ZombieGolemsSettingsTest {
     assertEquals(100.0, s.golemMaxHealth, EPSILON);
     assertEquals(3600, s.cureTicks);
     assertTrue(s.golemsInfectVillagers);
-    assertEquals(32.0, s.coreRadius, EPSILON);
+    assertEquals(96.0, s.coreRadius, EPSILON);
   }
 
   @Test

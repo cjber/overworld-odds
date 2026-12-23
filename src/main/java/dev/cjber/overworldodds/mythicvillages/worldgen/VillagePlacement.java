@@ -25,6 +25,9 @@ import net.minecraft.world.level.levelgen.structure.placement.StructurePlacement
  * a pack can thin villages out without editing the data pack, and stays a random-spread placement
  * so that /locate and explorer maps keep finding villages. It keeps clear of every structure set on
  * its avoid list.
+ *
+ * &lt;p&gt;Holdfast forts use it too, with {@code follows_village_settings} off: they only share the avoid
+ * list, not the village spacing multiplier or on/off switch.
  */
 public final class VillagePlacement extends RandomSpreadStructurePlacement {
 //? if >=1.21 {
@@ -43,7 +46,10 @@ public final class VillagePlacement extends RandomSpreadStructurePlacement {
                       .fieldOf("separation")
                       .forGetter(VillagePlacement::baseSeparation),
                   Codec.INT.fieldOf("salt").forGetter(VillagePlacement::baseSalt),
-                  Avoid.CODEC.listOf().fieldOf("avoid").forGetter(VillagePlacement::avoid))
+                  Avoid.CODEC.listOf().fieldOf("avoid").forGetter(VillagePlacement::avoid),
+                  Codec.BOOL
+                      .optionalFieldOf("follows_village_settings", true)
+                      .forGetter(VillagePlacement::followsVillageSettings))
               .apply(instance, VillagePlacement::create));
 
 //? if <26.4.1 {
@@ -70,12 +76,14 @@ public final class VillagePlacement extends RandomSpreadStructurePlacement {
   private final int baseSeparation;
   private final int baseSalt;
   private final List<Avoid> avoid;
+  private final boolean followsVillageSettings;
 
   private VillagePlacement(
       int baseSpacing,
       int baseSeparation,
       int baseSalt,
       List<Avoid> avoid,
+      boolean followsVillageSettings,
       int spacing,
       int separation) {
     super(
@@ -96,13 +104,19 @@ public final class VillagePlacement extends RandomSpreadStructurePlacement {
     this.baseSeparation = baseSeparation;
     this.baseSalt = baseSalt;
     this.avoid = avoid;
+    this.followsVillageSettings = followsVillageSettings;
   }
 
-  private static VillagePlacement create(int spacing, int separation, int salt, List<Avoid> avoid) {
+  private static VillagePlacement create(
+      int spacing, int separation, int salt, List<Avoid> avoid, boolean followsVillageSettings) {
+    if (!followsVillageSettings) {
+      return new VillagePlacement(spacing, separation, salt, avoid, false, spacing, separation);
+    }
     int scaledSpacing = MythicVillagesFeature.settings().scaledSpacing(spacing);
     int scaledSeparation =
         MythicVillagesFeature.settings().scaledSeparation(separation, scaledSpacing);
-    return new VillagePlacement(spacing, separation, salt, avoid, scaledSpacing, scaledSeparation);
+    return new VillagePlacement(
+        spacing, separation, salt, avoid, true, scaledSpacing, scaledSeparation);
   }
 
   private int baseSpacing() {
@@ -121,11 +135,18 @@ public final class VillagePlacement extends RandomSpreadStructurePlacement {
     return avoid;
   }
 
+  private boolean followsVillageSettings() {
+    return followsVillageSettings;
+  }
+
+  private boolean switchedOn() {
+    return !followsVillageSettings || MythicVillagesFeature.INSTANCE.enabled();
+  }
+
 //? if >=1.21 {
   @Override
   protected boolean isPlacementChunk(ChunkGeneratorStructureState state, int chunkX, int chunkZ) {
-    return MythicVillagesFeature.INSTANCE.enabled()
-        && super.isPlacementChunk(state, chunkX, chunkZ);
+    return switchedOn() && super.isPlacementChunk(state, chunkX, chunkZ);
   }
 
   @Override
@@ -141,7 +162,7 @@ public final class VillagePlacement extends RandomSpreadStructurePlacement {
 //?} else {
 /*  @Override
   protected boolean isPlacementChunk(ChunkGeneratorStructureState state, int chunkX, int chunkZ) {
-    return MythicVillagesFeature.INSTANCE.enabled()
+    return switchedOn()
         && super.isPlacementChunk(state, chunkX, chunkZ)
         && keepsClear(state, chunkX, chunkZ);
   }

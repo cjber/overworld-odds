@@ -290,6 +290,7 @@ class ContentDataTest {
         json("/data/overworldodds/worldgen/structure_set/mythic_villages/villages.json");
     JsonObject placement = set.getAsJsonObject("placement");
     assertEquals("overworldodds:village_spread", placement.get("type").getAsString());
+    assertTrue(placement.get("avoid").toString().contains("stillborough:cities"));
     assertTrue(placement.get("separation").getAsInt() < placement.get("spacing").getAsInt());
     Set<String> inSet = new java.util.HashSet<>();
     set.getAsJsonArray("structures")
