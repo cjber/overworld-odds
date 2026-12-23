@@ -221,7 +221,7 @@ Forts are rare: each 36 by 36 chunk area holds at most one, where the biome allo
 
 Keep the other keys in the section as they are. On a server, edit the server's file. Only chunks generated afterwards change, so it fits a new world best.
 
-Ores and wild crops are locked to regions. The world is split into square regions, 8 chunks wide by default, and each region gets one resource picked from the seed. Only that resource generates there, so iron might sit in one area and coal in the next, and some regions have none. While it is on, vanilla generation of the listed resources is switched off. The Nether has its own regions for gold, quartz and ancient debris.
+Ores and wild crops are locked to regions. The world is split into square regions, 8 chunks wide by default, and each region gets one resource picked from the seed. Only that resource generates there, so iron might sit in one area and coal in the next, and some regions have none. While it is on, vanilla generation of the listed resources is switched off, including the large iron and copper veins. The Nether has its own regions for gold, quartz and ancient debris.
 
 ![Iron ore in the wall of a cave in an iron region](docs/screenshots/regional-resources-iron-cluster.png)
 
