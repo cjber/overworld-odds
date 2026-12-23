@@ -18,7 +18,7 @@ public final class ZombieGolemsSettings {
   public double golemMaxHealth = 100.0;
   public double golemAttackDamage = 15.0;
   public double golemMovementSpeed = 0.25;
-  public double coreRadius = 32.0;
+  public double coreRadius = 96.0;
   public double coreSpawnReduction = 0.75;
   public int cureTicks = 3600;
   public double ironGolemInfectionChance = 0.5;

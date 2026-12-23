@@ -1,27 +1,27 @@
 {
   "schema": "mod-visual-proof/1",
   "standard": "mod-look/1",
-  "input_digest": "f698b06ca475fe897dc48bfb7ba355cea61b20eacacab276233c04efdcb32198",
+  "input_digest": "e96e6b88a74396384b02c7d8105a56a46e2a0e5751ab33b371d85b1d2f0b775d",
   "digest_scheme": 3,
-  "source_commit": "3a3431c2f3799541303ef0108b10588b56d0bf19",
+  "source_commit": "dab3b1326cd628c762fef439cdca93428cde57ae",
   "capture": {
     "script": "scripts/capture.sh",
-    "where": "https://github.com/cjber/overworld-odds/actions/runs/51164678206",
-    "finished_at": "2026-12-22T21:00:39Z"
+    "where": "https://github.com/cjber/overworld-odds/actions/runs/51205283933",
+    "finished_at": "2026-12-23T00:30:10Z"
   },
   "review": {
     "reviewer": "model:claude-sonnet-5-6",
-    "reviewed_at": "2026-12-22T21:06:55Z",
+    "reviewed_at": "2026-12-23T01:23:01Z",
     "coverage": {
       "verdict": "pass",
-      "note": "The CI gallery matches the shot list in scripts/capture.sh; this branch changes only whether zombies target Zombie Golems"
+      "note": "The CI gallery matches the shot list in scripts/capture.sh; the Infected Core tooltip shows the new 96 block radius"
     }
   },
   "images": [
     {
       "path": "docs/screenshots/ghosts-friend-warns.png",
       "kind": "capture",
-      "sha256": "919a4d8d65f61101869fc2ddab0a5523bb1fc50fc1db95c605b045d17023adeb",
+      "sha256": "daf4ead139b4eaf5389804a9db050fe08104327857c02f45ee9c9054cba959b1",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -32,12 +32,12 @@
         "LOOK-7": "pass",
         "LOOK-8": "pass"
       },
-      "note": "Friendly Ghost with hearts beside an outlined hostile by a village house"
+      "note": "Friendly ghost beside the player with hearts and a warned mob outline"
     },
     {
       "path": "docs/screenshots/ghosts-grumpy-lights.png",
       "kind": "capture",
-      "sha256": "68b06137ca8ab81be5c55f9db35477a19ef681ef2964dd247ad4f459e1913bf5",
+      "sha256": "d649955b1e377ce533daa4715a0ab14967131c851430b001ad56f06a8b0dd939",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -48,12 +48,12 @@
         "LOOK-7": "pass",
         "LOOK-8": "pass"
       },
-      "note": "Grumpy Ghost over a doused campfire and candle cake"
+      "note": "Grumpy ghost at a village house with torches and cake"
     },
     {
       "path": "docs/screenshots/ghosts-phases-blocks.png",
       "kind": "capture",
-      "sha256": "1e7b8332f0e10a5e9948dc162b01157c3858bc52a36d4ce171c4ac40dd27e839",
+      "sha256": "1e1480229543a49b484e7bcbe803ea52e1797f56ca67ce6056b4235270738a81",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -64,12 +64,12 @@
         "LOOK-7": "pass",
         "LOOK-8": "pass"
       },
-      "note": "Ghost half through a plank wall beside a lantern"
+      "note": "Ghost passing through a house wall"
     },
     {
       "path": "docs/screenshots/ghosts-playful-door.png",
       "kind": "capture",
-      "sha256": "0f1fb17a8bfab9180b2c1a408f35b5386372b3df9fd9c6d39ce0021ff5573807",
+      "sha256": "2aa16b246fb49c9fa3023c7493a76b6b8f6032a5e57d1ef7478c18c3a670e54d",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -80,12 +80,12 @@
         "LOOK-7": "pass",
         "LOOK-8": "pass"
       },
-      "note": "Playful Ghost with hearts beside a door"
+      "note": "Playful ghost at a door with hearts"
     },
     {
       "path": "docs/screenshots/ghosts-shy-hides.png",
       "kind": "capture",
-      "sha256": "902840db35b34051df08b6e0fe2287c39556922c49025ae8d3ce5ff997005dec",
+      "sha256": "020cf3191d5dacf781ead8cb4489677e1c9b856fe293188f302b3c13e5ad6822",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -96,12 +96,12 @@
         "LOOK-7": "pass",
         "LOOK-8": "pass"
       },
-      "note": "Shy Ghost against hay bales with particles"
+      "note": "Shy ghost beside hay bales"
     },
     {
       "path": "docs/screenshots/holdfasts-cache-chest.png",
       "kind": "capture",
-      "sha256": "d82300a9714c4e1cccaccef93e1a5cdba10248c97db9dee2e415eac4e62f7797",
+      "sha256": "d292824b6253089630d73d46fb02848a464f785418605d274141cc5543e48534",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -112,12 +112,12 @@
         "LOOK-7": "pass",
         "LOOK-8": "pass"
       },
-      "note": "Fort cache chest between a crafting table and barrel"
+      "note": "Fort interior with cache chest"
     },
     {
       "path": "docs/screenshots/holdfasts-plains-fort.png",
       "kind": "capture",
-      "sha256": "c129a0b3f8da9249c1f2707dcda5699b04eddb59ad0c5c36a564746759f4e7c4",
+      "sha256": "eab6b7e5f2812a075baacee7139b65344b27189a80ce71f914415e1d200cdc17",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -133,7 +133,7 @@
     {
       "path": "docs/screenshots/mythic-villages-egyptian-ankh.png",
       "kind": "capture",
-      "sha256": "8b26234689f16ff863bd8e07119cd1e1a40ba4859b2a293241368a4ab1a138a2",
+      "sha256": "9fb8fd05c02d20858b162286ad08691e9a90f445a96fc78b5f0c23e632f16a95",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -144,12 +144,12 @@
         "LOOK-7": "pass",
         "LOOK-8": "pass"
       },
-      "note": "Ankh outlines on mobs before the temple pylons"
+      "note": "Egyptian village with guardians"
     },
     {
       "path": "docs/screenshots/mythic-villages-egyptian-village.png",
       "kind": "capture",
-      "sha256": "a0ffa86427c93b00ca1d3448f28eed26476daa30573982f8a7d3e42fe0e40a09",
+      "sha256": "354dc292c0f7bdc2de6ad23bbcecdfd48c8e5c132943cce904722c3afddfbbcf",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -160,12 +160,12 @@
         "LOOK-7": "pass",
         "LOOK-8": "pass"
       },
-      "note": "Egyptian village temple and streets"
+      "note": "Egyptian village at sunset"
     },
     {
       "path": "docs/screenshots/mythic-villages-hellenic-guardian.png",
       "kind": "capture",
-      "sha256": "8028f84f1a4eeb5720db6c694e06bd32b99778b2186cd4e1eca6ff334bf23a45",
+      "sha256": "d49a3ece058fb2a8bce338e828b62e21f73a98bd6dc093b2bf2ceb723dc6db4d",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -176,12 +176,12 @@
         "LOOK-7": "pass",
         "LOOK-8": "pass"
       },
-      "note": "Minotaur before the shrine with its boss bar"
+      "note": "Minotaur guardian with boss bar before the temple"
     },
     {
       "path": "docs/screenshots/mythic-villages-hellenic-village.png",
       "kind": "capture",
-      "sha256": "f899cbef1f357e86d76a568a0735f65785347800823cdcab7071d3dbfc7cb83f",
+      "sha256": "eb6697664b8187a544e169fde015e1921f96dc25a813fca3c40ccb359ea28deb",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -192,12 +192,12 @@
         "LOOK-7": "pass",
         "LOOK-8": "pass"
       },
-      "note": "Hellenic village temple and merchants"
+      "note": "Hellenic village and temple"
     },
     {
       "path": "docs/screenshots/mythic-villages-japanese-village.png",
       "kind": "capture",
-      "sha256": "038a0db51a03a7884310183d3b817bd4415aaa3e83ea5bbd648d12b1f955f097",
+      "sha256": "1ba2f83d51477ba52890818394979c394a2dcbe862dd36de4e3e3274dfdbd636",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -208,12 +208,12 @@
         "LOOK-7": "pass",
         "LOOK-8": "pass"
       },
-      "note": "Japanese village with cherry trees and pagodas"
+      "note": "Japanese village rooftops"
     },
     {
       "path": "docs/screenshots/mythic-villages-norse-village.png",
       "kind": "capture",
-      "sha256": "d2e9569f43bd5276c739a154f2d4f0fe818e1497cc20b809de8aabbfb7c2818e",
+      "sha256": "d9adcd558950c29d256cf0919b54a7a966af1d301dcf608f6436bd2648d75708",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -224,12 +224,12 @@
         "LOOK-7": "pass",
         "LOOK-8": "pass"
       },
-      "note": "Norse village stave hall"
+      "note": "Norse village and stave hall"
     },
     {
       "path": "docs/screenshots/regional-resources-compass-reading.png",
       "kind": "capture",
-      "sha256": "f9a84f4cda7364a78099b829ba1060221ab95e446c6e8d204cccab9bac2bf1d9",
+      "sha256": "9daa08dfc1c829887026d052d5e610b7ab1cb34cd9f3130bcdaffb69b3199c9f",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -240,7 +240,7 @@
         "LOOK-7": "pass",
         "LOOK-8": "pass"
       },
-      "note": "Resource compass reading in a birch melon patch"
+      "note": "Compass reading in the action bar"
     },
     {
       "path": "docs/screenshots/regional-resources-iron-cluster.png",
@@ -256,12 +256,12 @@
         "LOOK-7": "pass",
         "LOOK-8": "pass"
       },
-      "note": "Iron ore cluster in a cave"
+      "note": "Exposed iron cluster in a cave"
     },
     {
       "path": "docs/screenshots/retrogen-preview.png",
       "kind": "capture",
-      "sha256": "082d4c8852fbf8778c60541ecdeb82cb955d4447ccd28f896d0d0089c6b2ccee",
+      "sha256": "59c0dda907353cf4f78c47ad9eacbf4426594cd854984b45673e5796df19efad",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -272,12 +272,12 @@
         "LOOK-7": "pass",
         "LOOK-8": "pass"
       },
-      "note": "Retrogen preview chat output over open plains"
+      "note": "Retrogen preview report in chat"
     },
     {
       "path": "docs/screenshots/retrogen-village.png",
       "kind": "capture",
-      "sha256": "8a341a9e4c1f7b11be9dc8e26ed039aee6fa0366f79ac35e9b7c99b5f2431cc2",
+      "sha256": "cbc7bb2481e0c93530d504180a346b4ad973eb4a42a50093664ba25637bee076",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -293,7 +293,7 @@
     {
       "path": "docs/screenshots/zombie-golems-curing.png",
       "kind": "capture",
-      "sha256": "51c37cd3a8bcc1974512dbe5543d2c9a577c512796dae53f21a963d38feed51f",
+      "sha256": "7cf1bcd7e642de547aee159bbd9e2fbba6413b9ce34d323371dc2b57d4059df3",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -304,12 +304,12 @@
         "LOOK-7": "pass",
         "LOOK-8": "pass"
       },
-      "note": "Zombie Golem with a golden apple held"
+      "note": "Zombie Golem being cured with a golden apple"
     },
     {
       "path": "docs/screenshots/zombie-golems-infected-core-tooltip.png",
       "kind": "capture",
-      "sha256": "b1843308c2a54be437e33bab38e28f6eb4886c5e97381c61f7b0e9f3d2b224ab",
+      "sha256": "2db1b6eb9782541f97d8a5e1753862be0ad6e290c7076c320108cbaaadb18f80",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -320,12 +320,12 @@
         "LOOK-7": "pass",
         "LOOK-8": "pass"
       },
-      "note": "Infected Core tooltip in the inventory"
+      "note": "Infected Core tooltip reads 96 blocks, matching the changed setting"
     },
     {
       "path": "docs/screenshots/zombie-golems-raid.png",
       "kind": "capture",
-      "sha256": "46a570bcb351beffae215728df3bc66240fe63486a8c5e07a76a6318ad2382d2",
+      "sha256": "de6a983fbca2174051248eee2ab07845f363574ab37a27fa09192a0ef3f74b40",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -336,7 +336,7 @@
         "LOOK-7": "pass",
         "LOOK-8": "pass"
       },
-      "note": "Zombie Golem standing among zombies at dusk"
+      "note": "Zombie Golem among zombies at dusk"
     },
     {
       "path": "media/icon-400.png",
@@ -345,7 +345,7 @@
       "checks": {
         "LOOK-10": "pass"
       },
-      "note": "Isometric voxel render of the Ghost, unchanged from main, readable at 64 px."
+      "note": "Isometric voxel Ghost icon, unchanged, readable small"
     }
   ]
 }

@@ -21,6 +21,8 @@ All notable changes to this project are documented here, in [Keep a Changelog](h
 - New holdfast courtyards keep their floor intact on slopes.
 - Zombies and zombie villagers no longer attack Zombie Golems, so a golem no longer kills the group that raised it.
 - The Kitsune Fan travels the full eight blocks when the path is clear.
+- The Infected Core now reaches 96 blocks by default, so it has an effect you can notice: at 32 blocks almost no spawn fell inside it.
+- Forts and mythic villages no longer generate on top of vanilla villages or Stillborough towns.
 
 - Mythic Villages merchants resume interrupted apprentice maps when you reopen the shop and tell you when the map is ready.
 - Maps added while trading include your reputation and Hero of the Village discounts immediately.

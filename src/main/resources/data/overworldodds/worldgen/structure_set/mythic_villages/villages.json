@@ -54,6 +54,10 @@
       {
         "structure_set": "overworldodds:holdfasts/forts",
         "chunk_count": 6
+      },
+      {
+        "structure_set": "stillborough:cities",
+        "chunk_count": 10
       }
     ]
   }

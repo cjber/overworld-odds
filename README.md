@@ -93,13 +93,13 @@ A zombie golem leading a pack of zombies into a village at sunset.
 
 A golden apple used on a weakened zombie golem starts the cure.
 
-![The Infected Core tooltip: it cuts hostile spawns within 32 blocks by 75% while carried](docs/screenshots/zombie-golems-infected-core-tooltip.png)
+![The Infected Core tooltip: it cuts hostile spawns within 96 blocks by 75% while carried](docs/screenshots/zombie-golems-infected-core-tooltip.png)
 
-The Infected Core tooltip: it cuts hostile spawns within 32 blocks by 75% while carried.
+The Infected Core tooltip: it cuts hostile spawns within 96 blocks by 75% while carried.
 
 - Every 5 seconds each adult zombie villager has a 1% chance to raise a golem, plus 1% for every other zombie villager within 16 blocks, up to 10%. At most 2 golems stand within 32 blocks of each other, and none rise on Peaceful.
 - A Zombie Golem drops an Infected Core, 2 to 4 iron ingots and up to 2 poppies.
-- Carrying an Infected Core cuts hostile spawns within 32 blocks of you by 75%.
+- Carrying an Infected Core cuts hostile spawns within 96 blocks of you by 75%. Vanilla never spawns mobs within 24 blocks of a player, so the radius reaches well past that.
 - A Zombie Golem that kills an Iron Golem turns it into a Zombie Golem half the time. One that kills a villager turns it into a zombie villager.
 - To cure one, give it Weakness, then use a golden apple or an iron block on it. After 3 minutes it becomes an Iron Golem again.
 - The advancements are Rust and Moss (defeat a Zombie Golem) and Core Collection (pick up an Infected Core).
@@ -118,7 +118,7 @@ Config section `zombie_golems`:
 | `golemMaxHealth` | `100.0` | Zombie Golem health |
 | `golemAttackDamage` | `15.0` | Zombie Golem attack damage |
 | `golemMovementSpeed` | `0.25` | Zombie Golem speed |
-| `coreRadius` | `32.0` | Radius of the Infected Core effect |
+| `coreRadius` | `96.0` | Radius of the Infected Core effect |
 | `coreSpawnReduction` | `0.75` | Share of hostile spawns the core cancels |
 | `cureTicks` | `3600` | Ticks a cure takes |
 | `ironGolemInfectionChance` | `0.5` | Chance a killed Iron Golem becomes a Zombie Golem |
@@ -207,7 +207,7 @@ Inside a holdfast: the cache chest beside a crafting table and a barrel.
 
 Each fort is 17 by 17 blocks with a five block wall, arrow slits on every side and a firing step reached by stairs beside the gate. A lean-to along the north wall holds a crafting table, a barrel, hay and one chest of supplies: arrows, food, coal, torches, a few raw materials and sometimes a worn bow, crossbow, shield or iron sword. Forts have no mobs and no spawner.
 
-Forts are rare, about one per 36 by 36 chunk area where the biome allows. Find the nearest with `/locate structure #overworldodds:holdfasts/forts`. The config section `holdfasts` has only `enabled`.
+Forts are rare, about one per 36 by 36 chunk area where the biome allows, and they keep clear of vanilla villages and of Stillborough towns. Find the nearest with `/locate structure #overworldodds:holdfasts/forts`. The config section `holdfasts` has only `enabled`.
 
 ## Regional Resources
 
