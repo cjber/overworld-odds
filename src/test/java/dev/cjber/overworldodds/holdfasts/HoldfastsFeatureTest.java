@@ -33,9 +33,10 @@ class HoldfastsFeatureTest {
     assertEquals("overworldodds:village_spread", placement.get("type").getAsString());
     List<String> avoided = new ArrayList<>();
     for (var rule : placement.getAsJsonArray("avoid")) {
-      avoided.add(rule.getAsJsonObject().get("structure_set").getAsString());
+      var avoid = rule.getAsJsonObject();
+      avoided.add(avoid.get("structure_set").getAsString() + " " + avoid.get("chunk_count").getAsInt());
     }
-    assertEquals(List.of("minecraft:villages", "stillborough:cities"), avoided);
+    assertEquals(List.of("minecraft:villages 8", "stillborough:cities 8"), avoided);
   }
 
   @Test
