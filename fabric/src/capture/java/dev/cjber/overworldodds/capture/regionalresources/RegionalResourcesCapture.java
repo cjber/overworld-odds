@@ -16,6 +16,7 @@ import java.util.Comparator;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
+import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.minecraft.client.server.IntegratedServer;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -78,7 +79,7 @@ public final class RegionalResourcesCapture implements Capture {
           new Shot("iron-cluster", Kind.ORE, "iron", 5.0, 0.0),
           new Shot("compass-reading", Kind.COMPASS, "melon", 10.0, 4.0, 8, 40, "diamond", 20));
 
-  /** Resource to tune the compass to before using it at frame time; empty for none. */
+  /** Resource the held compass is tuned to and used for; empty for none. */
   private String compassTuned = "";
 
   @Override
@@ -103,12 +104,10 @@ public final class RegionalResourcesCapture implements Capture {
       steps.add(
           Step.shot(
               shot.file(),
-              client -> {
-                IntegratedServer server = client.getSingleplayerServer();
-                server.executeBlocking(() -> runFrame(server));
-              },
+              client -> {},
               shot.settle));
     }
+    ServerTickEvents.END_SERVER_TICK.register(this::holdReading);
     return steps;
   }
 
@@ -155,13 +154,13 @@ public final class RegionalResourcesCapture implements Capture {
     throw new IllegalStateException("no usable region for " + shot.name);
   }
 
-  private void runFrame(IntegratedServer server) {
+  /** The action bar clears after 60 ticks and terrain can still be building then, so use it again. */
+  private void holdReading(MinecraftServer server) {
+    if (compassTuned.isEmpty() || server.getTickCount() % 20 != 0) return;
     ServerPlayer player = server.getPlayerList().getPlayers().get(0);
-    if (!compassTuned.isEmpty()) {
-      ItemStack compass = player.getItemInHand(InteractionHand.MAIN_HAND);
-      ProspectorsCompassItem.setTarget(compass, compassTuned);
-      compass.use(player.serverLevel(), player, InteractionHand.MAIN_HAND);
-    }
+    ItemStack compass = player.getItemInHand(InteractionHand.MAIN_HAND);
+    ProspectorsCompassItem.setTarget(compass, compassTuned);
+    compass.use(player.serverLevel(), player, InteractionHand.MAIN_HAND);
   }
 
   private ResourceConfig resourceById(Settings config, String id) {
