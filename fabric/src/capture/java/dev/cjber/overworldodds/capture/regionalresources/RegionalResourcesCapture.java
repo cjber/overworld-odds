@@ -155,10 +155,12 @@ public final class RegionalResourcesCapture implements Capture {
    */
   private void holdReading(MinecraftServer server) {
     if (compassTuned.isEmpty() || server.getTickCount() % 20 != 0) return;
-    ServerPlayer player = server.getPlayerList().getPlayers().get(0);
-    ItemStack compass = player.getItemInHand(InteractionHand.MAIN_HAND);
-    ProspectorsCompassItem.setTarget(compass, compassTuned);
-    compass.use(player.serverLevel(), player, InteractionHand.MAIN_HAND);
+    // Empty while the server stops: the player leaves before its last tick ends.
+    for (ServerPlayer player : server.getPlayerList().getPlayers()) {
+      ItemStack compass = player.getItemInHand(InteractionHand.MAIN_HAND);
+      ProspectorsCompassItem.setTarget(compass, compassTuned);
+      compass.use(player.serverLevel(), player, InteractionHand.MAIN_HAND);
+    }
   }
 
   private ResourceConfig resourceById(Settings config, String id) {
