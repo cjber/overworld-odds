@@ -21,9 +21,7 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 //? if >=1.21 {
 import net.minecraft.util.datafix.DataFixTypes;
-//?} else {
-/*
-*///?}
+//?}
 import net.minecraft.world.level.saveddata.SavedData;
 //? if >=1.21.11 {
 import net.minecraft.world.level.saveddata.SavedDataType;

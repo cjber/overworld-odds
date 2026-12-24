@@ -9,9 +9,7 @@ import java.util.List;
 import net.minecraft.core.BlockPos;
 //? if >=1.21 {
 import net.minecraft.core.component.DataComponents;
-//?} else {
-/*
-*///?}
+//?}
 import net.minecraft.core.particles.DustParticleOptions;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
@@ -38,9 +36,7 @@ import java.util.function.Consumer;
 //?}
 //? if >=1.21 {
 import net.minecraft.world.item.component.CustomData;
-//?} else {
-/*
-*///?}
+//?}
 import net.minecraft.world.level.Level;
 
 /**

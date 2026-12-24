@@ -49,9 +49,7 @@ import net.minecraft.world.entity.EntitySpawnReason;
 //? if >=1.21 {
 import java.util.Optional;
 import net.minecraft.world.item.trading.ItemCost;
-//?} else {
-/*
-*///?}
+//?}
 
 /** Version differences that more than one class meets. */
 public final class Compat {
