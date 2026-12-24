@@ -15,11 +15,14 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Set;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.item.CreativeModeTab;
 import net.minecraft.world.item.Item;
+import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.levelgen.placement.PlacedFeature;
 
 /**
@@ -35,6 +38,12 @@ public final class RegionalResourcesFeature extends Feature<Settings> {
       ResourceKey.create(Registries.PLACED_FEATURE, OverworldOdds.id("regional_ore"));
   public static final ResourceKey<PlacedFeature> REGIONAL_CROP_KEY =
       ResourceKey.create(Registries.PLACED_FEATURE, OverworldOdds.id("regional_crop"));
+
+  /** The ore and deepslate ore of each metal vanilla also lays in large veins. */
+  private static final List<Set<String>> VEIN_METALS =
+      List.of(
+          Set.of("minecraft:iron_ore", "minecraft:deepslate_iron_ore"),
+          Set.of("minecraft:copper_ore", "minecraft:deepslate_copper_ore"));
 
   private static final ResourceKey<CreativeModeTab> TOOLS_TAB =
       ResourceKey.create(Registries.CREATIVE_MODE_TAB, Ids.minecraft("tools_and_utilities"));
@@ -95,6 +104,27 @@ public final class RegionalResourcesFeature extends Feature<Settings> {
       }
     }
     Platform.get().addRegionalBiomeFeatures(removed, REGIONAL_ORE_KEY, REGIONAL_CROP_KEY);
+  }
+
+  /**
+   * Whether vanilla's large veins of this ore stay off: the mode replaces the metal's vanilla
+   * generation, and veins come from the noise settings, out of reach of biome modifications.
+   */
+  public boolean switchesOffVein(Block veinOre) {
+    if (!enabled()) {
+      return false;
+    }
+    String id = BuiltInRegistries.BLOCK.getKey(veinOre).toString();
+    return VEIN_METALS.stream()
+        .filter(metal -> metal.contains(id))
+        .anyMatch(metal ->
+            config().resources.stream()
+                .anyMatch(resource ->
+                    resource.isOre()
+                        && ResourceConfig.OVERWORLD.equals(resource.dimension)
+                        && !resource.replace.isEmpty()
+                        && (metal.contains(resource.block)
+                            || metal.contains(resource.deepslateBlock))));
   }
 
   /**

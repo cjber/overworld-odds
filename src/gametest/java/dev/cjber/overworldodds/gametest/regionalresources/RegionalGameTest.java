@@ -16,9 +16,14 @@ import dev.cjber.overworldodds.regionalresources.item.ProspectorsCompassItem;
 import dev.cjber.overworldodds.regionalresources.world.RegionMath;
 import dev.cjber.overworldodds.regionalresources.world.RegionSearch;
 import java.io.IOException;
+//? if <26.4.1 {
+import java.lang.reflect.Method;
+//?}
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
+import java.util.HashSet;
+import java.util.Set;
 import java.util.List;
 import dev.cjber.overworldodds.platform.Platform;
 import net.minecraft.core.BlockPos;
@@ -33,10 +38,26 @@ import net.minecraft.world.InteractionHand;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.SweetBerryBushBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.levelgen.placement.PlacedFeature;
+//? if <26.4.1 {
+import net.minecraft.world.level.levelgen.DensityFunction;
+import net.minecraft.world.level.levelgen.DensityFunctions;
+import net.minecraft.world.level.levelgen.NoiseChunk;
+import net.minecraft.world.level.levelgen.OreVeinifier;
+//?} else {
+/*import net.minecraft.world.level.levelgen.RandomState;
+import net.minecraft.world.level.levelgen.densityfunction.DensityFunction;
+import net.minecraft.world.level.levelgen.densityfunction.DensityFunctions;
+import net.minecraft.world.level.levelgen.densityfunction.DensityVolume;
+import net.minecraft.world.level.levelgen.densityfunction.SamplerContext;
+import net.minecraft.world.level.levelgen.material.MaterialRuleContext;
+import net.minecraft.world.level.levelgen.material.rule.OreVeinRule;
+import net.minecraft.world.level.levelgen.material.rule.RuleEvaluator;
+*///?}
 
 public final class RegionalGameTest {
   private static final RegionalResourcesFeature FEATURE = RegionalResourcesFeature.INSTANCE;
@@ -57,6 +78,7 @@ public final class RegionalGameTest {
       checkMultipleClusters(level, base + 700);
       checkCommands(level);
       checkReload(level);
+      checkVanillaOreVeins(level);
     } catch (AssertionError error) {
       FEATURE.setConfig(previous);
       helper.fail(String.valueOf(error.getMessage()));
@@ -598,6 +620,99 @@ public final class RegionalGameTest {
     }
     return result.value();
   }
+
+  /** Vanilla's large veins follow the mode's replacement of their metal. */
+  private static void checkVanillaOreVeins(ServerLevel level) {
+    Settings config = Settings.defaults();
+    FEATURE.setConfig(config);
+    Set<Block> iron = veinBlocks(level, false);
+    require(iron.isEmpty(), "vanilla iron veins stay off while iron is regional, found " + iron);
+    Set<Block> copper = veinBlocks(level, true);
+    require(
+        copper.isEmpty(), "vanilla copper veins stay off while copper is regional, found " + copper);
+
+    config.resources.removeIf(resource -> resource.id.equals("iron"));
+    require(
+        veinBlocks(level, false).contains(Blocks.DEEPSLATE_IRON_ORE),
+        "iron veins generate while iron is not a regional resource");
+    require(veinBlocks(level, true).isEmpty(), "copper veins stay off on their own");
+
+    FeatureSwitch.with(
+        FEATURE,
+        false,
+        () -> {
+          require(
+              veinBlocks(level, false).contains(Blocks.DEEPSLATE_IRON_ORE),
+              "a switched-off feature leaves iron veins alone");
+          require(
+              veinBlocks(level, true).contains(Blocks.COPPER_ORE),
+              "a switched-off feature leaves copper veins alone");
+        });
+  }
+
+  /** The blocks vanilla's vein generator lays in one chunk where its noise is all vein. */
+  private static Set<Block> veinBlocks(ServerLevel level, boolean copper) {
+    Set<Block> found = new HashSet<>();
+//? if <26.4.1 {
+    NoiseChunk.BlockStateFiller veins = veinFiller(level, copper);
+//?} else {
+/*    OreVeinRule.VeinType type =
+        copper ? OreVeinRule.VeinType.COPPER : OreVeinRule.VeinType.IRON;
+    DensityFunction all = DensityFunctions.constant(1.0F);
+    RandomState random = level.getChunkSource().randomState();
+    MaterialRuleContext context =
+        new MaterialRuleContext(
+            random.materialSystem(),
+            random,
+            new DensityVolume(16, 128, 16, 0, -64, 0),
+            random.samplersWithContext(SamplerContext.EMPTY_UNCACHED),
+            null,
+            Set.of());
+    // Vanilla skips the ore where the filler gap is not negative.
+    RuleEvaluator veins =
+        type.create(all, all, DensityFunctions.constant(-1.0F)).compile(context);
+*///?}
+    for (int x = 0; x < 16; x++) {
+      for (int z = 0; z < 16; z++) {
+        for (int y = -64; y < 64; y++) {
+//? if <26.4.1 {
+          BlockState state = veins.calculate(new DensityFunction.SinglePointContext(x, y, z));
+//?} else {
+/*          context.updateXZ(x, z, 0, 0);
+          context.updateY(1, 1, Integer.MIN_VALUE, y);
+          BlockState state = veins.tryApply(x, y, z);
+*///?}
+          if (state != null) {
+            found.add(state.getBlock());
+          }
+        }
+      }
+    }
+    return found;
+  }
+
+//? if <26.4.1 {
+  private static NoiseChunk.BlockStateFiller veinFiller(ServerLevel level, boolean copper) {
+    // Protected, and found by its shape so that every loader's names match.
+    for (Method method : OreVeinifier.class.getDeclaredMethods()) {
+      if (method.getReturnType() == NoiseChunk.BlockStateFiller.class) {
+        try {
+          method.setAccessible(true);
+          return (NoiseChunk.BlockStateFiller)
+              method.invoke(
+                  null,
+                  DensityFunctions.constant(copper ? 1.0 : -1.0),
+                  DensityFunctions.constant(-1.0),
+                  DensityFunctions.constant(1.0),
+                  RandomSource.create(level.getSeed()).forkPositional());
+        } catch (ReflectiveOperationException error) {
+          throw new AssertionError(error);
+        }
+      }
+    }
+    throw new AssertionError("vanilla's vein generator is missing");
+  }
+//?}
 
   private static void checkReload(ServerLevel level) {
     Path path = Platform.get().configDir().resolve(ConfigFile.FILE_NAME);

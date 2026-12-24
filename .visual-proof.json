@@ -1,27 +1,27 @@
 {
   "schema": "mod-visual-proof/1",
   "standard": "mod-look/1",
-  "input_digest": "e96e6b88a74396384b02c7d8105a56a46e2a0e5751ab33b371d85b1d2f0b775d",
+  "input_digest": "d99f6e9d095473bbfbbdb4f33ab05325406fc8a28165ebaf217b6300a5dc9ea4",
   "digest_scheme": 3,
-  "source_commit": "dab3b1326cd628c762fef439cdca93428cde57ae",
+  "source_commit": "e87cf173e9aa7fdf0e693df0cb91b1ed6b745757",
   "capture": {
     "script": "scripts/capture.sh",
-    "where": "https://github.com/cjber/overworld-odds/actions/runs/51205283933",
-    "finished_at": "2026-12-23T00:30:10Z"
+    "where": "https://github.com/cjber/overworld-odds/actions/runs/51469003938",
+    "finished_at": "2026-12-24T00:27:16Z"
   },
   "review": {
-    "reviewer": "model:claude-sonnet-5-6",
-    "reviewed_at": "2026-12-23T01:23:01Z",
+    "reviewer": "model:claude-opus-5-6",
+    "reviewed_at": "2026-12-24T07:50:18Z",
     "coverage": {
       "verdict": "pass",
-      "note": "The CI gallery matches the shot list in scripts/capture.sh; the Infected Core tooltip shows the new 96 block radius"
+      "note": "The CI gallery matches the shot list in scripts/capture.sh. The vein change removes blocks underground and no shot frames a vein; block counts from a server walk are in the PR"
     }
   },
   "images": [
     {
       "path": "docs/screenshots/ghosts-friend-warns.png",
       "kind": "capture",
-      "sha256": "daf4ead139b4eaf5389804a9db050fe08104327857c02f45ee9c9054cba959b1",
+      "sha256": "02590418df4a33020477a31749f3c4f9a93370e2091e4f3d730a58aed3fb1139",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -32,12 +32,12 @@
         "LOOK-7": "pass",
         "LOOK-8": "pass"
       },
-      "note": "Friendly ghost beside the player with hearts and a warned mob outline"
+      "note": "Friendly ghost with hearts beside a village house, a mob behind the wall outlined"
     },
     {
       "path": "docs/screenshots/ghosts-grumpy-lights.png",
       "kind": "capture",
-      "sha256": "d649955b1e377ce533daa4715a0ab14967131c851430b001ad56f06a8b0dd939",
+      "sha256": "3b2e68af24e194abfc595a4e68473beebefe29c0211ce569b038058c72c3bc03",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -53,7 +53,7 @@
     {
       "path": "docs/screenshots/ghosts-phases-blocks.png",
       "kind": "capture",
-      "sha256": "1e1480229543a49b484e7bcbe803ea52e1797f56ca67ce6056b4235270738a81",
+      "sha256": "cb4d822fae97ecd600005b6eee383dc6f7b63fa3f40ac00c155426cc313ff36d",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -64,12 +64,12 @@
         "LOOK-7": "pass",
         "LOOK-8": "pass"
       },
-      "note": "Ghost passing through a house wall"
+      "note": "Ghost half way out of a house wall beside a lantern"
     },
     {
       "path": "docs/screenshots/ghosts-playful-door.png",
       "kind": "capture",
-      "sha256": "2aa16b246fb49c9fa3023c7493a76b6b8f6032a5e57d1ef7478c18c3a670e54d",
+      "sha256": "8a10a7d97051704457350f2dbefa676bdd06e10a80b7c036c9b47ab0bfa6bb3b",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -85,7 +85,7 @@
     {
       "path": "docs/screenshots/ghosts-shy-hides.png",
       "kind": "capture",
-      "sha256": "020cf3191d5dacf781ead8cb4489677e1c9b856fe293188f302b3c13e5ad6822",
+      "sha256": "64348b7f2132b6a84fd1645462cdea24245aae813c2d8208a224dd16e2828903",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -101,7 +101,7 @@
     {
       "path": "docs/screenshots/holdfasts-cache-chest.png",
       "kind": "capture",
-      "sha256": "d292824b6253089630d73d46fb02848a464f785418605d274141cc5543e48534",
+      "sha256": "fdd075c2b32795debd11d40675ec57b746a5c4847d9a40935e1f7ad0aafcb31d",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -117,7 +117,7 @@
     {
       "path": "docs/screenshots/holdfasts-plains-fort.png",
       "kind": "capture",
-      "sha256": "eab6b7e5f2812a075baacee7139b65344b27189a80ce71f914415e1d200cdc17",
+      "sha256": "160fd89a1c1f24e0da8c8241c17b91538496fb82ff13f3b3043e10ab9765c280",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -133,7 +133,7 @@
     {
       "path": "docs/screenshots/mythic-villages-egyptian-ankh.png",
       "kind": "capture",
-      "sha256": "9fb8fd05c02d20858b162286ad08691e9a90f445a96fc78b5f0c23e632f16a95",
+      "sha256": "e31cf43dddf8467fdd03bf8ff752f1500d1a2b839ca16b271c1565b24849280e",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -149,7 +149,7 @@
     {
       "path": "docs/screenshots/mythic-villages-egyptian-village.png",
       "kind": "capture",
-      "sha256": "354dc292c0f7bdc2de6ad23bbcecdfd48c8e5c132943cce904722c3afddfbbcf",
+      "sha256": "60d7aaafae8901a0c8b5420cdde9ea0963abaa6bfa0973b9ef81361c0ddec576",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -165,7 +165,7 @@
     {
       "path": "docs/screenshots/mythic-villages-hellenic-guardian.png",
       "kind": "capture",
-      "sha256": "d49a3ece058fb2a8bce338e828b62e21f73a98bd6dc093b2bf2ceb723dc6db4d",
+      "sha256": "f1bfcae659fb8fe027ae6ac0dc497a717865ee2573c1ce28cc462937afcfb4a8",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -181,7 +181,7 @@
     {
       "path": "docs/screenshots/mythic-villages-hellenic-village.png",
       "kind": "capture",
-      "sha256": "eb6697664b8187a544e169fde015e1921f96dc25a813fca3c40ccb359ea28deb",
+      "sha256": "3104e0075ddf971ca7afbdef625998235a3ab25b646bcc59d08b23443f2ebbce",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -197,7 +197,7 @@
     {
       "path": "docs/screenshots/mythic-villages-japanese-village.png",
       "kind": "capture",
-      "sha256": "1ba2f83d51477ba52890818394979c394a2dcbe862dd36de4e3e3274dfdbd636",
+      "sha256": "aa4bd295ce15e6ade7d663330704878f21662e7e84e865e9dffc389da2e43bfa",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -213,7 +213,7 @@
     {
       "path": "docs/screenshots/mythic-villages-norse-village.png",
       "kind": "capture",
-      "sha256": "d9adcd558950c29d256cf0919b54a7a966af1d301dcf608f6436bd2648d75708",
+      "sha256": "98a5af569e6d3998aa5d2c111763ec49d21af776976faaa6b092752505188359",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -229,7 +229,7 @@
     {
       "path": "docs/screenshots/regional-resources-compass-reading.png",
       "kind": "capture",
-      "sha256": "9daa08dfc1c829887026d052d5e610b7ab1cb34cd9f3130bcdaffb69b3199c9f",
+      "sha256": "73ab1add0fec7fbbaef48e0f0c77131a91b5bef7ea4c180133a0c9b5ec6095d9",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -256,12 +256,12 @@
         "LOOK-7": "pass",
         "LOOK-8": "pass"
       },
-      "note": "Exposed iron cluster in a cave"
+      "note": "Exposed iron cluster in a cave, identical to the last proof"
     },
     {
       "path": "docs/screenshots/retrogen-preview.png",
       "kind": "capture",
-      "sha256": "59c0dda907353cf4f78c47ad9eacbf4426594cd854984b45673e5796df19efad",
+      "sha256": "69a83749f3e0eb2ccdf9bec805b3d5c091e90b756c1c6b3b66eef34d7cc3e1df",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -277,7 +277,7 @@
     {
       "path": "docs/screenshots/retrogen-village.png",
       "kind": "capture",
-      "sha256": "cbc7bb2481e0c93530d504180a346b4ad973eb4a42a50093664ba25637bee076",
+      "sha256": "76590341f26de1cdd23816bd9d472e8d2b63269ef7bf205bd8d79d794d0366e0",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -293,7 +293,7 @@
     {
       "path": "docs/screenshots/zombie-golems-curing.png",
       "kind": "capture",
-      "sha256": "7cf1bcd7e642de547aee159bbd9e2fbba6413b9ce34d323371dc2b57d4059df3",
+      "sha256": "9c4a04454c9b7c5c57031d18b95b46f523f0f0b0aee1d794ada9d2b6614c1b16",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -309,7 +309,7 @@
     {
       "path": "docs/screenshots/zombie-golems-infected-core-tooltip.png",
       "kind": "capture",
-      "sha256": "2db1b6eb9782541f97d8a5e1753862be0ad6e290c7076c320108cbaaadb18f80",
+      "sha256": "e5f02377ee2df7826c15cd742d665a9f02d34ac8ae6ef0e4152f1620200ef818",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -320,12 +320,12 @@
         "LOOK-7": "pass",
         "LOOK-8": "pass"
       },
-      "note": "Infected Core tooltip reads 96 blocks, matching the changed setting"
+      "note": "Infected Core tooltip states 96 blocks and 75%"
     },
     {
       "path": "docs/screenshots/zombie-golems-raid.png",
       "kind": "capture",
-      "sha256": "de6a983fbca2174051248eee2ab07845f363574ab37a27fa09192a0ef3f74b40",
+      "sha256": "e773857135b36462b914aad5f49ef5b3e72fad44a1e1f76e475935d5b198a803",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
