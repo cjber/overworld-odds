@@ -8,8 +8,6 @@ import com.mojang.serialization.Codec;
 import java.util.ArrayList;
 //?} else if >=1.21 {
 /*import net.minecraft.core.HolderLookup;
-*///?} else {
-/*
 *///?}
 //? if <1.21.11 {
 /*import net.minecraft.nbt.CompoundTag;
@@ -52,8 +50,6 @@ public final class PlacedStructures extends SavedData {
 //?} else if >=1.21 {
 /*  private static final SavedData.Factory<PlacedStructures> FACTORY =
       new SavedData.Factory<>(PlacedStructures::new, PlacedStructures::load, DataFixTypes.LEVEL);
-*///?} else {
-/*
 *///?}
 
   private final Set<String> placements = new HashSet<>();
