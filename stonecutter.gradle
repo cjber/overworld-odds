@@ -29,6 +29,16 @@ allprojects {
     }
 }
 
+// Stonecutter needs Gradle on Java 25, which Minecraft below 26.4.1 predates: compile, test and run
+// those versions on Java 21.
+subprojects {
+    plugins.withType(JavaPlugin).configureEach {
+        if (project.name in ['1.20.1', '1.21.1', '1.21.11']) {
+            java.toolchain.languageVersion = JavaLanguageVersion.of(21)
+        }
+    }
+}
+
 repositories {
     mavenCentral()
     gradlePluginPortal()

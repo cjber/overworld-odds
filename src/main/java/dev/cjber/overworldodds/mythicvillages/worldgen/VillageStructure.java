@@ -31,9 +31,7 @@ import net.minecraft.world.level.levelgen.structure.StructureType;
 import net.minecraft.world.level.levelgen.structure.pieces.PiecesContainer;
 //? if >=1.21 {
 import net.minecraft.world.level.levelgen.structure.pools.DimensionPadding;
-//?} else {
-/*
-*///?}
+//?}
 import net.minecraft.world.level.levelgen.structure.pools.JigsawPlacement;
 //? if >=1.21.11 {
 import net.minecraft.world.level.levelgen.structure.structures.JigsawStructure;
@@ -42,9 +40,7 @@ import net.minecraft.world.level.levelgen.structure.pools.StructureTemplatePool;
 //? if >=1.21 {
 import net.minecraft.world.level.levelgen.structure.pools.alias.PoolAliasLookup;
 import net.minecraft.world.level.levelgen.structure.templatesystem.LiquidSettings;
-//?} else {
-/*
-*///?}
+//?}
 
 /**
  * A jigsaw structure that looks around its chunk for the most level dry ground and starts there, or

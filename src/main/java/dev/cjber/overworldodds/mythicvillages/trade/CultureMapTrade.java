@@ -12,9 +12,7 @@ import java.util.WeakHashMap;
 import net.minecraft.core.BlockPos;
 //? if >=1.21 {
 import net.minecraft.core.component.DataComponents;
-//?} else {
-/*
-*///?}
+//?}
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;

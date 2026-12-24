@@ -1,6 +1,6 @@
 # Contributing
 
-Use JDK 21 for Minecraft 1.20.1 to 1.21.11, or JDK 25 for 26.4.1, and the Gradle wrapper. The eight cells are Fabric and Forge on 1.20.1, and Fabric and NeoForge on 1.21.1, 1.21.11 and 26.4.1.
+Install JDK 21 and JDK 25 or newer, and run the Gradle wrapper on the newer one. Gradle picks JDK 21 itself for Minecraft 1.20.1 to 1.21.11. The eight cells are Fabric and Forge on 1.20.1, and Fabric and NeoForge on 1.21.1, 1.21.11 and 26.4.1.
 - `./gradlew spotlessApply` formats the Java.
 - `./gradlew --no-daemon --max-workers=2 -Dorg.gradle.jvmargs=-Xmx2g :fabric:1.21.1:classes :fabric:1.21.1:gametestClasses` is a fast compile check for one cell.
 - `./gradlew --no-daemon --max-workers=2 -Dorg.gradle.jvmargs=-Xmx2g :1.21.1:test :fabric:1.21.1:build :fabric:1.21.1:runGameTest` is the full gate for one cell: unit tests, the jar and the gametests. Use the matching `:fabric:<version>`, `:forge:1.20.1` or `:neoforge:<version>` project for the other seven cells, one cell at a time, then run `./gradlew --stop`.

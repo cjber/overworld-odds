@@ -22,7 +22,10 @@ jobs:
           persist-credentials: false
       - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
         with:
-          java-version: '21'
+          # Gradle runs on the last one; the captured 1.21.1 client runs on Java 21.
+          java-version: |
+            21
+            25
           distribution: 'microsoft'
           cache: 'gradle'
       - run: sudo apt-get update && sudo apt-get install -y --no-install-recommends xvfb xauth libgl1-mesa-dri libglx-mesa0 python3-pil

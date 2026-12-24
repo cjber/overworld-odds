@@ -8,8 +8,6 @@ import com.mojang.serialization.Codec;
 import java.util.ArrayList;
 //?} else if >=1.21 {
 /*import net.minecraft.core.HolderLookup;
-*///?} else {
-/*
 *///?}
 //? if <1.21.11 {
 /*import net.minecraft.nbt.CompoundTag;
@@ -21,9 +19,7 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 //? if >=1.21 {
 import net.minecraft.util.datafix.DataFixTypes;
-//?} else {
-/*
-*///?}
+//?}
 import net.minecraft.world.level.saveddata.SavedData;
 //? if >=1.21.11 {
 import net.minecraft.world.level.saveddata.SavedDataType;
@@ -54,8 +50,6 @@ public final class PlacedStructures extends SavedData {
 //?} else if >=1.21 {
 /*  private static final SavedData.Factory<PlacedStructures> FACTORY =
       new SavedData.Factory<>(PlacedStructures::new, PlacedStructures::load, DataFixTypes.LEVEL);
-*///?} else {
-/*
 *///?}
 
   private final Set<String> placements = new HashSet<>();
