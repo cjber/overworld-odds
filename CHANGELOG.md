@@ -18,6 +18,7 @@ All notable changes to this project are documented here, in [Keep a Changelog](h
 
 ### Fixed
 
+- Regional Resources now switches off vanilla's large iron and copper veins, so those metals no longer turn up outside their own regions.
 - New holdfast courtyards keep their floor intact on slopes.
 - Zombies and zombie villagers no longer attack Zombie Golems, so a golem no longer kills the group that raised it.
 - The Kitsune Fan travels the full eight blocks when the path is clear.
