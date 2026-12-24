@@ -101,11 +101,7 @@ public final class RegionalResourcesCapture implements Capture {
                 server.executeBlocking(() -> runSetup(server, shot));
               },
               CHUNK_WAIT_TICKS));
-      steps.add(
-          Step.shot(
-              shot.file(),
-              client -> {},
-              shot.settle));
+      steps.add(Step.shot(shot.file(), client -> {}, shot.settle));
     }
     ServerTickEvents.END_SERVER_TICK.register(this::holdReading);
     return steps;
@@ -154,7 +150,9 @@ public final class RegionalResourcesCapture implements Capture {
     throw new IllegalStateException("no usable region for " + shot.name);
   }
 
-  /** The action bar clears after 60 ticks and terrain can still be building then, so use it again. */
+  /**
+   * The action bar clears after 60 ticks and terrain can still be building then, so use it again.
+   */
   private void holdReading(MinecraftServer server) {
     if (compassTuned.isEmpty() || server.getTickCount() % 20 != 0) return;
     ServerPlayer player = server.getPlayerList().getPlayers().get(0);
