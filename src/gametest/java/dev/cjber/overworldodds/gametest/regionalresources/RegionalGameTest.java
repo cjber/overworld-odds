@@ -49,7 +49,8 @@ import net.minecraft.world.level.levelgen.DensityFunctions;
 import net.minecraft.world.level.levelgen.NoiseChunk;
 import net.minecraft.world.level.levelgen.OreVeinifier;
 //?} else {
-/*import net.minecraft.world.level.levelgen.densityfunction.DensityFunction;
+/*import net.minecraft.world.level.levelgen.RandomState;
+import net.minecraft.world.level.levelgen.densityfunction.DensityFunction;
 import net.minecraft.world.level.levelgen.densityfunction.DensityFunctions;
 import net.minecraft.world.level.levelgen.densityfunction.DensityVolume;
 import net.minecraft.world.level.levelgen.densityfunction.SamplerContext;
@@ -658,16 +659,18 @@ public final class RegionalGameTest {
 /*    OreVeinRule.VeinType type =
         copper ? OreVeinRule.VeinType.COPPER : OreVeinRule.VeinType.IRON;
     DensityFunction all = DensityFunctions.constant(1.0F);
+    RandomState random = level.getChunkSource().randomState();
+    MaterialRuleContext context =
+        new MaterialRuleContext(
+            random.materialSystem(),
+            random,
+            new DensityVolume(16, 128, 16, 0, -64, 0),
+            random.samplersWithContext(SamplerContext.EMPTY_UNCACHED),
+            null,
+            Set.of());
+    // Vanilla skips the ore where the filler gap is not negative.
     RuleEvaluator veins =
-        type.create(all, all, all)
-            .compile(
-                new MaterialRuleContext(
-                    level.getChunkSource().randomState().materialSystem(),
-                    level.getChunkSource().randomState(),
-                    new DensityVolume(16, 128, 16, 0, -64, 0),
-                    level.getChunkSource().randomState().samplersWithContext(SamplerContext.EMPTY_UNCACHED),
-                    null,
-                    Set.of()));
+        type.create(all, all, DensityFunctions.constant(-1.0F)).compile(context);
 *///?}
     for (int x = 0; x < 16; x++) {
       for (int z = 0; z < 16; z++) {
@@ -675,7 +678,9 @@ public final class RegionalGameTest {
 //? if <26.4.1 {
           BlockState state = veins.calculate(new DensityFunction.SinglePointContext(x, y, z));
 //?} else {
-/*          BlockState state = veins.tryApply(x, y, z);
+/*          context.updateXZ(x, z, 0, 0);
+          context.updateY(1, 1, Integer.MIN_VALUE, y);
+          BlockState state = veins.tryApply(x, y, z);
 *///?}
           if (state != null) {
             found.add(state.getBlock());
