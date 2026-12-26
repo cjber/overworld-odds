@@ -93,14 +93,14 @@ A zombie golem leading a pack of zombies into a village at sunset.
 
 A golden apple used on a weakened zombie golem starts the cure.
 
-![The Infected Core tooltip: it cuts hostile spawns within 96 blocks by 75% while carried](docs/screenshots/zombie-golems-infected-core-tooltip.png)
+![The Infected Core tooltip: while carried, each natural hostile spawn attempt within 96 blocks has a 75% chance to be cancelled](docs/screenshots/zombie-golems-infected-core-tooltip.png)
 
-The Infected Core tooltip: it cuts hostile spawns within 96 blocks by 75% while carried.
+The Infected Core tooltip: while carried, each natural hostile spawn attempt within 96 blocks has a 75% chance to be cancelled.
 
 - Every 5 seconds each adult zombie villager has a 1% chance to raise a golem, plus 1% for every other zombie villager within 16 blocks, up to 10%. At most 2 golems stand within 32 blocks of each other, and none rise on Peaceful; existing Zombie Golems stop attacking there too.
 - A Zombie Golem drops an Infected Core, 2 to 4 iron ingots and up to 2 poppies.
-- Carrying an Infected Core cuts hostile spawns within 96 blocks of you by 75%. Vanilla never spawns mobs within 24 blocks of a player, so the radius reaches well past that.
-- A Zombie Golem that kills an Iron Golem turns it into a Zombie Golem half the time. One that kills a villager turns it into a zombie villager.
+- While a living player carries an Infected Core, each natural hostile spawn attempt within 96 blocks of them has a 75% chance to be cancelled. Mob spawners and other spawn sources are untouched, and because vanilla retries spawns in packs the drop in mobs you see is usually smaller than 75% and varies. Vanilla never spawns mobs within 24 blocks of a player, so the radius reaches well past that.
+- A Zombie Golem that kills an Iron Golem turns it into a Zombie Golem half the time on any difficulty but Peaceful. One that kills a villager turns it into a zombie villager half the time on Normal and always on Hard; on Easy the villager just dies. The `golemsInfectVillagers` setting turns this off.
 - To cure one, give it Weakness, then use a golden apple or an iron block on it. After 3 minutes it becomes an Iron Golem again.
 - The advancements are Rust and Moss (defeat a Zombie Golem) and Core Collection (pick up an Infected Core).
 
@@ -119,10 +119,10 @@ Config section `zombie_golems`:
 | `golemAttackDamage` | `15.0` | Zombie Golem attack damage |
 | `golemMovementSpeed` | `0.25` | Zombie Golem speed |
 | `coreRadius` | `96.0` | Radius of the Infected Core effect |
-| `coreSpawnReduction` | `0.75` | Share of hostile spawns the core cancels |
+| `coreSpawnReduction` | `0.75` | Chance each natural hostile spawn attempt near a carrier is cancelled |
 | `cureTicks` | `3600` | Ticks a cure takes |
 | `ironGolemInfectionChance` | `0.5` | Chance a killed Iron Golem becomes a Zombie Golem |
-| `golemsInfectVillagers` | `true` | Golems turn killed villagers into zombie villagers |
+| `golemsInfectVillagers` | `true` | Golems turn killed villagers into zombie villagers, half the time on Normal and always on Hard; false turns it off |
 
 Data pack tags: entity type tags `overworldodds:zombie_golems/golem_raisers`, `golem_infectors` and `infectable_golems`; item tag `overworldodds:zombie_golems/golem_cures`.
 
