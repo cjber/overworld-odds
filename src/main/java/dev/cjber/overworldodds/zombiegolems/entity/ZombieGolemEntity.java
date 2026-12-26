@@ -162,6 +162,15 @@ public class ZombieGolemEntity extends IronGolem implements Enemy {
         && level().getDifficulty() != Difficulty.PEACEFUL
         && super.canAttack(target);
   }
+//? if <26.4.1 {
+
+  /** An Iron Golem targets a monster it bumps into without asking canAttack; 26.4.1 asks here. */
+  @Override
+  public LivingEntity getTarget() {
+    LivingEntity target = super.getTarget();
+    return target != null && canAttack(target) ? target : null;
+  }
+//?}
 
   @Override
   public void tick() {
