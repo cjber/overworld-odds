@@ -36,3 +36,4 @@ All notable changes to this project are documented here, in [Keep a Changelog](h
 - Mythic Villages: unemployed villagers now take the four culture stalls as job sites.
 - Mythic Villages: merchants show their translated names on every loader and version.
 - Mythic Villages: merchants show their faces on the villager model.
+- README, store and tooltip copy now state that the Infected Core gives each hostile spawn attempt a chance to be cancelled, and that Zombie Golems turn killed villagers into zombie villagers half the time on Normal and always on Hard.
