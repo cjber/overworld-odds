@@ -1,27 +1,27 @@
 {
   "schema": "mod-visual-proof/1",
   "standard": "mod-look/1",
-  "input_digest": "e7e7aee6a16ead8f42a7be6ed08453ff8bb2c2f00c083ed85b20f2c2a458a941",
+  "input_digest": "d86e0e2fe1da35ffc09ec529003754aaf612534fb1679e48859d7534953a3e27",
   "digest_scheme": 3,
-  "source_commit": "01148187fa82d9eb41c4291b0686593ff276b63d",
+  "source_commit": "b1e010a8e62f054a71a1c140edefaeb9d2dbb913",
   "capture": {
     "script": "scripts/capture.sh",
-    "where": "https://github.com/cjber/overworld-odds/actions/runs/51550695053",
-    "finished_at": "2026-12-24T09:24:53Z"
+    "where": "https://github.com/cjber/overworld-odds/actions/runs/51970752985",
+    "finished_at": "2026-12-26T16:13:17Z"
   },
   "review": {
     "reviewer": "model:claude-opus-5-6",
-    "reviewed_at": "2026-12-24T09:25:54Z",
+    "reviewed_at": "2026-12-26T16:21:11Z",
     "coverage": {
       "verdict": "pass",
-      "note": "The CI gallery matches the shot list in scripts/capture.sh. The build tool changes and nothing a player sees should; every shot matches the scene of the last proof"
+      "note": "Every gallery shot was retaken in CI and viewed. The merchants and their trade window are new shots; the other scenes match the last proof"
     }
   },
   "images": [
     {
       "path": "docs/screenshots/ghosts-friend-warns.png",
       "kind": "capture",
-      "sha256": "008bb2a995dd73541c38e64c018c3c26727199c1e09ad2668fe445e288ce71ef",
+      "sha256": "92c88c8bb412e46e09393502ca8ce9ec5ba0fee9ab640db3239ff72673c9a66c",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -37,7 +37,7 @@
     {
       "path": "docs/screenshots/ghosts-grumpy-lights.png",
       "kind": "capture",
-      "sha256": "cb64c4207c724a433a2e77c965894fdb94007c4cc897bea84db5c332c5b9a0db",
+      "sha256": "50e9e0b49c3fc489a907dea2704d55bf0894136fe792d092050d9c8cfc664f10",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -53,7 +53,7 @@
     {
       "path": "docs/screenshots/ghosts-phases-blocks.png",
       "kind": "capture",
-      "sha256": "29c5fd737b4fb06082466e76f2731cb5f1e6e1ae5501f391af63fa61a3b66941",
+      "sha256": "55e8a0be2317b28f7f1bbc79277488591db39fb01bd79d2c0b1c3d7c1117bc16",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -69,7 +69,7 @@
     {
       "path": "docs/screenshots/ghosts-playful-door.png",
       "kind": "capture",
-      "sha256": "ac5042815f733870172568fe37615da41edd282f704afa167742199413500485",
+      "sha256": "ab6d4d8ccdaed576c2340fea88b3ef3c1e1a6608a0e6fa7a53850da3681843fc",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -85,7 +85,7 @@
     {
       "path": "docs/screenshots/ghosts-shy-hides.png",
       "kind": "capture",
-      "sha256": "adb5bbf7b495765161c465472ee82158f3ad5dd8ac10255ae9ac2b63914ba685",
+      "sha256": "51b2ecd0745d0cf9e8cb155d0a0fb559b77ce3669db0b81feea3be426f7e61a0",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -101,7 +101,7 @@
     {
       "path": "docs/screenshots/holdfasts-cache-chest.png",
       "kind": "capture",
-      "sha256": "5c01e8b1989088a9e45591a405dfc91707731cae5f951fa0a1ddc7f752e6513e",
+      "sha256": "f630fa81933739a8e0cc14ab8a8fb5db595cb7f7e8743b811962159baf46b0e6",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -117,7 +117,7 @@
     {
       "path": "docs/screenshots/holdfasts-plains-fort.png",
       "kind": "capture",
-      "sha256": "19979f63c2df80c97ec1867e10916369d91da1c2d9bd7e56e327b6301995f8f9",
+      "sha256": "80a77205e6e98c14b1bbf6fa3dce3d645a5ba28fa64a4c8bd41d093dc8724034",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -133,7 +133,7 @@
     {
       "path": "docs/screenshots/mythic-villages-egyptian-ankh.png",
       "kind": "capture",
-      "sha256": "50601aab6e28acd91a771615f934ac1c42a47a32ff0f7ecd661bafaae2310997",
+      "sha256": "5d9926d032a7aaf02324ccfa8889e55c5c022fe70635d445a5f1bbf6813b43f1",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -144,12 +144,12 @@
         "LOOK-7": "pass",
         "LOOK-8": "pass"
       },
-      "note": "Egyptian village with guardians"
+      "note": "Egyptian village with nearby mobs outlined by the Ankh of the Sphinx"
     },
     {
       "path": "docs/screenshots/mythic-villages-egyptian-village.png",
       "kind": "capture",
-      "sha256": "78b04a95044ffbec7f305b72ae33f6823ed0ec3bf97173fcd346890672897b74",
+      "sha256": "587650ebb55dcd3eb71cf72e05722603fb007e91be378e3ff8faa1db27c3f31c",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -165,7 +165,7 @@
     {
       "path": "docs/screenshots/mythic-villages-hellenic-guardian.png",
       "kind": "capture",
-      "sha256": "65c398f6a1c2d0782084b52c79e256ce27c5cc470fabea35e541f54774b1d0f3",
+      "sha256": "47b149b8cb865b313866b5b37581e9646a946274acd1cbf41a59d3a60bd4cdfe",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -181,7 +181,7 @@
     {
       "path": "docs/screenshots/mythic-villages-hellenic-village.png",
       "kind": "capture",
-      "sha256": "67e3c18a3a9d980bb19a7e016282067e25ade6a110d6c418969e538443e76bda",
+      "sha256": "f296c73ae4c3b5fd82b7c74b059bcfd78833c01061381738cc3ab2f424610985",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -197,7 +197,7 @@
     {
       "path": "docs/screenshots/mythic-villages-japanese-village.png",
       "kind": "capture",
-      "sha256": "5c4689b37c836049ba4c71bf4c34902c50c14c9c6a538ef60de5bbd564a1c388",
+      "sha256": "7c62c59bdfb8168d921207db45479970a34c063f5e606520ee58a1ad996e7b95",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -211,9 +211,25 @@
       "note": "Japanese village rooftops"
     },
     {
+      "path": "docs/screenshots/mythic-villages-merchants.png",
+      "kind": "capture",
+      "sha256": "519a260a311f05069ffd852617e88a275d01a6f2530fd764188470538217678c",
+      "checks": {
+        "LOOK-1": "pass",
+        "LOOK-2": "pass",
+        "LOOK-3": "pass",
+        "LOOK-4": "pass",
+        "LOOK-5": "pass",
+        "LOOK-6": "pass",
+        "LOOK-7": "pass",
+        "LOOK-8": "pass"
+      },
+      "note": "Hellenic, Norse, Egyptian and Japanese merchants side by side in a market, each with a clear villager face"
+    },
+    {
       "path": "docs/screenshots/mythic-villages-norse-village.png",
       "kind": "capture",
-      "sha256": "5acb6c8503dfe8a7f13a35c3e1285fef1d2152184b0a0f5d120fbedc62aa38e8",
+      "sha256": "aa42ecef00c5efbb78ab14c42238cae2d9eb023babaf2dd82b9fcf25aa4b2fe3",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -227,9 +243,25 @@
       "note": "Norse village and stave hall"
     },
     {
+      "path": "docs/screenshots/mythic-villages-trading.png",
+      "kind": "capture",
+      "sha256": "cb4ab9c8f05d2115d3bbfa28a11b251c5277e90c39f68118f965b49d830213d4",
+      "checks": {
+        "LOOK-1": "pass",
+        "LOOK-2": "pass",
+        "LOOK-3": "pass",
+        "LOOK-4": "pass",
+        "LOOK-5": "pass",
+        "LOOK-6": "pass",
+        "LOOK-7": "pass",
+        "LOOK-8": "pass"
+      },
+      "note": "Trade window titled Hellenic Merchant - Novice, with the coin and weapon trades"
+    },
+    {
       "path": "docs/screenshots/regional-resources-compass-reading.png",
       "kind": "capture",
-      "sha256": "f3758a830dd3c286f6f827b300440617ca03f2d0c85afa0287f48f26612294d2",
+      "sha256": "d39a1692a022eaebe247644caa45cff10099126707dfafeaf719540b4616cb5c",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -256,12 +288,12 @@
         "LOOK-7": "pass",
         "LOOK-8": "pass"
       },
-      "note": "Exposed iron cluster in a cave, identical to the last proof"
+      "note": "Exposed iron cluster in a cave"
     },
     {
       "path": "docs/screenshots/retrogen-preview.png",
       "kind": "capture",
-      "sha256": "335819c00c4404ee0e3e563c570e73b258dd57f078405564c7b71459037e8eed",
+      "sha256": "b9cc43b760908b34e240ff733e3f574ab3517c972c40bb48b6c283254f247660",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -277,7 +309,7 @@
     {
       "path": "docs/screenshots/retrogen-village.png",
       "kind": "capture",
-      "sha256": "e133e076c248073d60a8904a00d8970f4108dd41acca31e13cf9033e4619e64b",
+      "sha256": "fe6877302879f1da3ae5de98ba21462ea3633a9732a04691bb0ba6b136161907",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -293,7 +325,7 @@
     {
       "path": "docs/screenshots/zombie-golems-curing.png",
       "kind": "capture",
-      "sha256": "bca680f7a49688cf55fccf2465053d065dc469d1fda00ff7e58660d1c679ac12",
+      "sha256": "7e924109a6e9131b3304c53e32675565c61898076e55c730d7011b24ac7facf8",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -309,7 +341,7 @@
     {
       "path": "docs/screenshots/zombie-golems-infected-core-tooltip.png",
       "kind": "capture",
-      "sha256": "42543d3a0c43f94d712cd2dfc9bf52e062651a4d23f114eb69f3ffb317cc5060",
+      "sha256": "ef614e16f372e1555d09314877a8224459681426e67ab79284b5a1c6629aa200",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -325,7 +357,7 @@
     {
       "path": "docs/screenshots/zombie-golems-raid.png",
       "kind": "capture",
-      "sha256": "6c576b88298a89f3cebff849a7bb7c191c5e367b987b96a7bf6236e126ad4542",
+      "sha256": "2b38bf0ab2e5dedf9dd104be323bf51832e7c3df3f3dce8c58431c3ff29d35db",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
