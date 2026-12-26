@@ -93,9 +93,9 @@ A zombie golem leading a pack of zombies into a village at sunset.
 
 A golden apple used on a weakened zombie golem starts the cure.
 
-![The Infected Core tooltip: while carried, each hostile spawn attempt within 96 blocks has a 75% chance to be cancelled](docs/screenshots/zombie-golems-infected-core-tooltip.png)
+![The Infected Core tooltip: while carried, each natural hostile spawn attempt within 96 blocks has a 75% chance to be cancelled](docs/screenshots/zombie-golems-infected-core-tooltip.png)
 
-The Infected Core tooltip: while carried, each hostile spawn attempt within 96 blocks has a 75% chance to be cancelled.
+The Infected Core tooltip: while carried, each natural hostile spawn attempt within 96 blocks has a 75% chance to be cancelled.
 
 - Every 5 seconds each adult zombie villager has a 1% chance to raise a golem, plus 1% for every other zombie villager within 16 blocks, up to 10%. At most 2 golems stand within 32 blocks of each other, and none rise on Peaceful; existing Zombie Golems stop attacking there too.
 - A Zombie Golem drops an Infected Core, 2 to 4 iron ingots and up to 2 poppies.

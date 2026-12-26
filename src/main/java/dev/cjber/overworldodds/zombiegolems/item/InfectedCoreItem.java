@@ -20,13 +20,17 @@ public final class InfectedCoreItem extends Item {
     super(properties);
   }
 
-  private static Component description() {
+  /** Two lines, because the game does not wrap a tooltip that is wider than the screen. */
+  private static List<Component> description() {
     ZombieGolemsSettings settings = ZombieGolemsFeature.INSTANCE.config();
-    return Component.translatable(
-            "item.overworldodds.infected_core.tooltip",
-            Math.round(settings.coreRadius),
-            Math.round(settings.coreSpawnReduction * 100.0))
-        .withStyle(ChatFormatting.GRAY);
+    return List.of(
+        Component.translatable(
+                "item.overworldodds.infected_core.tooltip", Math.round(settings.coreRadius))
+            .withStyle(ChatFormatting.GRAY),
+        Component.translatable(
+                "item.overworldodds.infected_core.tooltip.chance",
+                Math.round(settings.coreSpawnReduction * 100.0))
+            .withStyle(ChatFormatting.GRAY));
   }
 
 //? if >=1.21.11 {
@@ -38,19 +42,19 @@ public final class InfectedCoreItem extends Item {
       TooltipDisplay display,
       Consumer<Component> tooltip,
       TooltipFlag flag) {
-    tooltip.accept(description());
+    description().forEach(tooltip);
   }
 //?} else if >=1.21 {
 /*  @Override
   public void appendHoverText(
       ItemStack stack, TooltipContext context, List<Component> tooltip, TooltipFlag flag) {
-    tooltip.add(description());
+    tooltip.addAll(description());
   }
 *///?} else {
 /*  @Override
   public void appendHoverText(
       ItemStack stack, Level level, List<Component> tooltip, TooltipFlag flag) {
-    tooltip.add(description());
+    tooltip.addAll(description());
   }
 *///?}
 }
