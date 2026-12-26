@@ -64,6 +64,14 @@ A Norse village in the taiga at sunrise.
 
 An Egyptian village in the desert.
 
+![The Hellenic, Norse, Egyptian and Japanese merchants side by side in a Hellenic village](https://raw.githubusercontent.com/cjber/overworld-odds/main/docs/screenshots/mythic-villages-merchants.png)
+
+The Hellenic, Norse, Egyptian and Japanese merchants, each in the dress of their culture.
+
+![The trading screen of a Hellenic Merchant, with coins and a Hoplite Spear on offer](https://raw.githubusercontent.com/cjber/overworld-odds/main/docs/screenshots/mythic-villages-trading.png)
+
+A Hellenic Merchant buys drachmas and sells the Hoplite Spear.
+
 - **Labrys of the Minotaur** charges you forward and knocks back what is in your way.
 - **Fenrir Charm** gives you Strength and Speed for twenty seconds, at the cost of some food.
 - **Ankh of the Sphinx** makes every creature within 24 blocks glow.
