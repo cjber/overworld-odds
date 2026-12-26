@@ -1,5 +1,7 @@
 package dev.cjber.overworldodds.gametest.mythicvillages;
 
+import com.google.gson.JsonObject;
+import com.google.gson.JsonParser;
 import dev.cjber.overworldodds.compat.Compat;
 import dev.cjber.overworldodds.compat.Ids;
 import dev.cjber.overworldodds.OverworldOdds;
@@ -16,15 +18,24 @@ import dev.cjber.overworldodds.mythicvillages.registry.ModItems;
 import dev.cjber.overworldodds.mythicvillages.registry.ModProfessions;
 import dev.cjber.overworldodds.mythicvillages.trade.CultureMapTrade;
 import dev.cjber.overworldodds.mythicvillages.worldgen.VillagePlacement;
+import java.io.IOException;
+import java.io.InputStream;
+import java.nio.charset.StandardCharsets;
+import java.util.ArrayList;
 import java.util.EnumSet;
 import java.util.HashSet;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
+import java.util.function.BooleanSupplier;
+import java.util.function.Supplier;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.network.chat.contents.TranslatableContents;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
@@ -47,6 +58,8 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.trading.MerchantOffer;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.levelgen.structure.StructureSet;
 import net.minecraft.world.level.levelgen.structure.placement.StructurePlacement;
 import net.minecraft.world.level.storage.loot.LootTable;
@@ -54,6 +67,11 @@ import net.minecraft.world.phys.AABB;
 
 /** Server-side game tests for every culture's village, trades, items and mythic creature. */
 public final class MythicVillagesGameTest {
+  private static final int STALL_WAIT_TICKS = 2400;
+
+  /** Room for both waits, so a wait that runs out reports what the villagers did instead. */
+  public static final int STALL_TIMEOUT_TICKS = 2 * STALL_WAIT_TICKS + 200;
+
   public MythicVillagesGameTest() {}
 
   @SuppressWarnings("deprecation")
@@ -252,6 +270,211 @@ public final class MythicVillagesGameTest {
       player.discard();
     }
     helper.succeed();
+  }
+
+  public static void merchantsHaveTranslatedNames(GameTestHelper helper) {
+    ServerLevel level = helper.getLevel();
+    JsonObject lang = modLang();
+    for (Culture culture : Culture.values()) {
+      Villager villager = Compat.create(EntityType.VILLAGER, level);
+      assertTrue(villager != null, "could not create a villager");
+      var data =
+          TestCompat.withProfession(
+              villager.getVillagerData(), ModProfessions.profession(culture));
+      villager.setVillagerData(TestCompat.withLevel(data, 1));
+      var name = villager.getDisplayName();
+      assertTrue(
+          name.getContents() instanceof TranslatableContents,
+          culture + " merchant name is not translatable: " + name);
+      String key = ((TranslatableContents) name.getContents()).getKey();
+      assertTrue(
+          lang.has(key), culture + " merchant name key " + key + " is missing from en_us.json");
+      villager.discard();
+    }
+    helper.succeed();
+  }
+
+  public static void villagersTakeMarketStalls(GameTestHelper helper) {
+    ServerLevel level = helper.getLevel();
+    Map<BlockPos, BlockState> changed = new LinkedHashMap<>();
+    List<Villager> spawned = new ArrayList<>();
+    List<Villager> merchants = new ArrayList<>();
+
+    buildCell(helper, changed, 0, 7, 0, 7, 0);
+    BlockPos[] corners = {
+      new BlockPos(2, 1, 2),
+      new BlockPos(5, 1, 2),
+      new BlockPos(2, 1, 5),
+      new BlockPos(5, 1, 5)
+    };
+    int corner = 0;
+    for (Culture culture : Culture.values()) {
+      place(helper, changed, corners[corner++], ModBlocks.stall(culture).defaultBlockState());
+    }
+    buildCell(helper, changed, 0, 4, 0, 4, 60);
+    place(helper, changed, new BlockPos(2, 61, 2), Blocks.FLETCHING_TABLE.defaultBlockState());
+
+    float[][] spots = {
+      {3.5f, 1.0f, 3.5f},
+      {4.5f, 1.0f, 3.5f},
+      {3.5f, 1.0f, 4.5f},
+      {4.5f, 1.0f, 4.5f}
+    };
+    for (float[] spot : spots) {
+      Villager merchant = helper.spawn(EntityType.VILLAGER, spot[0], spot[1], spot[2]);
+      assertTrue(
+          "none".equals(professionPath(merchant)), "a test merchant did not start unemployed");
+      merchants.add(merchant);
+      spawned.add(merchant);
+    }
+    Villager fletcher = helper.spawn(EntityType.VILLAGER, 2.5f, 61.0f, 3.5f);
+    assertTrue(
+        "none".equals(professionPath(fletcher)), "the control villager did not start unemployed");
+    spawned.add(fletcher);
+
+    TestCompat.setDayTime(helper, 6000);
+    long start = helper.getTick();
+    waitFor(
+        helper,
+        start,
+        () -> {
+          Set<Culture> held = EnumSet.noneOf(Culture.class);
+          for (Villager merchant : merchants) {
+            Culture culture = Culture.byId(professionPath(merchant));
+            if (culture != null) held.add(culture);
+          }
+          return held.size() == Culture.values().length
+              && "fletcher".equals(professionPath(fletcher));
+        },
+        () ->
+            "villagers did not take the job sites: merchants "
+                + professionPaths(merchants)
+                + ", control "
+                + professionPath(fletcher),
+        () -> {
+          Villager killed = merchants.get(0);
+          Culture freed = Culture.byId(professionPath(killed));
+          assertTrue(freed != null, "no merchant held a culture profession before the kill");
+          assertTrue(
+              Compat.hurt(level, killed, level.damageSources().generic(), 1000.0f)
+                  && !killed.isAlive(),
+              "the merchant did not die");
+          killed.discard();
+          Villager replacement = helper.spawn(EntityType.VILLAGER, 3.5f, 1.0f, 3.5f);
+          spawned.add(replacement);
+          long replacementStart = helper.getTick();
+          waitFor(
+              helper,
+              replacementStart,
+              () -> freed.id().equals(professionPath(replacement)),
+              () ->
+                  "the replacement villager did not take the "
+                      + freed.id()
+                      + " stall: "
+                      + professionPath(replacement),
+              () -> {
+                for (Villager merchant : merchants) {
+                  if (merchant != killed) {
+                    assertTrue(
+                        merchant.isAlive() && !freed.id().equals(professionPath(merchant)),
+                        "another merchant changed profession when the "
+                            + freed.id()
+                            + " merchant died");
+                  }
+                }
+                assertTrue(
+                    "fletcher".equals(professionPath(fletcher)),
+                    "the control villager left its profession");
+                cleanup(helper, spawned, changed);
+                helper.succeed();
+              });
+        });
+  }
+
+  private static JsonObject modLang() {
+    try (InputStream stream =
+        MythicVillagesGameTest.class.getResourceAsStream(
+            "/assets/overworldodds/lang/en_us.json")) {
+      if (stream == null) {
+        throw new AssertionError("missing mod language file");
+      }
+      return JsonParser.parseString(new String(stream.readAllBytes(), StandardCharsets.UTF_8))
+          .getAsJsonObject();
+    } catch (IOException error) {
+      throw new AssertionError("could not read the mod language file", error);
+    }
+  }
+
+  private static void buildCell(
+      GameTestHelper helper,
+      Map<BlockPos, BlockState> changed,
+      int minX,
+      int maxX,
+      int minZ,
+      int maxZ,
+      int floorY) {
+    int lidY = floorY + 4;
+    for (int x = minX; x <= maxX; x++) {
+      for (int z = minZ; z <= maxZ; z++) {
+        place(helper, changed, new BlockPos(x, floorY, z), Blocks.STONE.defaultBlockState());
+        place(helper, changed, new BlockPos(x, lidY, z), Blocks.STONE.defaultBlockState());
+        boolean wall = x == minX || x == maxX || z == minZ || z == maxZ;
+        if (!wall) continue;
+        for (int y = floorY + 1; y < lidY; y++) {
+          place(helper, changed, new BlockPos(x, y, z), Blocks.STONE.defaultBlockState());
+        }
+      }
+    }
+  }
+
+  private static void place(
+      GameTestHelper helper, Map<BlockPos, BlockState> changed, BlockPos pos, BlockState state) {
+    changed.putIfAbsent(pos, helper.getBlockState(pos));
+    helper.setBlock(pos, state);
+  }
+
+  private static void cleanup(
+      GameTestHelper helper, List<Villager> villagers, Map<BlockPos, BlockState> changed) {
+    for (Villager villager : villagers) {
+      villager.discard();
+    }
+    for (Map.Entry<BlockPos, BlockState> entry : changed.entrySet()) {
+      helper.setBlock(entry.getKey(), entry.getValue());
+    }
+  }
+
+  private static void waitFor(
+      GameTestHelper helper,
+      long start,
+      BooleanSupplier ready,
+      Supplier<String> failure,
+      Runnable next) {
+    helper.runAfterDelay(
+        20,
+        () -> {
+          TestCompat.setDayTime(helper, 6000);
+          if (ready.getAsBoolean()) {
+            next.run();
+          } else if (helper.getTick() - start > STALL_WAIT_TICKS) {
+            throw new AssertionError(failure.get());
+          } else {
+            waitFor(helper, start, ready, failure, next);
+          }
+        });
+  }
+
+  private static String professionPaths(List<Villager> villagers) {
+    List<String> paths = new ArrayList<>();
+    for (Villager villager : villagers) {
+      paths.add(professionPath(villager));
+    }
+    return paths.toString();
+  }
+
+  private static String professionPath(Villager villager) {
+    return BuiltInRegistries.VILLAGER_PROFESSION
+        .getKey(TestCompat.profession(villager.getVillagerData()))
+        .getPath();
   }
 
   @SuppressWarnings("deprecation")

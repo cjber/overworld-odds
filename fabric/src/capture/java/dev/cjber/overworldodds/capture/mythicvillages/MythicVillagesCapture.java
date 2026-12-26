@@ -8,9 +8,12 @@ import dev.cjber.overworldodds.capture.Step;
 import dev.cjber.overworldodds.mythicvillages.culture.Culture;
 import dev.cjber.overworldodds.mythicvillages.entity.AbstractMythicCreature;
 import dev.cjber.overworldodds.mythicvillages.registry.ModItems;
+import dev.cjber.overworldodds.mythicvillages.registry.ModProfessions;
 import java.util.ArrayList;
 import java.util.Comparator;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 import java.util.function.DoublePredicate;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.server.IntegratedServer;
@@ -21,8 +24,10 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
+import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.npc.Villager;
+import net.minecraft.world.entity.npc.VillagerType;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
@@ -41,6 +46,7 @@ public final class MythicVillagesCapture implements Capture {
   private static final int WAIT = 400;
 
   private Sites.Site village;
+  private Villager hellenicMerchant;
 
   @Override
   public List<Step> steps() {
@@ -48,6 +54,9 @@ public final class MythicVillagesCapture implements Capture {
     steps.addAll(culture(Culture.JAPANESE, new Scene("village", 8, WEST, 600)));
     steps.addAll(culture(Culture.NORSE, new Scene("village", 8, EAST, 100)));
     steps.addAll(culture(Culture.HELLENIC, new Scene("village", 2.6, WEST, 100)));
+    steps.add(Step.shot("mythic-villages-merchants.png", this::merchants, 100));
+    steps.add(Step.shot("mythic-villages-trading.png", this::trading, 60));
+    steps.add(Step.run("close trading", this::closeTrading, 10));
     steps.addAll(
         culture(
             Culture.EGYPTIAN,
@@ -116,6 +125,149 @@ public final class MythicVillagesCapture implements Capture {
       CaptureKit.lowSun(server, scene, shot.below());
       CaptureKit.look(server, scene.eye(), scene.at());
     });
+  }
+
+  /** The four culture merchants side by side in the street, lit by the low sun. */
+  private void merchants(Minecraft client) {
+    client.options.hideGui = true;
+    CaptureKit.quiet(client);
+    IntegratedServer server = client.getSingleplayerServer();
+    server.executeBlocking(() -> {
+      ServerLevel level = server.overworld();
+      Sites.View base = village.view();
+      Vec3 look = base.at().subtract(base.eye()).multiply(1, 0, 1).normalize();
+      Vec3 right = new Vec3(-look.z, 0, look.x);
+      MerchantLine line =
+          merchantLine(level, pavement(level, village.start(), true), base, look, right);
+      if (line == null) {
+        throw new IllegalStateException("no open street for the merchant line");
+      }
+      List<Villager> merchants = new ArrayList<>();
+      int index = 0;
+      for (Culture culture : Culture.values()) {
+        VillagerType type = villagerType(culture);
+        Villager merchant = new Villager(EntityType.VILLAGER, level, type);
+        merchant.setVillagerData(
+            merchant
+                .getVillagerData()
+                .setType(type)
+                .setProfession(ModProfessions.profession(culture))
+                .setLevel(1));
+        merchant.setVillagerXp(0);
+        merchant.setNoAi(true);
+        merchant.setPersistenceRequired();
+        level.addFreshEntity(merchant);
+        stand(merchant, line.places().get(index++), line.eye());
+        merchants.add(merchant);
+        if (culture == Culture.HELLENIC) hellenicMerchant = merchant;
+      }
+      Set<Mob> keep = new HashSet<>(merchants);
+      for (Mob mob : level.getEntitiesOfClass(Mob.class, AABB.of(village.box()).inflate(48))) {
+        if (!keep.contains(mob)) mob.discard();
+      }
+      CaptureKit.lowSun(server, new Sites.View(line.eye(), line.at(), 1.0), 100);
+      CaptureKit.look(server, line.eye(), line.at());
+    });
+  }
+
+  private static VillagerType villagerType(Culture culture) {
+    return switch (culture) {
+      case HELLENIC, JAPANESE -> VillagerType.PLAINS;
+      case NORSE -> VillagerType.TAIGA;
+      case EGYPTIAN -> VillagerType.DESERT;
+    };
+  }
+
+  private record MerchantLine(Vec3 eye, Vec3 at, List<Vec3> places) {}
+
+  private static MerchantLine merchantLine(
+      ServerLevel level, List<Vec3> pavement, Sites.View base, Vec3 look, Vec3 right) {
+    double[] offsets = {-2.25, -0.75, 0.75, 2.25};
+    Vec3 baseEye = base.eye();
+    List<Vec3> candidates =
+        pavement.stream()
+            .filter(spot -> spot.distanceTo(baseEye) > 5 && spot.distanceTo(baseEye) < 22)
+            .filter(spot -> inFrame(baseEye, base.at(), spot, 35))
+            .sorted(Comparator.comparingDouble(baseEye::distanceTo))
+            .toList();
+    for (Vec3 centre : candidates) {
+      List<Vec3> places = new ArrayList<>();
+      boolean standing = true;
+      for (double offset : offsets) {
+        Vec3 place = new Vec3(centre.x + right.x * offset, centre.y, centre.z + right.z * offset);
+        if (!standable(level, place)) {
+          standing = false;
+          break;
+        }
+        places.add(place);
+      }
+      if (!standing) continue;
+      Vec3 at = new Vec3(centre.x, centre.y + 1.35, centre.z);
+      for (double distance : new double[] {3.8, 4.2, 3.4, 4.8, 5.5}) {
+        Vec3 eye =
+            new Vec3(centre.x - look.x * distance, centre.y + 1.55, centre.z - look.z * distance);
+        if (!Sites.open(level, eye, 1)) continue;
+        boolean clear = true;
+        for (Vec3 place : places) {
+          if (Sites.clip(level, eye, place.add(0, 1.0, 0)).getType() != HitResult.Type.MISS
+              || Sites.clip(level, eye, place.add(0, 1.5, 0)).getType() != HitResult.Type.MISS) {
+            clear = false;
+            break;
+          }
+        }
+        if (clear) return new MerchantLine(eye, at, places);
+      }
+    }
+    return null;
+  }
+
+  private static boolean standable(ServerLevel level, Vec3 at) {
+    int x = (int) Math.floor(at.x);
+    int y = (int) Math.floor(at.y);
+    int z = (int) Math.floor(at.z);
+    if (CaptureKit.surface(level, x, z) != y) return false;
+    BlockPos pos = new BlockPos(x, y, z);
+    return level.getBlockState(pos).isAir() && level.getBlockState(pos.above()).isAir();
+  }
+
+  /** Opens the novice Hellenic merchant's trade screen for the player. */
+  private void trading(Minecraft client) {
+    client.options.hideGui = false;
+    CaptureKit.quiet(client);
+    IntegratedServer server = client.getSingleplayerServer();
+    server.executeBlocking(() -> {
+      ServerPlayer player = server.getPlayerList().getPlayers().getFirst();
+      if (hellenicMerchant == null || !hellenicMerchant.isAlive()) {
+        throw new IllegalStateException("no Hellenic merchant to trade with");
+      }
+      CaptureKit.run(server, List.of("gamemode creative @a"));
+      hellenicMerchant.setTradingPlayer(null);
+      hellenicMerchant.mobInteract(player, InteractionHand.MAIN_HAND);
+      if (hellenicMerchant.getTradingPlayer() != player) {
+        throw new IllegalStateException("the Hellenic merchant did not open its trade screen");
+      }
+      if (hellenicMerchant.getOffers().size() != 2) {
+        throw new IllegalStateException(
+            "expected two novice trades, got " + hellenicMerchant.getOffers().size());
+      }
+    });
+  }
+
+  /** Closes the trade screen so the following scenes start clean. */
+  private void closeTrading(Minecraft client) {
+    client.options.hideGui = true;
+    if (client.player != null) client.player.closeContainer();
+    client.setScreen(null);
+    IntegratedServer server = client.getSingleplayerServer();
+    if (server != null) {
+      server.executeBlocking(() -> {
+        ServerPlayer player = server.getPlayerList().getPlayers().getFirst();
+        player.closeContainer();
+        if (hellenicMerchant != null && hellenicMerchant.getTradingPlayer() == player) {
+          hellenicMerchant.setTradingPlayer(null);
+        }
+      });
+    }
   }
 
   /** Uses the Ankh of the Sphinx from the shrine, so everyone around it glows. */
@@ -190,10 +342,18 @@ public final class MythicVillagesCapture implements Capture {
 
   /** Every open standing position on the village's streets. */
   private static List<Vec3> pavement(ServerLevel level, StructureStart start) {
+    return pavement(level, start, false);
+  }
+
+  private static List<Vec3> pavement(ServerLevel level, StructureStart start, boolean market) {
     List<Vec3> found = new ArrayList<>();
     for (StructurePiece piece : start.getPieces()) {
       String name = ((PoolElementStructurePiece) piece).getElement().toString();
-      if (!name.contains("/street_") && !name.contains("/approach")) continue;
+      boolean open =
+          name.contains("/street_")
+              || name.contains("/approach")
+              || (market && name.contains("/market"));
+      if (!open) continue;
       BoundingBox box = piece.getBoundingBox();
       for (int x = box.minX(); x <= box.maxX(); x++) {
         for (int z = box.minZ(); z <= box.maxZ(); z++) {

@@ -48,7 +48,8 @@ public final class ModProfessions {
       VillagerProfession profession =
           new VillagerProfession(
 //? if >=1.21.11 {
-              Component.literal(culture.id()),
+              Component.translatable(
+                  "entity.minecraft.villager.overworldodds." + culture.id()),
 //?} else {
 /*              culture.id(),
 *///?}
