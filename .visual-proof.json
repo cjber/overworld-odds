@@ -1,27 +1,27 @@
 {
   "schema": "mod-visual-proof/1",
   "standard": "mod-look/1",
-  "input_digest": "d86e0e2fe1da35ffc09ec529003754aaf612534fb1679e48859d7534953a3e27",
+  "input_digest": "664dc94886a1e966c4391532bb1a354bbcd7744090493dc176de13314a4efe24",
   "digest_scheme": 3,
-  "source_commit": "b1e010a8e62f054a71a1c140edefaeb9d2dbb913",
+  "source_commit": "5804ffcd3bfda68cdca52731462a4fa359672336",
   "capture": {
     "script": "scripts/capture.sh",
-    "where": "https://github.com/cjber/overworld-odds/actions/runs/51970752985",
-    "finished_at": "2026-12-26T16:13:17Z"
+    "where": "https://github.com/cjber/overworld-odds/actions/runs/51970754951",
+    "finished_at": "2026-12-26T16:16:25Z"
   },
   "review": {
     "reviewer": "model:claude-opus-5-6",
-    "reviewed_at": "2026-12-26T16:21:11Z",
+    "reviewed_at": "2026-12-26T16:21:17Z",
     "coverage": {
       "verdict": "pass",
-      "note": "Every gallery shot was retaken in CI and viewed. The merchants and their trade window are new shots; the other scenes match the last proof"
+      "note": "Every gallery shot was retaken in CI and viewed. The change is only who a Zombie Golem attacks on Peaceful, so every scene matches the layer below"
     }
   },
   "images": [
     {
       "path": "docs/screenshots/ghosts-friend-warns.png",
       "kind": "capture",
-      "sha256": "92c88c8bb412e46e09393502ca8ce9ec5ba0fee9ab640db3239ff72673c9a66c",
+      "sha256": "7d5b4a20dc30fc746f0b49beb4dd960bfff3a8a294f257f52f7be8737ba72ff6",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -37,7 +37,7 @@
     {
       "path": "docs/screenshots/ghosts-grumpy-lights.png",
       "kind": "capture",
-      "sha256": "50e9e0b49c3fc489a907dea2704d55bf0894136fe792d092050d9c8cfc664f10",
+      "sha256": "58a08385dadeaeb3a42a82037347927228155b5a7ee2e65f94a044b359a19760",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -53,7 +53,7 @@
     {
       "path": "docs/screenshots/ghosts-phases-blocks.png",
       "kind": "capture",
-      "sha256": "55e8a0be2317b28f7f1bbc79277488591db39fb01bd79d2c0b1c3d7c1117bc16",
+      "sha256": "18448d3f9e068d930f22eae32f98163890627599ae6d14b1ad390a8edcb9e653",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -69,7 +69,7 @@
     {
       "path": "docs/screenshots/ghosts-playful-door.png",
       "kind": "capture",
-      "sha256": "ab6d4d8ccdaed576c2340fea88b3ef3c1e1a6608a0e6fa7a53850da3681843fc",
+      "sha256": "29e8617c51c4f4150bfef86ce2ec0c73aba631e30cabd0bd13371a085fab3bb0",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -85,7 +85,7 @@
     {
       "path": "docs/screenshots/ghosts-shy-hides.png",
       "kind": "capture",
-      "sha256": "51b2ecd0745d0cf9e8cb155d0a0fb559b77ce3669db0b81feea3be426f7e61a0",
+      "sha256": "37d761dac344e2010d5719fe235f72a76ff641268a3cbc74411b144199d9ec0d",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -101,7 +101,7 @@
     {
       "path": "docs/screenshots/holdfasts-cache-chest.png",
       "kind": "capture",
-      "sha256": "f630fa81933739a8e0cc14ab8a8fb5db595cb7f7e8743b811962159baf46b0e6",
+      "sha256": "2bfa2ff1569c1249726e3773251f5d2239f1133c0ee5bd3e79f10676e0e495e0",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -117,7 +117,7 @@
     {
       "path": "docs/screenshots/holdfasts-plains-fort.png",
       "kind": "capture",
-      "sha256": "80a77205e6e98c14b1bbf6fa3dce3d645a5ba28fa64a4c8bd41d093dc8724034",
+      "sha256": "151ab949cfce464f3dc227ddb0c91c9f293a3cd5152bb23a1e98e76e0a1f443d",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -133,7 +133,7 @@
     {
       "path": "docs/screenshots/mythic-villages-egyptian-ankh.png",
       "kind": "capture",
-      "sha256": "5d9926d032a7aaf02324ccfa8889e55c5c022fe70635d445a5f1bbf6813b43f1",
+      "sha256": "4572c2a3ff49378bbda828d2ce07b10700b1795625095932b04e9d1184789413",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -149,7 +149,7 @@
     {
       "path": "docs/screenshots/mythic-villages-egyptian-village.png",
       "kind": "capture",
-      "sha256": "587650ebb55dcd3eb71cf72e05722603fb007e91be378e3ff8faa1db27c3f31c",
+      "sha256": "25b224ce8b2eebc2bc43d9eb1d94730d8b89170a29730c299d21b6e271096972",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -165,7 +165,7 @@
     {
       "path": "docs/screenshots/mythic-villages-hellenic-guardian.png",
       "kind": "capture",
-      "sha256": "47b149b8cb865b313866b5b37581e9646a946274acd1cbf41a59d3a60bd4cdfe",
+      "sha256": "62e85186edd173e2aa4da5c046395a14602125c092ea87ee4820cbf9dc74ca46",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -181,7 +181,7 @@
     {
       "path": "docs/screenshots/mythic-villages-hellenic-village.png",
       "kind": "capture",
-      "sha256": "f296c73ae4c3b5fd82b7c74b059bcfd78833c01061381738cc3ab2f424610985",
+      "sha256": "cd0fbab97adba69afa2dbdf89e9da10e7551404c13cfc345de91ba41d69f6869",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -197,7 +197,7 @@
     {
       "path": "docs/screenshots/mythic-villages-japanese-village.png",
       "kind": "capture",
-      "sha256": "7c62c59bdfb8168d921207db45479970a34c063f5e606520ee58a1ad996e7b95",
+      "sha256": "bf2a8a3d3f2754e5c0ab830064c470fd430bd3ad39755c073f1a2231584081c2",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -213,7 +213,7 @@
     {
       "path": "docs/screenshots/mythic-villages-merchants.png",
       "kind": "capture",
-      "sha256": "519a260a311f05069ffd852617e88a275d01a6f2530fd764188470538217678c",
+      "sha256": "8991b47d4ff6f904bf75144633df13c682c6fa41ea777950b8c4a17d7edce489",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -229,7 +229,7 @@
     {
       "path": "docs/screenshots/mythic-villages-norse-village.png",
       "kind": "capture",
-      "sha256": "aa42ecef00c5efbb78ab14c42238cae2d9eb023babaf2dd82b9fcf25aa4b2fe3",
+      "sha256": "0209bff79152bf93f869f5f5aea2df70a57585f7b14417b2047ff283cba6b979",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -245,7 +245,7 @@
     {
       "path": "docs/screenshots/mythic-villages-trading.png",
       "kind": "capture",
-      "sha256": "cb4ab9c8f05d2115d3bbfa28a11b251c5277e90c39f68118f965b49d830213d4",
+      "sha256": "22f0cf6c91756d1c12d3033800150e63a49f1e9b5aa5586194e954500cc56f8e",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -261,7 +261,7 @@
     {
       "path": "docs/screenshots/regional-resources-compass-reading.png",
       "kind": "capture",
-      "sha256": "d39a1692a022eaebe247644caa45cff10099126707dfafeaf719540b4616cb5c",
+      "sha256": "0e3e3bf5a5aec3ee07d8b09430484fb4c4edb00abe3fb69e016f22da3ea670fd",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -293,7 +293,7 @@
     {
       "path": "docs/screenshots/retrogen-preview.png",
       "kind": "capture",
-      "sha256": "b9cc43b760908b34e240ff733e3f574ab3517c972c40bb48b6c283254f247660",
+      "sha256": "0965756c46a19f59e74599aad3634ef81c7d6d963f1b39936e4d0c1ed61bbe9a",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -309,7 +309,7 @@
     {
       "path": "docs/screenshots/retrogen-village.png",
       "kind": "capture",
-      "sha256": "fe6877302879f1da3ae5de98ba21462ea3633a9732a04691bb0ba6b136161907",
+      "sha256": "fef22b6c21d7d8d1d88bffd892a204bc438308e0de37d7a4803841f06d6623d0",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -325,7 +325,7 @@
     {
       "path": "docs/screenshots/zombie-golems-curing.png",
       "kind": "capture",
-      "sha256": "7e924109a6e9131b3304c53e32675565c61898076e55c730d7011b24ac7facf8",
+      "sha256": "fdc7a54b26d858ec912ec9fe55e70dffdbeff9205ddbb5eb8b13deee4af32b25",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -341,7 +341,7 @@
     {
       "path": "docs/screenshots/zombie-golems-infected-core-tooltip.png",
       "kind": "capture",
-      "sha256": "ef614e16f372e1555d09314877a8224459681426e67ab79284b5a1c6629aa200",
+      "sha256": "b49d41971859c580a030bbd86cfdb81362e48583a0003293a3d884e146e08faa",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -357,7 +357,7 @@
     {
       "path": "docs/screenshots/zombie-golems-raid.png",
       "kind": "capture",
-      "sha256": "2b38bf0ab2e5dedf9dd104be323bf51832e7c3df3f3dce8c58431c3ff29d35db",
+      "sha256": "1d12396696cfba5e7d5be0d5facb5dcbec500c40fca48e7d7d12b642830bd5ba",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
