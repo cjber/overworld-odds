@@ -30,6 +30,8 @@ import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.npc.Villager;
 import net.minecraft.world.entity.npc.VillagerType;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.ClipContext;
+import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
 import net.minecraft.world.level.levelgen.structure.PoolElementStructurePiece;
@@ -38,6 +40,7 @@ import net.minecraft.world.level.levelgen.structure.StructureStart;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
+import net.minecraft.world.phys.shapes.CollisionContext;
 
 /**
  * One generated village of each culture: its street and shrine with the people out at sunset or
@@ -154,8 +157,9 @@ public final class MythicVillagesCapture implements Capture {
         merchant.setVillagerXp(0);
         merchant.setNoAi(true);
         merchant.setPersistenceRequired();
-        level.addFreshEntity(merchant);
+        // Placed before it is added: the client never sees one moved in from an unloaded chunk.
         stand(merchant, line.places().get(index++), line.eye());
+        level.addFreshEntity(merchant);
         merchants.add(merchant);
         if (culture == Culture.HELLENIC) hellenicMerchant = merchant;
       }
@@ -178,10 +182,15 @@ public final class MythicVillagesCapture implements Capture {
 
   private record MerchantLine(Vec3 eye, Vec3 at, List<Vec3> places) {}
 
-  /** The open paving nearest a point with room for four abreast and a clear camera before them. */
+  /**
+   * Open paving with room for four abreast and a clear camera before them, where plants hide the
+   * fewest of them, the nearest to a point first.
+   */
   private static MerchantLine merchantLine(ServerLevel level, List<Vec3> pavement, Vec3 near) {
     List<Vec3> centres =
         pavement.stream().sorted(Comparator.comparingDouble(near::distanceTo)).toList();
+    MerchantLine best = null;
+    long mostClear = -1;
     for (Vec3 centre : centres) {
       for (int turn = 0; turn < 16; turn++) {
         double angle = Math.PI * turn / 8;
@@ -193,19 +202,36 @@ public final class MythicVillagesCapture implements Capture {
         if (!places.stream().allMatch(place -> standable(level, place))) continue;
         for (double distance : new double[] {3.8, 4.4, 3.4}) {
           Vec3 eye = centre.add(-look.x * distance, 1.55, -look.z * distance);
-          if (Sites.open(level, eye, 1)
-              && places.stream().allMatch(place -> inSight(level, eye, place))) {
-            return new MerchantLine(eye, centre.add(0, 1.35, 0), places);
+          if (!Sites.open(level, eye, 1)
+              || !places.stream().allMatch(place -> inSight(level, eye, place))) {
+            continue;
           }
+          long clear = places.stream().filter(place -> clearOfPlants(level, eye, place)).count();
+          if (clear > mostClear) {
+            mostClear = clear;
+            best = new MerchantLine(eye, centre.add(0, 1.35, 0), places);
+          }
+          if (clear == places.size()) return best;
         }
       }
     }
-    return null;
+    return best;
   }
 
   private static boolean inSight(ServerLevel level, Vec3 eye, Vec3 place) {
     return Sites.clip(level, eye, place.add(0, 0.4, 0)).getType() == HitResult.Type.MISS
         && Sites.clip(level, eye, place.add(0, 1.6, 0)).getType() == HitResult.Type.MISS;
+  }
+
+  private static boolean clearOfPlants(ServerLevel level, Vec3 eye, Vec3 place) {
+    ClipContext sight =
+        new ClipContext(
+            eye,
+            place.add(0, 0.2, 0),
+            ClipContext.Block.OUTLINE,
+            ClipContext.Fluid.NONE,
+            CollisionContext.empty());
+    return level.clip(sight).getType() == HitResult.Type.MISS;
   }
 
   private static boolean standable(ServerLevel level, Vec3 at) {
@@ -227,7 +253,7 @@ public final class MythicVillagesCapture implements Capture {
       if (hellenicMerchant == null || !hellenicMerchant.isAlive()) {
         throw new IllegalStateException("no Hellenic merchant to trade with");
       }
-      CaptureKit.run(server, List.of("gamemode creative @a"));
+      player.setGameMode(GameType.CREATIVE);
       hellenicMerchant.setTradingPlayer(null);
       hellenicMerchant.mobInteract(player, InteractionHand.MAIN_HAND);
       if (hellenicMerchant.getTradingPlayer() != player) {
