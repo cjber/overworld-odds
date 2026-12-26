@@ -1,0 +1,9 @@
+{
+  "replace": false,
+  "values": [
+    "overworldodds:egyptian_stall",
+    "overworldodds:hellenic_stall",
+    "overworldodds:japanese_stall",
+    "overworldodds:norse_stall"
+  ]
+}

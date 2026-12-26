@@ -14,7 +14,6 @@ import dev.cjber.overworldodds.config.FeatureEnabledCondition;
 import dev.cjber.overworldodds.platform.Platform;
 import java.nio.file.Path;
 import java.util.Collection;
-import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
 import java.util.function.Consumer;
@@ -26,6 +25,7 @@ import net.fabricmc.fabric.api.biome.v1.ModificationPhase;
 //? if >=26.4.1 {
 /*import net.fabricmc.fabric.api.creativetab.v1.CreativeModeTabEvents;
 import net.fabricmc.fabric.api.creativetab.v1.FabricCreativeModeTab;
+import net.minecraft.world.entity.ai.village.poi.PoiTypes;
 *///?} else {
 import net.fabricmc.fabric.api.itemgroup.v1.FabricItemGroup;
 import net.fabricmc.fabric.api.itemgroup.v1.ItemGroupEvents;
@@ -61,7 +61,6 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.MobCategory;
 import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
-import net.minecraft.world.entity.ai.village.poi.PoiType;
 import net.minecraft.world.entity.npc.villager.VillagerProfession;
 //? if <26.4.1 {
 import net.minecraft.world.entity.npc.villager.VillagerTrades;
@@ -71,7 +70,6 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.SpawnEggItem;
 import net.minecraft.world.level.block.Block;
-import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.levelgen.GenerationStep;
 import net.minecraft.world.level.levelgen.feature.Feature;
 import net.minecraft.world.level.levelgen.placement.PlacedFeature;
@@ -162,12 +160,11 @@ public final class FabricPlatform implements Platform {
 /*  @Override
   public void registerPoi(
       Identifier id, int maxTickets, int validRange, Supplier<? extends Block> block) {
-    Set<BlockState> states = new HashSet<>();
-    states.addAll(block.get().getStateDefinition().getPossibleStates());
-    Registry.register(
-        BuiltInRegistries.POINT_OF_INTEREST_TYPE,
-        id,
-        new PoiType(states, maxTickets, validRange));
+    PoiTypes.register(
+        ResourceKey.create(Registries.POINT_OF_INTEREST_TYPE, id),
+        Set.copyOf(block.get().getStateDefinition().getPossibleStates()),
+        maxTickets,
+        validRange);
   }
 *///?} else {
   @Override

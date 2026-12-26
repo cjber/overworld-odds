@@ -57,6 +57,8 @@ public final class OverworldOddsNeoForgeGameTests {
         new TestEnvironmentDefinition.AllOf());
     Holder mythic_villages_offEnv = event.registerEnvironment(Ids.parse("overworldodds_test:mythic_villages_off"),
         new TestEnvironmentDefinition.AllOf());
+    Holder mythic_villages_stallsEnv = event.registerEnvironment(Ids.parse("overworldodds_test:mythic_villages_stalls"),
+        new TestEnvironmentDefinition.AllOf());
     Holder mythic_villages_mapsEnv = event.registerEnvironment(Ids.parse("overworldodds_test:mythic_villages_maps"),
         new TestEnvironmentDefinition.AllOf());
     Holder mythic_villages_relicsEnv = event.registerEnvironment(Ids.parse("overworldodds_test:mythic_villages_relics"),
@@ -189,6 +191,12 @@ public final class OverworldOddsNeoForgeGameTests {
         mythicVillagesGameTest::allCulturesHaveDistinctRegisteredContent);
     register(event, mythic_villages_contentEnv, "minecraft:empty", "overworldodds_test:mythic_villages_game_test_mythic_recipes_unlock_in_limited_crafting", 100,
         mythicVillagesGameTest::mythicRecipesUnlockInLimitedCrafting);
+    register(event, mythic_villages_contentEnv, "minecraft:empty", "overworldodds_test:mythic_villages_game_test_merchants_have_translated_names", 100,
+        mythicVillagesGameTest::merchantsHaveTranslatedNames);
+    register(event, mythic_villages_stallsEnv, "minecraft:empty", "overworldodds_test:mythic_villages_game_test_villagers_take_market_stalls", dev.cjber.overworldodds.gametest.mythicvillages.MythicVillagesGameTest.STALL_TIMEOUT_TICKS,
+        mythicVillagesGameTest::villagersTakeMarketStalls);
+    register(event, mythic_villages_contentEnv, "minecraft:empty", "overworldodds_test:mythic_villages_game_test_stalls_hire_only_while_switched_on", 100,
+        mythicVillagesGameTest::stallsHireOnlyWhileSwitchedOn);
 
     register(event, mythic_villages_traitsEnv, "minecraft:empty", "overworldodds_test:mythic_villages_game_test_guardian_traits_match_the_readme", 100,
         mythicVillagesGameTest::guardianTraitsMatchTheReadme);

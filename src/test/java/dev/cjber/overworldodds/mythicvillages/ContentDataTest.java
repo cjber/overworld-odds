@@ -9,12 +9,14 @@ import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 import dev.cjber.overworldodds.mythicvillages.culture.Culture;
+import java.awt.image.BufferedImage;
 import java.io.IOException;
 import java.io.InputStream;
 import java.nio.charset.StandardCharsets;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import javax.imageio.ImageIO;
 import org.junit.jupiter.api.Test;
 
 class ContentDataTest {
@@ -58,14 +60,46 @@ class ContentDataTest {
       assertTrue(
           lang.has("entity.overworldodds." + culture.creatureId()),
           "missing creature name for " + culture.creatureId());
-      assertTrue(
-          lang.has("entity.minecraft.villager.overworldodds." + culture.id()),
-          "missing merchant name for " + culture.id());
+      String merchantKey = "entity.minecraft.villager." + culture.id();
+      String namespacedMerchantKey = "entity.minecraft.villager.overworldodds." + culture.id();
+      assertTrue(lang.has(merchantKey), "missing merchant name " + merchantKey);
+      assertTrue(lang.has(namespacedMerchantKey), "missing merchant name " + namespacedMerchantKey);
+      assertEquals(
+          lang.get(merchantKey),
+          lang.get(namespacedMerchantKey),
+          "merchant names differ for " + culture.id());
       resource("/assets/overworldodds/textures/entity/" + culture.creatureId() + ".png").close();
-      resource("/assets/overworldodds/textures/entity/villager/profession/" + culture.id() + ".png")
-          .close();
     }
     assertTrue(lang.has("itemGroup.overworldodds.mythic_villages"), "missing creative tab name");
+  }
+
+  @Test
+  void merchantOverlaysLeaveTheFaceClear() throws IOException {
+    for (Culture culture : Culture.values()) {
+      for (String villager : List.of("villager", "zombie_villager")) {
+        String path =
+            "/assets/overworldodds/textures/entity/"
+                + villager
+                + "/profession/"
+                + culture.id()
+                + ".png";
+        try (InputStream stream = resource(path)) {
+          BufferedImage overlay = ImageIO.read(stream);
+          assertClear(overlay, path + " face", 8, 8, 8, 10);
+          assertClear(overlay, path + " nose", 24, 0, 8, 6);
+          assertClear(overlay, path + " hat over the eyes", 40, 12, 8, 6);
+        }
+      }
+    }
+  }
+
+  private static void assertClear(
+      BufferedImage image, String part, int left, int top, int width, int height) {
+    for (int y = top; y < top + height; y++) {
+      for (int x = left; x < left + width; x++) {
+        assertEquals(0, image.getRGB(x, y) >>> 24, part + " is covered at " + x + "," + y);
+      }
+    }
   }
 
   @Test
@@ -281,6 +315,18 @@ class ContentDataTest {
     vanillaMelee.addAll(tagValues("/data/minecraft/tags/item/swords.json"));
     vanillaMelee.addAll(tagValues("/data/minecraft/tags/item/axes.json"));
     assertEquals(weapons, vanillaMelee);
+  }
+
+  @Test
+  void jobSiteTagListsEveryStall() throws IOException {
+    JsonObject tag = json("/data/minecraft/tags/point_of_interest_type/acquirable_job_site.json");
+    assertEquals(false, tag.get("replace").getAsBoolean());
+    Set<String> stalls = new java.util.HashSet<>();
+    for (Culture culture : Culture.values()) {
+      stalls.add("overworldodds:" + culture.stallId());
+    }
+    assertEquals(
+        stalls, tagValues("/data/minecraft/tags/point_of_interest_type/acquirable_job_site.json"));
   }
 
   @Test

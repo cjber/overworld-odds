@@ -3,11 +3,13 @@ package dev.cjber.overworldodds.mythicvillages.registry;
 import com.google.common.collect.ImmutableSet;
 import dev.cjber.overworldodds.OverworldOdds;
 import dev.cjber.overworldodds.compat.Compat;
+import dev.cjber.overworldodds.mythicvillages.MythicVillagesFeature;
 import dev.cjber.overworldodds.mythicvillages.culture.Culture;
 import dev.cjber.overworldodds.mythicvillages.trade.CultureMapTrade;
 import dev.cjber.overworldodds.platform.Platform;
 import java.util.EnumMap;
 import java.util.Map;
+import net.minecraft.core.Holder;
 import net.minecraft.core.registries.Registries;
 //? if >=1.21.11 {
 import net.minecraft.network.chat.Component;
@@ -48,7 +50,8 @@ public final class ModProfessions {
       VillagerProfession profession =
           new VillagerProfession(
 //? if >=1.21.11 {
-              Component.literal(culture.id()),
+              Component.translatable(
+                  "entity.minecraft.villager.overworldodds." + culture.id()),
 //?} else {
 /*              culture.id(),
 *///?}
@@ -160,6 +163,12 @@ public final class ModProfessions {
     return sets;
   }
 *///?}
+
+  /** Whether an unemployed villager may take this job: a stall hires only while there are trades. */
+  public static boolean hiring(Holder<PoiType> job) {
+    return MythicVillagesFeature.INSTANCE.enabled()
+        || PROFESSIONS.values().stream().noneMatch(merchant -> merchant.heldJobSite().test(job));
+  }
 
   public static VillagerProfession profession(Culture culture) {
     return PROFESSIONS.get(culture);

@@ -120,6 +120,35 @@ public final class MythicVillagesGameTest {
 
   @net.minecraft.gametest.framework.GameTest(
       template = "empty",
+      timeoutTicks = 100,
+      batch = "mythic_villages_content")
+  public void merchantsHaveTranslatedNames(GameTestHelper helper) {
+    dev.cjber.overworldodds.gametest.mythicvillages.MythicVillagesGameTest
+        .merchantsHaveTranslatedNames(helper);
+  }
+
+  @net.minecraft.gametest.framework.GameTest(
+      template = "empty",
+      timeoutTicks =
+          dev.cjber.overworldodds.gametest.mythicvillages.MythicVillagesGameTest
+              .STALL_TIMEOUT_TICKS,
+      batch = "mythic_villages_stalls")
+  public void villagersTakeMarketStalls(GameTestHelper helper) {
+    dev.cjber.overworldodds.gametest.mythicvillages.MythicVillagesGameTest
+        .villagersTakeMarketStalls(helper);
+  }
+
+  @net.minecraft.gametest.framework.GameTest(
+      template = "empty",
+      timeoutTicks = 100,
+      batch = "mythic_villages_content")
+  public void stallsHireOnlyWhileSwitchedOn(GameTestHelper helper) {
+    dev.cjber.overworldodds.gametest.mythicvillages.MythicVillagesGameTest
+        .stallsHireOnlyWhileSwitchedOn(helper);
+  }
+
+  @net.minecraft.gametest.framework.GameTest(
+      template = "empty",
       timeoutTicks =
           dev.cjber.overworldodds.gametest.mythicvillages.MythicVillagesGameTest.MAP_TIMEOUT_TICKS,
       batch = "mythic_villages_maps")
