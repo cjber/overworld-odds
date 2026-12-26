@@ -31,6 +31,7 @@ import java.util.Set;
 import java.util.function.BooleanSupplier;
 import java.util.function.Supplier;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.GlobalPos;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.gametest.framework.GameTestHelper;
@@ -47,6 +48,7 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.minecraft.world.entity.ai.memory.MemoryModuleType;
 import net.minecraft.world.entity.ai.village.poi.PoiType;
 import net.minecraft.world.entity.animal.golem.IronGolem;
 import net.minecraft.world.entity.item.ItemEntity;
@@ -389,6 +391,77 @@ public final class MythicVillagesGameTest {
                 helper.succeed();
               });
         });
+  }
+
+  public static void stallsHireOnlyWhileSwitchedOn(GameTestHelper helper) {
+    ServerLevel level = helper.getLevel();
+    Map<BlockPos, BlockState> changed = new LinkedHashMap<>();
+    List<Villager> spawned = new ArrayList<>();
+    BlockPos stall = new BlockPos(1, 1, 1);
+    BlockPos heldStall = new BlockPos(5, 1, 1);
+    BlockPos table = new BlockPos(1, 1, 5);
+    BlockState stallState = ModBlocks.stall(Culture.NORSE).defaultBlockState();
+    place(helper, changed, stall, stallState);
+    place(helper, changed, heldStall, stallState);
+    place(helper, changed, table, Blocks.FLETCHING_TABLE.defaultBlockState());
+
+    FeatureSwitch.with(
+        MythicVillagesFeature.INSTANCE,
+        false,
+        () -> {
+          Villager applicant = spawnBeside(helper, spawned, stall);
+          tickAt(helper, applicant, MemoryModuleType.POTENTIAL_JOB_SITE, stall);
+          assertTrue(
+              "none".equals(professionPath(applicant)),
+              "a stall hired a villager while Mythic Villages was off");
+
+          Villager fletcher = spawnBeside(helper, spawned, table);
+          tickAt(helper, fletcher, MemoryModuleType.POTENTIAL_JOB_SITE, table);
+          assertTrue(
+              "fletcher".equals(professionPath(fletcher)),
+              "a vanilla job was refused while Mythic Villages was off");
+
+          Villager merchant = spawnBeside(helper, spawned, heldStall);
+          merchant.setVillagerData(
+              TestCompat.withProfession(
+                  merchant.getVillagerData(), ModProfessions.profession(Culture.NORSE)));
+          merchant.refreshBrain(level);
+          tickAt(helper, merchant, MemoryModuleType.JOB_SITE, heldStall);
+          assertTrue(
+              "norse".equals(professionPath(merchant))
+                  && merchant.getBrain().hasMemoryValue(MemoryModuleType.JOB_SITE),
+              "a merchant lost its job while Mythic Villages was off");
+        });
+
+    Villager applicant = spawnBeside(helper, spawned, stall);
+    tickAt(helper, applicant, MemoryModuleType.POTENTIAL_JOB_SITE, stall);
+    assertTrue(
+        "norse".equals(professionPath(applicant)),
+        "a stall hired nobody while Mythic Villages was on");
+    cleanup(helper, spawned, changed);
+    helper.succeed();
+  }
+
+  private static Villager spawnBeside(
+      GameTestHelper helper, List<Villager> spawned, BlockPos jobSite) {
+    Villager villager =
+        helper.spawn(
+            EntityType.VILLAGER, jobSite.getX() + 1.5f, jobSite.getY(), jobSite.getZ() + 0.5f);
+    spawned.add(villager);
+    return villager;
+  }
+
+  /** Runs one step of the villager's own behaviour with a job site in mind. */
+  private static void tickAt(
+      GameTestHelper helper,
+      Villager villager,
+      MemoryModuleType<GlobalPos> memory,
+      BlockPos jobSite) {
+    ServerLevel level = helper.getLevel();
+    villager
+        .getBrain()
+        .setMemory(memory, GlobalPos.of(level.dimension(), helper.absolutePos(jobSite)));
+    villager.getBrain().tick(level, villager);
   }
 
   private static JsonObject modLang() {

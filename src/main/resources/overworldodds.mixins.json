@@ -7,6 +7,7 @@
     "mythicvillages.IronGolemMixin",
     "mythicvillages.VillagerMixin",
     "mythicvillages.VillagerPrices",
+    "mythicvillages.VillagerProfessionMixin",
     "regionalresources.OreVeinMixin",
     "zombiegolems.LivingEntityMixin",
     "zombiegolems.NaturalSpawnerMixin"
