@@ -30,6 +30,13 @@ public final class ZombieGolemsGameTest {
   }
 
 //? if <1.21.11 {
+/*  @net.minecraft.gametest.framework.GameTest(template = "empty", timeoutTicks = 300, batch = "zombie_golems_existing_peaceful")
+*///?}
+  public void existingGolemsStopAttackingOnPeaceful(GameTestHelper helper) {
+    test.existingGolemsStopAttackingOnPeaceful(helper);
+  }
+
+//? if <1.21.11 {
 /*  @net.minecraft.gametest.framework.GameTest(template = "empty", timeoutTicks = 100, batch = "zombie_golems_baby")
 *///?}
   public void babyZombieVillagersDoNotRaiseGolems(GameTestHelper helper) {

@@ -33,6 +33,15 @@ public final class ZombieGolemsGameTest {
   }
 
 //? if >=1.21.11 {
+  @net.fabricmc.fabric.api.gametest.v1.GameTest(maxTicks = 300, environment = "overworldodds_test:zombie_golems_existing_peaceful")
+//?} else {
+/*  @net.minecraft.gametest.framework.GameTest(template = "fabric-gametest-api-v1:empty", timeoutTicks = 300, batch = "zombie_golems_existing_peaceful")
+*///?}
+  public void existingGolemsStopAttackingOnPeaceful(GameTestHelper helper) {
+    test.existingGolemsStopAttackingOnPeaceful(helper);
+  }
+
+//? if >=1.21.11 {
   @net.fabricmc.fabric.api.gametest.v1.GameTest(maxTicks = 100, environment = "overworldodds_test:zombie_golems_baby")
 //?} else {
 /*  @net.minecraft.gametest.framework.GameTest(template = "fabric-gametest-api-v1:empty", timeoutTicks = 100, batch = "zombie_golems_baby")
