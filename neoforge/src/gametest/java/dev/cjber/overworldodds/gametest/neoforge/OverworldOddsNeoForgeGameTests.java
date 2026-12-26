@@ -79,6 +79,8 @@ public final class OverworldOddsNeoForgeGameTests {
         new TestEnvironmentDefinition.AllOf());
     Holder zombie_golems_peacefulEnv = event.registerEnvironment(Ids.parse("overworldodds_test:zombie_golems_peaceful"),
         new TestEnvironmentDefinition.AllOf());
+    Holder zombie_golems_existing_peacefulEnv = event.registerEnvironment(Ids.parse("overworldodds_test:zombie_golems_existing_peaceful"),
+        new TestEnvironmentDefinition.AllOf());
     Holder zombie_golems_babyEnv = event.registerEnvironment(Ids.parse("overworldodds_test:zombie_golems_baby"),
         new TestEnvironmentDefinition.AllOf());
     Holder zombie_golems_lootEnv = event.registerEnvironment(Ids.parse("overworldodds_test:zombie_golems_loot"),
@@ -270,6 +272,8 @@ public final class OverworldOddsNeoForgeGameTests {
         zombieGolemsGameTest::zombieGolemStopsAtTheNearbyCap);
     register(event, zombie_golems_peacefulEnv, "minecraft:empty", "overworldodds_test:zombie_golems_game_test_peaceful_difficulty_stops_golem_rising", 100,
         zombieGolemsGameTest::peacefulDifficultyStopsGolemRising);
+    register(event, zombie_golems_existing_peacefulEnv, "minecraft:empty", "overworldodds_test:zombie_golems_game_test_existing_golems_stop_attacking_on_peaceful", 300,
+        zombieGolemsGameTest::existingGolemsStopAttackingOnPeaceful);
     register(event, zombie_golems_babyEnv, "minecraft:empty", "overworldodds_test:zombie_golems_game_test_baby_zombie_villagers_do_not_raise_golems", 100,
         zombieGolemsGameTest::babyZombieVillagersDoNotRaiseGolems);
     register(event, zombie_golems_lootEnv, "minecraft:empty", "overworldodds_test:zombie_golems_game_test_zombie_golem_drops_an_infected_core_and_iron", 100,

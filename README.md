@@ -97,7 +97,7 @@ A golden apple used on a weakened zombie golem starts the cure.
 
 The Infected Core tooltip: it cuts hostile spawns within 96 blocks by 75% while carried.
 
-- Every 5 seconds each adult zombie villager has a 1% chance to raise a golem, plus 1% for every other zombie villager within 16 blocks, up to 10%. At most 2 golems stand within 32 blocks of each other, and none rise on Peaceful.
+- Every 5 seconds each adult zombie villager has a 1% chance to raise a golem, plus 1% for every other zombie villager within 16 blocks, up to 10%. At most 2 golems stand within 32 blocks of each other, and none rise on Peaceful; existing Zombie Golems stop attacking there too.
 - A Zombie Golem drops an Infected Core, 2 to 4 iron ingots and up to 2 poppies.
 - Carrying an Infected Core cuts hostile spawns within 96 blocks of you by 75%. Vanilla never spawns mobs within 24 blocks of a player, so the radius reaches well past that.
 - A Zombie Golem that kills an Iron Golem turns it into a Zombie Golem half the time. One that kills a villager turns it into a zombie villager.

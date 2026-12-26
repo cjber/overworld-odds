@@ -170,6 +170,121 @@ public final class ZombieGolemsGameTest {
     helper.succeed();
   }
 
+  public void existingGolemsStopAttackingOnPeaceful(GameTestHelper helper) {
+    buildFloor(helper);
+    clearTestEntities(helper);
+    ServerLevel world = helper.getLevel();
+    try {
+      world.getServer().setDifficulty(Difficulty.NORMAL, true);
+      IronGolem ironGolem = helper.spawn(EntityType.IRON_GOLEM, 5, 1, 3);
+      ironGolem.getAttribute(Attributes.MAX_HEALTH).setBaseValue(1000.0);
+      ironGolem.setHealth(1000.0F);
+      ZombieGolemEntity golem = helper.spawn(ModEntities.ZOMBIE_GOLEM, 2, 1, 3);
+      golem.getAttribute(Attributes.MAX_HEALTH).setBaseValue(1000.0);
+      golem.setHealth(1000.0F);
+      awaitTargetForPeacefulTest(helper, world, golem, ironGolem, 0);
+    } catch (RuntimeException | Error error) {
+      world.getServer().setDifficulty(Difficulty.NORMAL, true);
+      throw error;
+    }
+  }
+
+  private static void awaitTargetForPeacefulTest(
+      GameTestHelper helper,
+      ServerLevel world,
+      ZombieGolemEntity golem,
+      IronGolem ironGolem,
+      int waited) {
+    if (golem.getTarget() == ironGolem) {
+      beginPeacefulWithExistingGolem(helper, world, golem, ironGolem);
+      return;
+    }
+    if (waited >= 80) {
+      throw new AssertionError("zombie golem did not target the nearby iron golem");
+    }
+    helper.runAfterDelay(
+        1, () -> awaitTargetForPeacefulTest(helper, world, golem, ironGolem, waited + 1));
+  }
+
+  private static void beginPeacefulWithExistingGolem(
+      GameTestHelper helper, ServerLevel world, ZombieGolemEntity golem, IronGolem ironGolem) {
+    if (!golem.isAlive() || !ironGolem.isAlive()) {
+      throw new AssertionError("both golems should be alive before the switch to Peaceful");
+    }
+    world.getServer().setDifficulty(Difficulty.PEACEFUL, true);
+    try {
+      float ironHealth = ironGolem.getHealth();
+      ZombieGolemEntity curing = helper.spawn(ModEntities.ZOMBIE_GOLEM, 3, 1, 6);
+      curing.startCuring(5);
+      if (!curing.isCuring()) {
+        throw new AssertionError("the second zombie golem did not start curing");
+      }
+      TestCompat.resetInvulnerableTime(golem);
+      if (!Compat.hurt(world, golem, world.damageSources().mobAttack(ironGolem), 1.0F)) {
+        throw new AssertionError("the iron golem should be able to hurt the zombie golem");
+      }
+      helper.runAfterDelay(
+          2, () -> watchPeacefulGolems(helper, world, golem, ironGolem, curing, ironHealth, 2));
+    } catch (RuntimeException | Error error) {
+      world.getServer().setDifficulty(Difficulty.NORMAL, true);
+      throw error;
+    }
+  }
+
+  private static void watchPeacefulGolems(
+      GameTestHelper helper,
+      ServerLevel world,
+      ZombieGolemEntity golem,
+      IronGolem ironGolem,
+      ZombieGolemEntity curing,
+      float ironHealth,
+      int ticks) {
+    try {
+      if (!golem.isAlive()) {
+        throw new AssertionError("the zombie golem disappeared on Peaceful");
+      }
+      if (!ironGolem.isAlive()) {
+        throw new AssertionError("the iron golem died during the Peaceful check");
+      }
+      if (golem.getTarget() != null) {
+        throw new AssertionError(
+            "the zombie golem kept a target on Peaceful: " + golem.getTarget());
+      }
+      if (ironGolem.getHealth() != ironHealth) {
+        throw new AssertionError(
+            "the iron golem lost health on Peaceful: "
+                + ironHealth
+                + " to "
+                + ironGolem.getHealth());
+      }
+      if (ticks < 61) {
+        int next = ticks + 1;
+        helper.runAfterDelay(
+            1,
+            () -> watchPeacefulGolems(helper, world, golem, ironGolem, curing, ironHealth, next));
+        return;
+      }
+      if (!curing.isRemoved()) {
+        throw new AssertionError("the curing zombie golem should be replaced");
+      }
+      IronGolem cured =
+          world
+              .getEntities(EntityType.IRON_GOLEM, iron -> iron != ironGolem && iron.isAlive())
+              .stream()
+              .findFirst()
+              .orElseThrow(() -> new AssertionError("no iron golem after the cure"));
+      if (cured instanceof Enemy) {
+        throw new AssertionError("the cured golem should not be hostile");
+      }
+      world.getServer().setDifficulty(Difficulty.NORMAL, true);
+      clearTestEntities(helper);
+      helper.succeed();
+    } catch (RuntimeException | Error error) {
+      world.getServer().setDifficulty(Difficulty.NORMAL, true);
+      throw error;
+    }
+  }
+
   public void babyZombieVillagersDoNotRaiseGolems(GameTestHelper helper) {
     buildFloor(helper);
     clearTestEntities(helper);
