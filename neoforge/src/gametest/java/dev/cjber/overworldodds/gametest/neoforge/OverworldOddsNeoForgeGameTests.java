@@ -195,6 +195,8 @@ public final class OverworldOddsNeoForgeGameTests {
         mythicVillagesGameTest::merchantsHaveTranslatedNames);
     register(event, mythic_villages_stallsEnv, "minecraft:empty", "overworldodds_test:mythic_villages_game_test_villagers_take_market_stalls", dev.cjber.overworldodds.gametest.mythicvillages.MythicVillagesGameTest.STALL_TIMEOUT_TICKS,
         mythicVillagesGameTest::villagersTakeMarketStalls);
+    register(event, mythic_villages_contentEnv, "minecraft:empty", "overworldodds_test:mythic_villages_game_test_stalls_hire_only_while_switched_on", 100,
+        mythicVillagesGameTest::stallsHireOnlyWhileSwitchedOn);
 
     register(event, mythic_villages_traitsEnv, "minecraft:empty", "overworldodds_test:mythic_villages_game_test_guardian_traits_match_the_readme", 100,
         mythicVillagesGameTest::guardianTraitsMatchTheReadme);
