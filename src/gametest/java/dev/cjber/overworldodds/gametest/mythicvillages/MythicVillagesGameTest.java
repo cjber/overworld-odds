@@ -393,8 +393,7 @@ public final class MythicVillagesGameTest {
 
   private static JsonObject modLang() {
     try (InputStream stream =
-        MythicVillagesGameTest.class.getResourceAsStream(
-            "/assets/overworldodds/lang/en_us.json")) {
+        OverworldOdds.class.getResourceAsStream("/assets/overworldodds/lang/en_us.json")) {
       if (stream == null) {
         throw new AssertionError("missing mod language file");
       }
@@ -471,6 +470,7 @@ public final class MythicVillagesGameTest {
     return paths.toString();
   }
 
+  @SuppressWarnings("deprecation")
   private static String professionPath(Villager villager) {
     return BuiltInRegistries.VILLAGER_PROFESSION
         .getKey(TestCompat.profession(villager.getVillagerData()))

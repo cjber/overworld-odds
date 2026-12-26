@@ -15,6 +15,7 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
 import java.util.function.DoublePredicate;
+import java.util.stream.DoubleStream;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.server.IntegratedServer;
 import net.minecraft.core.BlockPos;
@@ -134,11 +135,8 @@ public final class MythicVillagesCapture implements Capture {
     IntegratedServer server = client.getSingleplayerServer();
     server.executeBlocking(() -> {
       ServerLevel level = server.overworld();
-      Sites.View base = village.view();
-      Vec3 look = base.at().subtract(base.eye()).multiply(1, 0, 1).normalize();
-      Vec3 right = new Vec3(-look.z, 0, look.x);
       MerchantLine line =
-          merchantLine(level, pavement(level, village.start(), true), base, look, right);
+          merchantLine(level, pavement(level, village.start(), true), village.view().eye());
       if (line == null) {
         throw new IllegalStateException("no open street for the merchant line");
       }
@@ -180,45 +178,34 @@ public final class MythicVillagesCapture implements Capture {
 
   private record MerchantLine(Vec3 eye, Vec3 at, List<Vec3> places) {}
 
-  private static MerchantLine merchantLine(
-      ServerLevel level, List<Vec3> pavement, Sites.View base, Vec3 look, Vec3 right) {
-    double[] offsets = {-2.25, -0.75, 0.75, 2.25};
-    Vec3 baseEye = base.eye();
-    List<Vec3> candidates =
-        pavement.stream()
-            .filter(spot -> spot.distanceTo(baseEye) > 5 && spot.distanceTo(baseEye) < 22)
-            .filter(spot -> inFrame(baseEye, base.at(), spot, 35))
-            .sorted(Comparator.comparingDouble(baseEye::distanceTo))
-            .toList();
-    for (Vec3 centre : candidates) {
-      List<Vec3> places = new ArrayList<>();
-      boolean standing = true;
-      for (double offset : offsets) {
-        Vec3 place = new Vec3(centre.x + right.x * offset, centre.y, centre.z + right.z * offset);
-        if (!standable(level, place)) {
-          standing = false;
-          break;
-        }
-        places.add(place);
-      }
-      if (!standing) continue;
-      Vec3 at = new Vec3(centre.x, centre.y + 1.35, centre.z);
-      for (double distance : new double[] {3.8, 4.2, 3.4, 4.8, 5.5}) {
-        Vec3 eye =
-            new Vec3(centre.x - look.x * distance, centre.y + 1.55, centre.z - look.z * distance);
-        if (!Sites.open(level, eye, 1)) continue;
-        boolean clear = true;
-        for (Vec3 place : places) {
-          if (Sites.clip(level, eye, place.add(0, 1.0, 0)).getType() != HitResult.Type.MISS
-              || Sites.clip(level, eye, place.add(0, 1.5, 0)).getType() != HitResult.Type.MISS) {
-            clear = false;
-            break;
+  /** The open paving nearest a point with room for four abreast and a clear camera before them. */
+  private static MerchantLine merchantLine(ServerLevel level, List<Vec3> pavement, Vec3 near) {
+    List<Vec3> centres =
+        pavement.stream().sorted(Comparator.comparingDouble(near::distanceTo)).toList();
+    for (Vec3 centre : centres) {
+      for (int turn = 0; turn < 16; turn++) {
+        double angle = Math.PI * turn / 8;
+        Vec3 look = new Vec3(Math.cos(angle), 0, Math.sin(angle));
+        List<Vec3> places =
+            DoubleStream.of(-1.8, -0.6, 0.6, 1.8)
+                .mapToObj(offset -> centre.add(-look.z * offset, 0, look.x * offset))
+                .toList();
+        if (!places.stream().allMatch(place -> standable(level, place))) continue;
+        for (double distance : new double[] {3.8, 4.4, 3.4}) {
+          Vec3 eye = centre.add(-look.x * distance, 1.55, -look.z * distance);
+          if (Sites.open(level, eye, 1)
+              && places.stream().allMatch(place -> inSight(level, eye, place))) {
+            return new MerchantLine(eye, centre.add(0, 1.35, 0), places);
           }
         }
-        if (clear) return new MerchantLine(eye, at, places);
       }
     }
     return null;
+  }
+
+  private static boolean inSight(ServerLevel level, Vec3 eye, Vec3 place) {
+    return Sites.clip(level, eye, place.add(0, 0.4, 0)).getType() == HitResult.Type.MISS
+        && Sites.clip(level, eye, place.add(0, 1.6, 0)).getType() == HitResult.Type.MISS;
   }
 
   private static boolean standable(ServerLevel level, Vec3 at) {
