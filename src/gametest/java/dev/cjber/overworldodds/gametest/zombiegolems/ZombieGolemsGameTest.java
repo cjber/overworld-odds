@@ -211,20 +211,25 @@ public final class ZombieGolemsGameTest {
     if (!golem.isAlive() || !ironGolem.isAlive()) {
       throw new AssertionError("both golems should be alive before the switch to Peaceful");
     }
+    ZombieGolemEntity curing = helper.spawn(ModEntities.ZOMBIE_GOLEM, 3, 1, 6);
+    curing.startCuring(5);
+    if (!curing.isCuring()) {
+      throw new AssertionError("the second zombie golem did not start curing");
+    }
     world.getServer().setDifficulty(Difficulty.PEACEFUL, true);
     try {
       float ironHealth = ironGolem.getHealth();
-      ZombieGolemEntity curing = helper.spawn(ModEntities.ZOMBIE_GOLEM, 3, 1, 6);
-      curing.startCuring(5);
-      if (!curing.isCuring()) {
-        throw new AssertionError("the second zombie golem did not start curing");
-      }
+      // An Iron Golem shoved by a monster sets its target directly, past every target goal.
+      ZombieGolemEntity shoved = helper.spawn(ModEntities.ZOMBIE_GOLEM, 6, 1, 6);
+      shoved.setTarget(golem);
       TestCompat.resetInvulnerableTime(golem);
       if (!Compat.hurt(world, golem, world.damageSources().mobAttack(ironGolem), 1.0F)) {
         throw new AssertionError("the iron golem should be able to hurt the zombie golem");
       }
       helper.runAfterDelay(
-          2, () -> watchPeacefulGolems(helper, world, golem, ironGolem, curing, ironHealth, 2));
+          2,
+          () ->
+              watchPeacefulGolems(helper, world, golem, ironGolem, curing, shoved, ironHealth, 2));
     } catch (RuntimeException | Error error) {
       world.getServer().setDifficulty(Difficulty.NORMAL, true);
       throw error;
@@ -237,6 +242,7 @@ public final class ZombieGolemsGameTest {
       ZombieGolemEntity golem,
       IronGolem ironGolem,
       ZombieGolemEntity curing,
+      ZombieGolemEntity shoved,
       float ironHealth,
       int ticks) {
     try {
@@ -250,6 +256,10 @@ public final class ZombieGolemsGameTest {
         throw new AssertionError(
             "the zombie golem kept a target on Peaceful: " + golem.getTarget());
       }
+      if (shoved.getTarget() != null) {
+        throw new AssertionError(
+            "the shoved zombie golem kept a target on Peaceful: " + shoved.getTarget());
+      }
       if (ironGolem.getHealth() != ironHealth) {
         throw new AssertionError(
             "the iron golem lost health on Peaceful: "
@@ -261,7 +271,9 @@ public final class ZombieGolemsGameTest {
         int next = ticks + 1;
         helper.runAfterDelay(
             1,
-            () -> watchPeacefulGolems(helper, world, golem, ironGolem, curing, ironHealth, next));
+            () ->
+                watchPeacefulGolems(
+                    helper, world, golem, ironGolem, curing, shoved, ironHealth, next));
         return;
       }
       if (!curing.isRemoved()) {
@@ -269,7 +281,9 @@ public final class ZombieGolemsGameTest {
       }
       IronGolem cured =
           world
-              .getEntities(EntityType.IRON_GOLEM, iron -> iron != ironGolem && iron.isAlive())
+              .getEntities(
+                  EntityType.IRON_GOLEM,
+                  iron -> iron != ironGolem && iron.isAlive() && iron.distanceTo(curing) < 8.0F)
               .stream()
               .findFirst()
               .orElseThrow(() -> new AssertionError("no iron golem after the cure"));
