@@ -52,33 +52,6 @@ jobs:
           ' CHANGELOG.md > "$RUNNER_TEMP/release-notes.md"
           grep -q '[[:alnum:]]' "$RUNNER_TEMP/release-notes.md"
           echo "version=$version" >> "$GITHUB_OUTPUT"
-      - name: Resolve release types from loader versions
-        id: types
-        run: |
-          set -euo pipefail
-          channel() {
-            case "$1" in
-              *-beta*|*-alpha*|*-rc*|*-snapshot*) echo beta ;;
-              *) echo release ;;
-            esac
-          }
-          {
-            for cell in fabric:1.20.1 forge:1.20.1 fabric:1.21.1 neoforge:1.21.1 \
-                fabric:1.21.11 neoforge:1.21.11 fabric:26.4.1 neoforge:26.4.1; do
-              loader=${cell%%:*}
-              minecraft=${cell#*:}
-              if [ "$loader" = fabric ]; then
-                file=gradle.properties
-                key=fabric_loader_version
-              else
-                file=versions/$minecraft/gradle.properties
-                key=${loader}_loader_version
-              fi
-              loader_version=$(sed -n "s/^${key}=//p" "$file")
-              test -n "$loader_version"
-              echo "${loader}_$(echo "$minecraft" | tr . _)=$(channel "$loader_version")"
-            done
-          } >> "$GITHUB_OUTPUT"
       - name: Build and test every cell
         run: |
           set -e
